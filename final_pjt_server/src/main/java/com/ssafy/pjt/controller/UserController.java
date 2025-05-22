@@ -1,8 +1,8 @@
 package com.ssafy.pjt.controller;
 
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RestController;
 
-@Controller
+@RestController
 public class UserController {
     // 유저 정보 조회
 }

@@ -1,8 +1,8 @@
 package com.ssafy.pjt.controller;
 
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RestController;
 
-@Controller
+@RestController
 public class BookLikeController {
     // 도서 찜 CRD
 }
