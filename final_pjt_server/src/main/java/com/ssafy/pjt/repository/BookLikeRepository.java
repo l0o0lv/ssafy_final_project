@@ -1,4 +1,7 @@
 package com.ssafy.pjt.repository;
 
-public interface BookLikeRepository {
+import com.ssafy.pjt.entity.BookLikeEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface BookLikeRepository extends JpaRepository<BookLikeEntity, Long> {
 }

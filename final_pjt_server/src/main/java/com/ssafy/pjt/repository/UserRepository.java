@@ -1,4 +1,7 @@
 package com.ssafy.pjt.repository;
 
-public interface UserRepository {
+import com.ssafy.pjt.entity.UserEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface UserRepository extends JpaRepository<UserEntity, Long> {
 }

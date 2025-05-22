@@ -1,4 +1,7 @@
 package com.ssafy.pjt.repository;
 
-public interface ShoppingCartRepsitory {
+import com.ssafy.pjt.entity.ShoppingCartEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface ShoppingCartRepsitory extends JpaRepository<ShoppingCartEntity, Long> {
 }

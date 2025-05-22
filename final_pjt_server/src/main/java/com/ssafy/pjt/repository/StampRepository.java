@@ -1,4 +1,7 @@
 package com.ssafy.pjt.repository;
 
-public interface StampRepository {
+import com.ssafy.pjt.entity.StampEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface StampRepository extends JpaRepository<StampEntity, Long> {
 }
