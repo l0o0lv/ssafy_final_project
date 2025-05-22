@@ -1,4 +1,26 @@
 package com.ssafy.pjt.dto;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.LocalDate;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class BookDto {
+    private Long id;
+    private String title; // 도서명
+    private String author; // 저자
+    private String publisher; // 출판사
+    private LocalDate publishedDate; // 출판일
+    private int price; // 정가
+    private int salePrice; // 판매가
+    private String description; // 상세정보
+    private String index; // 목차
 }
