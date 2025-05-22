@@ -36,12 +36,15 @@ import androidx.compose.material3.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import com.ssafy.readme.ui.theme.LogoColor
+import com.ssafy.readme.ui.theme.MainColor
 import com.ssafy.readme.ui.theme.READMETheme
 
 
 @Composable
 fun SignupScreen(
-    onBackClick: () -> Unit = {}
+    onBackClick: () -> Unit = {},
+    onSignupClick: () -> Unit = {}
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -89,7 +92,7 @@ fun SignupScreen(
                 Icon(
                     painter = painterResource(id = R.drawable.logo_vertical), // Replace with your book icon
                     contentDescription = null,
-                    tint = Color(0xFF4343A3),
+                    tint = LogoColor,
                     modifier = Modifier.size(80.dp)
                 )
             }
@@ -212,12 +215,12 @@ fun SignupScreen(
 
             // Signup Button
             Button(
-                onClick = { /* Handle signup */ },
+                onClick = { onSignupClick() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF4C6EF5)
+                    containerColor = MainColor
                 ),
                 shape = RoundedCornerShape(8.dp)
             ) {
@@ -243,9 +246,11 @@ fun SignupScreen(
                 Text(
                     text = "로그인",
                     fontSize = 14.sp,
-                    color = Color(0xFF4C6EF5),
+                    color = MainColor,
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.clickable { /* Handle login navigation */ }
+                    modifier = Modifier.clickable {
+                        onBackClick()
+                    }
                 )
             }
 
@@ -290,7 +295,7 @@ fun InputField(
                 .fillMaxWidth()
                 .height(56.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Color(0xFF4C6EF5),
+                focusedBorderColor = MainColor,
                 unfocusedBorderColor = Color.LightGray,
                 focusedTextColor = Color.Black,
                 unfocusedTextColor = Color.Black
@@ -317,7 +322,7 @@ fun InputField(
 @Preview(showBackground = true)
 @Composable
 fun SignupScreenPreview() {
-    READMETheme  {
+    READMETheme {
         SignupScreen()
     }
 }

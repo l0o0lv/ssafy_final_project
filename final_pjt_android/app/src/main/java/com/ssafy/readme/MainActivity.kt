@@ -4,8 +4,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -24,11 +28,12 @@ class MainActivity : ComponentActivity() {
             READMETheme {
                 val navController = rememberNavController()
                 Surface(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.navigationBars) // 네비게이션 바 영역 고려
+                        .windowInsetsPadding(WindowInsets.statusBars),
                     color = MaterialTheme.colorScheme.background
                 ) {
-//                    ReadmeApp(navController = navController)
-                    SignupScreen()
+                    ReadmeApp(navController = navController)
                 }
             }
         }

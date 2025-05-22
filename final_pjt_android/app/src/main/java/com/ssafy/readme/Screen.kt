@@ -1,6 +1,9 @@
 package com.ssafy.readme
 
 sealed class Screen(val route: String) {
-//    object RecipeScreen : Screen("recipescreen")
-//    object DetailScreen : Screen("detailscreen")
+    object SplashScreen : Screen("splashscreen")
+    object LoginScreen : Screen("loginscreen")
+    object SignUpScreen : Screen("signupscreen")
+    object MainScreen : Screen("mainscreen")
+
 }

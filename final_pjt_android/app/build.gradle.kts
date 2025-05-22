@@ -59,6 +59,10 @@ dependencies {
 
     implementation ("androidx.compose.material:material-icons-extended:1.7.8")
 
+    // 스플래시 화면 관련 의존성 추가
+    implementation("androidx.compose.animation:animation:1.7.8")
+    implementation("androidx.core:core-splashscreen:1.0.1")
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)

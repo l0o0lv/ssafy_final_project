@@ -3,7 +3,6 @@ package com.ssafy.readme
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -20,9 +19,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ssafy.readme.ui.theme.READMETheme
+import com.ssafy.readme.ui.theme.LogoColor
+import com.ssafy.readme.ui.theme.MainColor
 
 @Composable
-fun LoginScreen() {
+fun LoginScreen(
+    onLoginSuccess: () -> Unit,
+    onSignUpClick: () -> Unit
+) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
@@ -31,27 +35,20 @@ fun LoginScreen() {
         modifier = Modifier
             .fillMaxSize()
             .padding(24.dp),
-//            .background(Color.White),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top
     ) {
         Spacer(modifier = Modifier.height(40.dp))
 
-        // Logo and Welcome Section
         Box(
             modifier = Modifier
                 .size(80.dp),
-//                .background(
-//                    Color(0xFF4C6EF5),
-//                    shape = RoundedCornerShape(16.dp)
-//                ),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 painter = painterResource(id = R.drawable.logo_vertical), // Replace with your book icon
-                contentDescription = null,
-                tint = Color(0xFF4343A3),
-//                tint = Color.White,
+                contentDescription = "logo",
+                tint = LogoColor,
                 modifier = Modifier.size(80.dp)
             )
         }
@@ -75,7 +72,6 @@ fun LoginScreen() {
 
         Spacer(modifier = Modifier.height(48.dp))
 
-        // Email Input Field
         Text(
             text = "이메일",
             fontSize = 14.sp,
@@ -100,7 +96,7 @@ fun LoginScreen() {
                 .fillMaxWidth()
                 .height(56.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Color(0xFF4C6EF5),
+                focusedBorderColor = MainColor,
                 unfocusedBorderColor = Color.LightGray,
                 focusedTextColor = Color.Black,
                 unfocusedTextColor = Color.Black
@@ -111,7 +107,6 @@ fun LoginScreen() {
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Password Input Field
         Text(
             text = "비밀번호",
             fontSize = 14.sp,
@@ -136,7 +131,7 @@ fun LoginScreen() {
                 .fillMaxWidth()
                 .height(56.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Color(0xFF4C6EF5),
+                focusedBorderColor = MainColor,
                 unfocusedBorderColor = Color.LightGray,
                 focusedTextColor = Color.Black,
                 unfocusedTextColor = Color.Black
@@ -159,12 +154,15 @@ fun LoginScreen() {
 
         // Login Button
         Button(
-            onClick = { /* Handle login */ },
+            onClick = {
+                //TODO 로그인 처리
+                onLoginSuccess()
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFF4C6EF5)
+                containerColor = MainColor
             ),
             shape = RoundedCornerShape(8.dp)
         ) {
@@ -179,45 +177,45 @@ fun LoginScreen() {
         Spacer(modifier = Modifier.height(24.dp))
 
 
-        Text(
-            text = "다른 방법으로 로그인",
-            fontSize = 14.sp,
-            color = Color.Gray,
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Google Login Button
-        OutlinedButton(
-            onClick = { /* Handle Google login */ },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = Color.Black
-            ),
-            border = BorderStroke(1.dp, Color.LightGray),
-            shape = RoundedCornerShape(8.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                // Google 로고 (실제 구현시 Google 로고 이미지 필요)
-                Text(
-                    text = "G",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF4285F4),
-                    modifier = Modifier.padding(end = 8.dp)
-                )
-                Text(
-                    text = "Google 계정으로 로그인",
-                    fontSize = 14.sp,
-                    color = Color.Black
-                )
-            }
-        }
+//        Text(
+//            text = "다른 방법으로 로그인",
+//            fontSize = 14.sp,
+//            color = Color.Gray,
+//        )
+//
+//        Spacer(modifier = Modifier.height(24.dp))
+//
+//        // Google Login Button
+//        OutlinedButton(
+//            onClick = { /* Handle Google login */ },
+//            modifier = Modifier
+//                .fillMaxWidth()
+//                .height(56.dp),
+//            colors = ButtonDefaults.outlinedButtonColors(
+//                contentColor = Color.Black
+//            ),
+//            border = BorderStroke(1.dp, Color.LightGray),
+//            shape = RoundedCornerShape(8.dp)
+//        ) {
+//            Row(
+//                verticalAlignment = Alignment.CenterVertically,
+//                horizontalArrangement = Arrangement.Center
+//            ) {
+//                // Google 로고 (실제 구현시 Google 로고 이미지 필요)
+//                Text(
+//                    text = "G",
+//                    fontSize = 18.sp,
+//                    fontWeight = FontWeight.Bold,
+//                    color = Color(0xFF4285F4),
+//                    modifier = Modifier.padding(end = 8.dp)
+//                )
+//                Text(
+//                    text = "Google 계정으로 로그인",
+//                    fontSize = 14.sp,
+//                    color = Color.Black
+//                )
+//            }
+//        }
 
         Spacer(modifier = Modifier.weight(1f))
 
@@ -234,9 +232,11 @@ fun LoginScreen() {
             Text(
                 text = "회원가입",
                 fontSize = 14.sp,
-                color = Color(0xFF4C6EF5),
+                color = MainColor,
                 fontWeight = FontWeight.Medium,
-                modifier = Modifier.clickable { /* Handle sign up */ }
+                modifier = Modifier.clickable {
+                    onSignUpClick()
+                }
             )
         }
     }
@@ -245,7 +245,10 @@ fun LoginScreen() {
 @Preview(showBackground = true)
 @Composable
 fun LoginScreenPreview() {
-    READMETheme  {
-        LoginScreen()
+    READMETheme {
+        LoginScreen(
+            onLoginSuccess = {},
+            onSignUpClick = {}
+        )
     }
 }

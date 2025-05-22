@@ -1,0 +1,175 @@
+@file:OptIn(ExperimentalAnimationApi::class)
+
+package com.ssafy.readme
+
+
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.ssafy.readme.ui.theme.Gradient
+import kotlinx.coroutines.delay
+
+@Composable
+fun SplashScreen(
+    onSplashFinished: () -> Unit
+) {
+    var startAnimation by remember { mutableStateOf(false) }
+
+    // 애니메이션 값들
+    val alphaAnim = animateFloatAsState(
+        targetValue = if (startAnimation) 1f else 0f,
+        animationSpec = tween(
+            durationMillis = 1000,
+            easing = FastOutSlowInEasing
+        ),
+        label = "alpha_animation"
+    )
+
+    val scaleAnim = animateFloatAsState(
+        targetValue = if (startAnimation) 1f else 0.3f,
+        animationSpec = tween(
+            durationMillis = 1000,
+            easing = FastOutSlowInEasing
+        ),
+        label = "scale_animation"
+    )
+
+    // 스플래시 화면 지속 시간 및 애니메이션 시작
+    LaunchedEffect(key1 = true) {
+        startAnimation = true
+        delay(2500) // 2.5초 후 다음 화면으로 이동
+        onSplashFinished()
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                brush = Brush.linearGradient(
+                    colors = Gradient,
+                    start = Offset(0f, 0f),
+                    end = Offset(1000f, 1000f)
+
+                )
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+
+            // 이미지 동그랗게 감싸기
+            Box(
+                modifier = Modifier
+                    .size(150.dp)
+                    .background(
+                        color = Color.White,
+                        shape = CircleShape
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                // 로고 이미지
+                Image(
+                    painter = painterResource(id = R.drawable.logo_vertical),
+                    contentDescription = "ReadMe Logo",
+                    modifier = Modifier
+                        .size(120.dp)
+                        .scale(scaleAnim.value)
+                        .alpha(alphaAnim.value)
+                )
+            }
+
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+
+            Text(
+                text = "책 좀 읽는 사람들의 선택",
+                fontSize = 16.sp,
+                color = Color.White.copy(alpha = 0.8f),
+                modifier = Modifier
+                    .alpha(alphaAnim.value)
+            )
+        }
+
+        // 하단 로딩 인디케이터
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 64.dp)
+        ) {
+            LoadingDots(
+                modifier = Modifier.alpha(alphaAnim.value)
+            )
+        }
+    }
+}
+
+@Composable
+fun LoadingDots(
+    modifier: Modifier = Modifier,
+    dotCount: Int = 3,
+    dotSize: Float = 8f,
+    dotColor: Color = Color.White,
+    animationDuration: Int = 1000
+) {
+    val infiniteTransition = rememberInfiniteTransition(label = "infinite_transition")
+
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        repeat(dotCount) { index ->
+            val alpha by infiniteTransition.animateFloat(
+                initialValue = 0.3f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(
+                        durationMillis = animationDuration,
+                        delayMillis = index * 200 // 각 점마다 지연시간을 다르게 설정
+                    ),
+                    repeatMode = RepeatMode.Reverse
+                ),
+                label = "dot_alpha_$index"
+            )
+
+            Box(
+                modifier = Modifier
+                    .size(dotSize.dp)
+                    .background(
+                        color = dotColor.copy(alpha = alpha),
+                        shape = CircleShape
+                    )
+            )
+        }
+    }
+}
+
+// 프리뷰용 컴포저블
+@Preview(showBackground = true)
+@Composable
+fun SplashScreenPreview() {
+    MaterialTheme {
+        SplashScreen(
+            onSplashFinished = { /* 프리뷰에서는 아무것도 하지 않음 */ }
+        )
+    }
+}
