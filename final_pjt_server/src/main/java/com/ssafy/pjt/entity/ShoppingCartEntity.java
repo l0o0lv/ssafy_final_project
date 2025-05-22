@@ -1,8 +1,10 @@
 package com.ssafy.pjt.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
 
 @Entity
+@Getter
 @Table(name = "shopping_cart")
 public class ShoppingCartEntity {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)

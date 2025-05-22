@@ -1,10 +1,12 @@
 package com.ssafy.pjt.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
 
 import java.time.LocalDate;
 
 @Entity
+@Getter
 @Table(name = "order")
 public class OrderEntity {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
