@@ -1,19 +1,23 @@
 package com.ssafy.pjt.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
 import java.time.LocalDate;
 
 @Entity
+@Table(name = "review")
 public class ReviewEntity {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "review_id")
     private Long id;
-
-    private Long bookId;
-    private Long userId;
+    // 하나의 책에 여러 리뷰가 달릴 수 있다.
+    @ManyToOne
+    @JoinColumn(name = "book_id")
+    private BookEntity book;
+    // 한 명의 유저는 여러 리뷰를 작성할 수 있다.
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private UserEntity user;
 
     private String content;
     private int rating;

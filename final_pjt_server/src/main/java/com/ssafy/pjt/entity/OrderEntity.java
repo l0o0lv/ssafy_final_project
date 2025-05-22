@@ -1,18 +1,19 @@
 package com.ssafy.pjt.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
 import java.time.LocalDate;
 
 @Entity
+@Table(name = "order")
 public class OrderEntity {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "order_id")
     private Long id;
-
-    private Long userId;
+    // 한 명의 유저는 여러 개의 주문을 할 수 있음
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private UserEntity user;
     private LocalDate orderDate;
     private Boolean isDelivered;
 }

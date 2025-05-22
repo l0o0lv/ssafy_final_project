@@ -4,3 +4,8 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PWD}
     driver-class-name: org.mariadb.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
