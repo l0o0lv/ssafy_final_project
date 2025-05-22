@@ -1,4 +1,8 @@
 package com.ssafy.pjt.service.impl;
 
-public class UserServiceImpl {
+import com.ssafy.pjt.service.UserService;
+import org.springframework.stereotype.Service;
+
+@Service
+public class UserServiceImpl implements UserService {
 }

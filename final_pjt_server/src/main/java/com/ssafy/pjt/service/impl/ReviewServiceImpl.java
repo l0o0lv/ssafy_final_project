@@ -1,4 +1,8 @@
 package com.ssafy.pjt.service.impl;
 
-public class ReviewServiceImpl {
+import com.ssafy.pjt.service.ReviewService;
+import org.springframework.stereotype.Service;
+
+@Service
+public class ReviewServiceImpl implements ReviewService {
 }

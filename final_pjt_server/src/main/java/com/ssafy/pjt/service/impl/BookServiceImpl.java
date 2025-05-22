@@ -1,4 +1,8 @@
 package com.ssafy.pjt.service.impl;
 
-public class BookServiceImpl {
+import com.ssafy.pjt.service.BookService;
+import org.springframework.stereotype.Service;
+
+@Service
+public class BookServiceImpl implements BookService {
 }

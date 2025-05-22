@@ -1,4 +1,8 @@
 package com.ssafy.pjt.service.impl;
 
-public class StampServiceImpl {
+import com.ssafy.pjt.service.StampService;
+import org.springframework.stereotype.Service;
+
+@Service
+public class StampServiceImpl implements StampService {
 }
