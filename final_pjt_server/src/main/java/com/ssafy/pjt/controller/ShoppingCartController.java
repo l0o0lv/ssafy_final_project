@@ -1,10 +1,18 @@
 package com.ssafy.pjt.controller;
 
+import com.ssafy.pjt.dto.ShoppingCartDto;
+import com.ssafy.pjt.dto.response.ShoppingCartResponseDto;
 import com.ssafy.pjt.service.ShoppingCartService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
+@Tag(name = "ShoppingCart", description = "")
 @RestController
+@RequestMapping("/cart")
 public class ShoppingCartController {
 
     private final ShoppingCartService shoppingCartService;
@@ -13,5 +21,33 @@ public class ShoppingCartController {
     public ShoppingCartController(ShoppingCartService shoppingCartService) {
         this.shoppingCartService = shoppingCartService;
     }
-    // 장바구니 CRUD
+
+    // [CREATE] 장바구니 추가
+    @PostMapping
+    public ResponseEntity<Void> insertShoppingCart(@RequestBody ShoppingCartDto cartDto) {
+        shoppingCartService.insertShoppingCart(cartDto);
+        return ResponseEntity.ok().build();
+    }
+
+    // [READ] 사용자 ID로 장바구니 목록 조회
+    @GetMapping("/{userId}")
+    public ResponseEntity<List<ShoppingCartResponseDto>> readShoppingCartByUserId(@PathVariable("userId") Long userId) {
+        List<ShoppingCartResponseDto> result = shoppingCartService.readShoppingCartByUserId(userId);
+        return ResponseEntity.ok(result);
+    }
+
+    // [UPDATE] 장바구니 수량 수정
+    @PutMapping("/{cartId}")
+    public ResponseEntity<Void> updateShoppingCartById(@PathVariable("cartId") Long cartId,
+                                                                  @RequestBody ShoppingCartDto cartDto) {
+        shoppingCartService.updateShoppingCartById(cartId, cartDto);
+        return ResponseEntity.ok().build();
+    }
+
+    // [DELETE] 장바구니 항목 삭제
+    @DeleteMapping("/{cartId}")
+    public ResponseEntity<Void> deleteShoppingCartById(@PathVariable("cartId") Long cartId) {
+        shoppingCartService.deleteShoppingCartById(cartId);
+        return ResponseEntity.ok().build();
+    }
 }

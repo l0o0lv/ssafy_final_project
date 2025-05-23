@@ -18,6 +18,8 @@ public class AuthServiceImpl implements AuthService {
         this.userRepository = userRepository;
     }
 
+    //TODO: 회원가입 시 비밀번호 암호화
+    //TODO: JWT 토큰
     @Override
     public void signUp(UserDto userDto) {
         UserEntity userEntity = UserDto.toEntity(userDto);

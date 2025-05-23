@@ -24,4 +24,8 @@ public class ShoppingCartEntity {
     private BookEntity book;
 
     private int quantity;
+
+    public void updateQuantity(int quantity) {
+        this.quantity = quantity;
+    }
 }

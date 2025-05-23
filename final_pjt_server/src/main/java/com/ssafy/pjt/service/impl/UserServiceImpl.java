@@ -19,24 +19,24 @@ public class UserServiceImpl implements UserService {
 
     //TODO: 스탬프 개수와 같이 반환하는 로직 필요
     @Override
-    public UserDto readUserByUserId(String userId) {
-        UserEntity userEntity = userRepository.findById(Long.valueOf(userId))
+    public UserDto readUserByUserId(Long userId) {
+        UserEntity userEntity = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("유저를 찾을 수 없음."));
 
         return UserDto.toDto(userEntity);
     }
 
     @Override
-    public void updateUser(String userId, UserDto userDto) {
-        UserEntity userEntity = userRepository.findById(Long.valueOf(userId))
+    public void updateUser(Long userId, UserDto userDto) {
+        UserEntity userEntity = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("유저를 찾을 수 없음."));
 
         userEntity.updateUser(userDto);
     }
 
     @Override
-    public void deleteUser(String userId) {
-        UserEntity userEntity = userRepository.findById(Long.valueOf(userId))
+    public void deleteUser(Long userId) {
+        UserEntity userEntity = userRepository.findById(userId)
                         .orElseThrow(() -> new IllegalArgumentException("유저를 찾을 수 없음."));
 
         userRepository.delete(userEntity);
