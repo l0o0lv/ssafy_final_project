@@ -1,8 +1,15 @@
 package com.ssafy.pjt.controller;
 
+import com.ssafy.pjt.service.OrderService;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class OrderController {
+
+    private final OrderService orderService;
+
+    public OrderController(OrderService orderService) {
+        this.orderService = orderService;
+    }
     // 주문 CRUD
 }

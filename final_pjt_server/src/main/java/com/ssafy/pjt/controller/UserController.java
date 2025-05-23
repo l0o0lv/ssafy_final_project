@@ -1,7 +1,7 @@
 package com.ssafy.pjt.controller;
 
 import com.ssafy.pjt.dto.UserDto;
-import com.ssafy.pjt.service.impl.UserServiceImpl;
+import com.ssafy.pjt.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,10 +16,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/user")
 public class UserController {
 
-    private final UserServiceImpl userService;
+    // 인터페이스를 주입해야 느슨한 결합
+    // 구현체를 나중에 바꿔도 코드 수정이 거의 없다
+    private final UserService userService;
 
     @Autowired
-    public UserController(UserServiceImpl userService) {
+    public UserController(UserService userService) {
         this.userService = userService;
     }
     // 유저 정보 조회
