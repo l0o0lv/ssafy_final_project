@@ -1,5 +1,6 @@
 package com.ssafy.readme
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.ContentScale.Companion.Crop
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -33,6 +35,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import com.ssafy.readme.ui.theme.Gradient
 import com.ssafy.readme.ui.theme.LogoColor
 import com.ssafy.readme.ui.theme.MainColor
@@ -54,7 +58,7 @@ data class Book(
 )
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(navController: NavHostController, navigationViewModel: MainNavigationViewModel) {
     val scrollState = rememberScrollState()
 
     Column(
@@ -67,24 +71,28 @@ fun HomeScreen() {
         TopHeader()
 
         Box(modifier = Modifier.padding(horizontal = 20.dp)) {
-            ChatButton()
+            ChatButton(
+                onClick = {
+                    navController.navigate(Screen.CharacterChatScreen.route)
+                },
+            )
         }
 
         // 검색바
 //        SearchBar()
 
         // 오늘의 추천 배너
-        TodayRecommendationBanner()
+        TodayRecommendationBanner(navController = navController)
 
         Spacer(modifier = Modifier.height(24.dp))
 
         // 카테고리 섹션
-        CategorySection()
+        CategorySection(navController = navController)
 
         Spacer(modifier = Modifier.height(24.dp))
 
         // 베스트셀러 섹션
-        BestSellerSection()
+        BestSellerSection(navController = navController)
 
         Spacer(modifier = Modifier.height(100.dp)) // 바텀 네비게이션 공간
     }
@@ -127,7 +135,9 @@ fun ChatButton(
                 shape = RoundedCornerShape(16.dp)
             )
             .padding(horizontal = 20.dp)
-            .clickable { onClick() }
+            .clickable {
+                onClick()
+            }
     ) {
         Row(
             modifier = Modifier
@@ -180,7 +190,7 @@ fun ChatButton(
 
 
 @Composable
-fun TodayRecommendationBanner() {
+fun TodayRecommendationBanner(navController: NavHostController) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -192,7 +202,9 @@ fun TodayRecommendationBanner() {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(160.dp)
-                .clickable { /* 추천 도서 보기 */ }
+                .clickable {
+                    navController.navigate(Screen.TodayRecommendScreen.route)
+                }
         ) {
             // 배경 이미지
             Image(
@@ -240,7 +252,7 @@ fun TodayRecommendationBanner() {
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Button(
-                        onClick = { /* 자세히 보기 */ },
+                        onClick = { navController.navigate(Screen.TodayRecommendScreen.route) },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color.White
                         ),
@@ -261,7 +273,7 @@ fun TodayRecommendationBanner() {
 }
 
 @Composable
-fun CategorySection() {
+fun CategorySection(navController: NavHostController) {
     Column(
         modifier = Modifier.padding(horizontal = 20.dp)
     ) {
@@ -293,14 +305,14 @@ fun CategorySection() {
             modifier = Modifier.height(400.dp)
         ) {
             items(categories) { category ->
-                CategoryItem(category = category)
+                CategoryItem(category = category, navController = navController)
             }
         }
     }
 }
 
 @Composable
-fun CategoryItem(category: Category) {
+fun CategoryItem(category: Category, navController: NavHostController) {
     Card(
         modifier = Modifier
             .width(100.dp),
@@ -314,7 +326,10 @@ fun CategoryItem(category: Category) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { /* 카테고리 클릭 */ },
+                .clickable {
+                    // 카테고리 클릭 시 동작
+                    navController.navigate(Screen.BookListScreen.route)// + "/${category.id}")
+                },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // 아이콘 배경 카드
@@ -358,7 +373,7 @@ fun CategoryItem(category: Category) {
 }
 
 @Composable
-fun BestSellerSection() {
+fun BestSellerSection(navController: NavHostController) {
     Column(
         modifier = Modifier.padding(horizontal = 20.dp)
     ) {
@@ -377,7 +392,9 @@ fun BestSellerSection() {
                 text = "더보기",
                 fontSize = 14.sp,
                 color = Color(0xFF4C6EF5),
-                modifier = Modifier.clickable { /* 더보기 클릭 */ }
+                modifier = Modifier.clickable {
+                    navController.navigate(Screen.BestSellerScreen.route)
+                }
             )
         }
 
@@ -394,18 +411,20 @@ fun BestSellerSection() {
             contentPadding = PaddingValues(end = 20.dp)
         ) {
             items(bestSellers) { book ->
-                BookItem(book = book)
+                BookItem(book = book, navController = navController)
             }
         }
     }
 }
 
 @Composable
-fun BookItem(book: Book) {
+fun BookItem(book: Book, navController: NavHostController) {
     Card(
         modifier = Modifier
             .width(140.dp)
-            .clickable { /* 책 상세 보기 */ },
+            .clickable {
+                 // 책 클릭 시 동작
+                 navController.navigate(Screen.BookDetailScreen.createRoute(book.id.toString()))            },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
@@ -468,8 +487,9 @@ fun BookItem(book: Book) {
     }
 }
 
+@SuppressLint("ViewModelConstructorInComposable")
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {
-    HomeScreen()
+    HomeScreen(navController = rememberNavController(), navigationViewModel = MainNavigationViewModel())
 }

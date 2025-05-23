@@ -1,5 +1,6 @@
 package com.ssafy.readme
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,6 +26,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import com.ssafy.readme.ui.theme.GrayColor
 import com.ssafy.readme.ui.theme.MainColor
 
@@ -47,7 +50,9 @@ data class RecommendedBook(
 )
 
 @Composable
-fun MyScreen() {
+fun MyScreen(
+    navController: NavHostController, navigationViewModel: MainNavigationViewModel
+) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -74,7 +79,7 @@ fun MyScreen() {
 
         item {
             // 최근 주문 내역
-            RecentOrderSection()
+            RecentOrderSection(navController = navController)
         }
 
         item {
@@ -83,7 +88,10 @@ fun MyScreen() {
 
         item {
             // 찜한 상품 섹션
-            WishlistSection()
+            WishlistSection(
+                navController = navController,
+                navigationViewModel = navigationViewModel
+            )
         }
     }
 }
@@ -137,7 +145,7 @@ fun ProfileSection() {
                 modifier = Modifier.weight(1f)
             ) {
                 Text(
-                    text = "김지원",
+                    text = "이승훈 바보",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.Black
@@ -146,7 +154,7 @@ fun ProfileSection() {
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = "책벌레",
+                    text = "승훈이 책 벌레",
                     fontSize = 14.sp,
                     color = Color.Gray
                 )
@@ -203,7 +211,9 @@ fun ProfileSection() {
 }
 
 @Composable
-fun RecentOrderSection() {
+fun RecentOrderSection(
+    navController: NavHostController
+) {
     Column(
         modifier = Modifier.padding(horizontal = 20.dp)
     ) {
@@ -220,25 +230,7 @@ fun RecentOrderSection() {
                 color = Color.Black
             )
 
-            TextButton(
-                onClick = { /* 전체보기 */ },
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = Color(0xFF4C6EF5)
-                )
-            ) {
-                Text(
-                    text = "전체보기",
-                    fontSize = 12.sp
-                )
 
-                Spacer(modifier = Modifier.width(4.dp))
-
-                Icon(
-                    imageVector = Icons.Default.ChevronRight,
-                    contentDescription = null,
-                    modifier = Modifier.size(14.dp)
-                )
-            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -247,18 +239,20 @@ fun RecentOrderSection() {
         val recentOrders = getSampleRecentOrders()
 
         recentOrders.forEach { order ->
-            RecentOrderItem(order = order)
+            RecentOrderItem(order = order, navController = navController)
             Spacer(modifier = Modifier.height(12.dp))
         }
     }
 }
 
 @Composable
-fun RecentOrderItem(order: RecentOrder) {
+fun RecentOrderItem(order: RecentOrder, navController: NavHostController) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { /* 주문 상세 보기 */ },
+            .clickable {
+                navController.navigate(Screen.OrderDetailScreen.createRoute(order.id.toString()))
+            },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
     ) {
@@ -371,7 +365,10 @@ fun RecentOrderItem(order: RecentOrder) {
 }
 
 @Composable
-fun WishlistSection() {
+fun WishlistSection(
+    navController: NavHostController,
+    navigationViewModel: MainNavigationViewModel
+) {
     Column(
         modifier = Modifier.padding(horizontal = 20.dp)
     ) {
@@ -389,7 +386,10 @@ fun WishlistSection() {
             )
 
             TextButton(
-                onClick = { /* 전체보기 */ },
+                onClick = {
+
+                    navigationViewModel.navigateToLikeTab()
+                },
                 colors = ButtonDefaults.textButtonColors(
                     contentColor = Color(0xFF4C6EF5)
                 )
@@ -419,18 +419,18 @@ fun WishlistSection() {
             contentPadding = PaddingValues(end = 20.dp)
         ) {
             items(recommendedBooks) { book ->
-                WishlistBookItem(book = book)
+                WishlistBookItem(book = book, navController = navController)
             }
         }
     }
 }
 
 @Composable
-fun WishlistBookItem(book: RecommendedBook) {
+fun WishlistBookItem(book: RecommendedBook, navController: NavHostController) {
     Card(
         modifier = Modifier
             .width(120.dp)
-            .clickable { /* 책 상세 보기 */ },
+            .clickable { navController.navigate(Screen.BookDetailScreen.createRoute(book.id.toString())) },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
@@ -527,24 +527,28 @@ fun getSampleRecommendedBooks(): List<RecommendedBook> {
     return listOf(
         RecommendedBook(
             id = 1,
-            title = "경제의 미래",
+            title = "시은이의 미래 (경제의 미래)",
             price = "22,000원"
         ),
         RecommendedBook(
             id = 2,
-            title = "우주의 비밀",
+            title = "승훈이의 비밀 (우주의 비밀)",
             price = "19,800원"
         ),
         RecommendedBook(
             id = 3,
-            title = "제주도의 사계절",
+            title = "퉁근이의 사계절 (제주도의 사계절)",
             price = "17,500원"
         )
     )
 }
 
+@SuppressLint("ViewModelConstructorInComposable")
 @Preview(showBackground = true)
 @Composable
 fun MyScreenPreview() {
-    MyScreen()
+    MyScreen(
+        navController = rememberNavController(),
+        navigationViewModel = MainNavigationViewModel()
+    )
 }

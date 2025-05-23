@@ -1,5 +1,6 @@
 package com.ssafy.readme
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,6 +32,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import java.text.NumberFormat
 import java.util.*
 import kotlin.math.roundToInt
@@ -48,7 +51,8 @@ data class CartItem(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShoppingCartScreen(
-    onBackClick: () -> Unit = {}
+    onBackClick: () -> Unit = {},
+    navController: NavHostController, navigationViewModel: MainNavigationViewModel
 ) {
     var cartItems by remember { mutableStateOf(getSampleCartItems()) }
 
@@ -122,7 +126,8 @@ fun ShoppingCartScreen(
                             },
                             onRemove = {
                                 cartItems = cartItems.filter { it.id != item.id }
-                            }
+                            },
+                            navController = navController
                         )
                     }
                 }
@@ -292,10 +297,15 @@ fun BottomSheetOrderSummary(
 fun CartItemCard(
     item: CartItem,
     onQuantityChange: (Int) -> Unit,
-    onRemove: () -> Unit
+    onRemove: () -> Unit,
+    navController: NavHostController
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable {
+                navController.navigate(Screen.BookDetailScreen.createRoute(item.id.toString()))
+            },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -420,7 +430,7 @@ fun QuantitySelector(
             .background(Color.White, RoundedCornerShape(8.dp))
             .border(1.dp, Color.Gray.copy(alpha = 0.3f), RoundedCornerShape(50.dp))
 
-    ){
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -573,8 +583,12 @@ fun getSampleCartItems(): List<CartItem> {
     )
 }
 
+@SuppressLint("ViewModelConstructorInComposable")
 @Preview(showBackground = true)
 @Composable
 fun ShoppingCartScreenPreview() {
-    ShoppingCartScreen()
+    ShoppingCartScreen(
+        navController = rememberNavController(),
+        navigationViewModel = MainNavigationViewModel()
+    )
 }

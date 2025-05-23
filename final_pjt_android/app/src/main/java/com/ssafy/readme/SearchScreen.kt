@@ -1,5 +1,6 @@
 package com.ssafy.readme
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -24,6 +25,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 
 // 검색 결과 데이터 클래스
 data class SearchResult(
@@ -38,7 +41,9 @@ data class SearchResult(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
-    onBackClick: () -> Unit = {}
+    onBackClick: () -> Unit = {},
+    navController: NavHostController,
+    navigationViewModel: MainNavigationViewModel
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var searchResults by remember { mutableStateOf<List<SearchResult>>(emptyList()) }
@@ -129,7 +134,7 @@ fun SearchScreen(
 
             else -> {
                 // 검색 결과 표시
-                SearchResultList(results = searchResults)
+                SearchResultList(results = searchResults, navController = navController)
             }
         }
     }
@@ -256,7 +261,7 @@ fun NoSearchResults(query: String) {
 }
 
 @Composable
-fun SearchResultList(results: List<SearchResult>) {
+fun SearchResultList(results: List<SearchResult>, navController: NavHostController) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
@@ -272,7 +277,7 @@ fun SearchResultList(results: List<SearchResult>) {
         }
 
         items(results) { result ->
-            SearchResultItem(result = result)
+            SearchResultItem(result = result, navController = navController)
         }
 
         // 바텀 네비게이션 공간
@@ -285,12 +290,12 @@ fun SearchResultList(results: List<SearchResult>) {
 @Composable
 fun SearchResultItem(
     result: SearchResult,
-    onClick: () -> Unit = {}
+    navController: NavHostController
 ) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() },
+            .clickable { navController.navigate(Screen.BookDetailScreen.createRoute(result.id.toString())) },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -381,8 +386,9 @@ fun SearchResultItem(
     }
 }
 
+@SuppressLint("ViewModelConstructorInComposable")
 @Preview(showBackground = true)
 @Composable
 fun SearchScreenPreview() {
-    SearchScreen()
+    SearchScreen(navController = rememberNavController(), navigationViewModel = MainNavigationViewModel())
 }

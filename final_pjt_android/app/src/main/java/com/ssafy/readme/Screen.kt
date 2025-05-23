@@ -6,4 +6,20 @@ sealed class Screen(val route: String) {
     object SignUpScreen : Screen("signupscreen")
     object MainScreen : Screen("mainscreen")
 
+    object TodayRecommendScreen : Screen("todayrecommendscreen")
+
+    object BestSellerScreen : Screen("bestsellerscreen")
+
+    object BookListScreen : Screen("booklistscreen")
+
+    object BookDetailScreen : Screen("bookdetailscreen/{bookId}") {
+        fun createRoute(bookId: String) = "bookdetailscreen/$bookId"
+    }
+
+    object OrderDetailScreen : Screen("orderdetailscreen/{orderId}") {
+        fun createRoute(orderId: String) = "orderdetailscreen/$orderId"
+    }
+
+    object CharacterChatScreen : Screen("characterchat")
+
 }

@@ -1,5 +1,6 @@
 package com.ssafy.readme
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,6 +27,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import com.ssafy.readme.ui.theme.GrayColor
 import com.ssafy.readme.ui.theme.MainColor
 
@@ -45,7 +48,8 @@ data class LikedBook(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LikeScreen(
-    onBackClick: () -> Unit = {}
+    onBackClick: () -> Unit = {},
+    navController: NavHostController, navigationViewModel: MainNavigationViewModel
 ) {
     var viewMode by remember { mutableStateOf(ViewMode.GRID) } // GRID or LIST
     var likedBooks by remember { mutableStateOf(getSampleLikedBooks()) }
@@ -105,7 +109,8 @@ fun LikeScreen(
                             likedBooks = likedBooks.map {
                                 if (it.id == book.id) it.copy(isLiked = !it.isLiked) else it
                             }.filter { it.isLiked }
-                        }
+                        },
+                        navController = navController
                     )
                 }
 
@@ -116,7 +121,8 @@ fun LikeScreen(
                             likedBooks = likedBooks.map {
                                 if (it.id == book.id) it.copy(isLiked = !it.isLiked) else it
                             }.filter { it.isLiked }
-                        }
+                        },
+                        navController = navController
                     )
                 }
             }
@@ -131,7 +137,8 @@ enum class ViewMode {
 @Composable
 fun LikedBooksGrid(
     books: List<LikedBook>,
-    onLikeToggle: (LikedBook) -> Unit
+    onLikeToggle: (LikedBook) -> Unit,
+    navController: NavHostController
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
@@ -143,7 +150,8 @@ fun LikedBooksGrid(
         items(books) { book ->
             LikedBookGridItem(
                 book = book,
-                onLikeToggle = { onLikeToggle(book) }
+                onLikeToggle = { onLikeToggle(book) },
+                navController = navController
             )
         }
 
@@ -160,7 +168,8 @@ fun LikedBooksGrid(
 @Composable
 fun LikedBooksList(
     books: List<LikedBook>,
-    onLikeToggle: (LikedBook) -> Unit
+    onLikeToggle: (LikedBook) -> Unit,
+    navController: NavHostController
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -170,7 +179,8 @@ fun LikedBooksList(
         items(books) { book ->
             LikedBookListItem(
                 book = book,
-                onLikeToggle = { onLikeToggle(book) }
+                onLikeToggle = { onLikeToggle(book) },
+                navController = navController
             )
         }
 
@@ -184,12 +194,15 @@ fun LikedBooksList(
 @Composable
 fun LikedBookGridItem(
     book: LikedBook,
-    onLikeToggle: () -> Unit
+    onLikeToggle: () -> Unit,
+    navController: NavHostController
 ) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { /* 책 상세 보기 */ },
+            .clickable {
+                navController.navigate(Screen.BookDetailScreen.createRoute(book.id.toString()))
+            },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -308,7 +321,7 @@ fun LikedBookGridItem(
                             textDecoration = TextDecoration.LineThrough
                         )
                     } else {
-                        Spacer(modifier = Modifier.height(20.dp))
+                        Spacer(modifier = Modifier.height(24.dp))
                     }
                 }
                 Spacer(modifier = Modifier.weight(1f))
@@ -342,12 +355,15 @@ fun LikedBookGridItem(
 @Composable
 fun LikedBookListItem(
     book: LikedBook,
-    onLikeToggle: () -> Unit
+    onLikeToggle: () -> Unit,
+    navController: NavHostController
 ) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { /* 책 상세 보기 */ },
+            .clickable {
+                navController.navigate(Screen.BookDetailScreen.createRoute(book.id.toString()))
+            },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -424,13 +440,7 @@ fun LikedBookListItem(
                         color = Color.Gray
                     )
 
-                    Spacer(modifier = Modifier.width(4.dp))
 
-                    Text(
-                        text = "(${book.reviewCount})",
-                        fontSize = 12.sp,
-                        color = Color.Gray
-                    )
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -446,7 +456,7 @@ fun LikedBookListItem(
                             text = book.price,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF4C6EF5)
+                            color = MainColor
                         )
 
                         if (book.originalPrice != null) {
@@ -457,20 +467,54 @@ fun LikedBookListItem(
                                 color = Color.Gray
                             )
                         } else {
-                            Spacer(modifier = Modifier.height(20.dp))                        }
+                            Spacer(modifier = Modifier.height(24.dp))
+                        }
                     }
+
+
                 }
             }
 
             // 하트 아이콘
-            IconButton(onClick = onLikeToggle) {
-                Icon(
-                    imageVector = if (book.isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                    contentDescription = "찜하기",
-                    tint = if (book.isLiked) Color.Red else Color.Gray,
-                    modifier = Modifier.size(24.dp)
-                )
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .padding(start = 8.dp, end = 4.dp)
+            ) {
+
+                IconButton(onClick = onLikeToggle) {
+                    Icon(
+                        imageVector = if (book.isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        contentDescription = "찜하기",
+                        tint = if (book.isLiked) MainColor else GrayColor,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.fillMaxHeight())
+
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MainColor.copy(alpha = 0.1f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    IconButton(
+                        onClick = { /* 장바구니 추가 */ },
+                        modifier = Modifier.size(20.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.ShoppingCart,
+                            contentDescription = "장바구니",
+                            tint = MainColor
+                        )
+                    }
+                }
             }
+
         }
     }
 }
@@ -582,8 +626,9 @@ fun getSampleLikedBooks(): List<LikedBook> {
     )
 }
 
+@SuppressLint("ViewModelConstructorInComposable")
 @Preview(showBackground = true)
 @Composable
 fun LikeScreenPreview() {
-    LikeScreen()
+    LikeScreen(navController = rememberNavController(), navigationViewModel = MainNavigationViewModel())
 }
