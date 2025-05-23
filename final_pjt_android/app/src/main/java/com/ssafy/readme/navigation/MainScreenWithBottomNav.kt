@@ -15,6 +15,7 @@ import com.ssafy.readme.ui.screens.search.SearchScreen
 import com.ssafy.readme.ui.screens.shop.ShoppingCartScreen
 import com.ssafy.readme.viewmodel.HomeViewModel
 import com.ssafy.readme.viewmodel.NavigationViewModel
+import com.ssafy.readme.viewmodel.SearchViewModel
 
 // 바텀 네비게이션이 포함된 메인 화면 - ViewModel 사용
 @Composable
@@ -33,6 +34,7 @@ fun MainScreenWithBottomNav(
     val selectedItem by navigationViewModel.selectedTab
 
     val homeViewModel: HomeViewModel = viewModel()
+    val searchViewModel: SearchViewModel = viewModel()
 
     Scaffold(
         bottomBar = {
@@ -55,7 +57,8 @@ fun MainScreenWithBottomNav(
 
                 BottomNavItem.Search.route -> SearchScreen(
                     navController = navController,
-                    navigationViewModel = navigationViewModel
+                    navigationViewModel = navigationViewModel,
+                    searchViewModel = searchViewModel // ViewModel 전달
                 )
 
                 BottomNavItem.Like.route -> LikeScreen(
