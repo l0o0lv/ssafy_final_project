@@ -21,10 +21,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ssafy.readme.ui.theme.GrayColor
+import com.ssafy.readme.ui.theme.MainColor
 
 // 찜한 책 데이터 클래스
 data class LikedBook(
@@ -105,6 +108,7 @@ fun LikeScreen(
                         }
                     )
                 }
+
                 ViewMode.LIST -> {
                     LikedBooksList(
                         books = likedBooks,
@@ -228,7 +232,7 @@ fun LikedBookGridItem(
                     Icon(
                         imageVector = if (book.isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                         contentDescription = "찜하기",
-                        tint = if (book.isLiked) Color.Red else Color.Gray,
+                        tint = if (book.isLiked) MainColor else GrayColor,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -278,13 +282,7 @@ fun LikedBookGridItem(
                     color = Color.Gray
                 )
 
-                Spacer(modifier = Modifier.width(4.dp))
 
-                Text(
-                    text = "(${book.reviewCount})",
-                    fontSize = 12.sp,
-                    color = Color.Gray
-                )
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -293,22 +291,49 @@ fun LikedBookGridItem(
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = book.price,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF4C6EF5)
-                )
-
-                if (book.originalPrice != null) {
-                    Spacer(modifier = Modifier.width(8.dp))
+                Column {
                     Text(
-                        text = book.originalPrice,
-                        fontSize = 12.sp,
-                        color = Color.Gray,
-                        // 취소선 효과는 TextDecoration.LineThrough 사용
+                        text = book.price,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MainColor
                     )
+
+                    if (book.originalPrice != null) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = book.originalPrice,
+                            fontSize = 12.sp,
+                            color = GrayColor,
+                            textDecoration = TextDecoration.LineThrough
+                        )
+                    } else {
+                        Spacer(modifier = Modifier.height(20.dp))
+                    }
                 }
+                Spacer(modifier = Modifier.weight(1f))
+                // 장바구니 아이콘 버튼
+
+                // 동그라미로 감싸기
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MainColor.copy(alpha = 0.1f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    IconButton(
+                        onClick = { /* 장바구니 추가 */ },
+                        modifier = Modifier.size(20.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.ShoppingCart,
+                            contentDescription = "장바구니",
+                            tint = MainColor
+                        )
+                    }
+                }
+
             }
         }
     }
@@ -414,20 +439,25 @@ fun LikedBookListItem(
                 Row(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = book.price,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF4C6EF5)
-                    )
-
-                    if (book.originalPrice != null) {
-                        Spacer(modifier = Modifier.width(8.dp))
+                    Column(
+                        horizontalAlignment = Alignment.Start,
+                    ) {
                         Text(
-                            text = book.originalPrice,
-                            fontSize = 14.sp,
-                            color = Color.Gray
+                            text = book.price,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF4C6EF5)
                         )
+
+                        if (book.originalPrice != null) {
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = book.originalPrice,
+                                fontSize = 12.sp,
+                                color = Color.Gray
+                            )
+                        } else {
+                            Spacer(modifier = Modifier.height(20.dp))                        }
                     }
                 }
             }
@@ -506,7 +536,8 @@ fun getSampleLikedBooks(): List<LikedBook> {
             author = "김미영",
             price = "18,000원",
             rating = 4.5f,
-            reviewCount = 120
+            reviewCount = 120,
+            originalPrice = "20,000원",
         ),
         LikedBook(
             id = 2,

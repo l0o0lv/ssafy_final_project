@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -15,16 +16,24 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import java.text.NumberFormat
 import java.util.*
+import kotlin.math.roundToInt
 
 // 장바구니 아이템 데이터 클래스
 data class CartItem(
@@ -48,45 +57,58 @@ fun ShoppingCartScreen(
     val shippingFee = if (subtotal > 0) 3000 else 0
     val totalAmount = subtotal + shippingFee
 
-    Column(
+    // BottomSheet 상태 관리
+    val density = LocalDensity.current
+    val bottomSheetHeight = 300.dp
+    val bottomSheetHeightPx = with(density) { bottomSheetHeight.toPx() }
+    val minHeight = 100.dp
+    val minHeightPx = with(density) { minHeight.toPx() }
+
+    var offsetY by remember { mutableStateOf(bottomSheetHeightPx - minHeightPx) }
+    val maxOffset = bottomSheetHeightPx - minHeightPx
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
     ) {
-        // 상단 헤더
-        TopAppBar(
-            title = {
-                Text(
-                    text = "장바구니",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.Black
-                )
-            },
-            navigationIcon = {
-                IconButton(onClick = onBackClick) {
-                    Icon(
-                        imageVector = Icons.Default.ArrowBack,
-                        contentDescription = "뒤로가기",
-                        tint = Color.Black
+        Column(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            // 상단 헤더
+            TopAppBar(
+                title = {
+                    Text(
+                        text = "장바구니",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Black
                     )
-                }
-            },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.White
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "뒤로가기",
+                            tint = Color.Black
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.White
+                )
             )
-        )
 
-        if (cartItems.isEmpty()) {
-            // 장바구니가 비어있을 때
-            EmptyCartState()
-        } else {
-            Column {
+            if (cartItems.isEmpty()) {
+                // 장바구니가 비어있을 때
+                EmptyCartState()
+            } else {
                 // 장바구니 아이템 목록
                 LazyColumn(
                     modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 20.dp),
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                        .padding(bottom = minHeight), // BottomSheet 최소 높이만큼 패딩
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                     contentPadding = PaddingValues(vertical = 16.dp)
                 ) {
@@ -104,14 +126,163 @@ fun ShoppingCartScreen(
                         )
                     }
                 }
+            }
+        }
 
-                // 주문 요약 및 결제 버튼
-                OrderSummary(
+        // BottomSheet OrderSummary
+        if (cartItems.isNotEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(bottomSheetHeight)
+                    .offset { IntOffset(0, offsetY.roundToInt()) }
+                    .align(Alignment.BottomCenter)
+                    .zIndex(1f)
+            ) {
+                BottomSheetOrderSummary(
                     subtotal = subtotal,
                     shippingFee = shippingFee,
                     totalAmount = totalAmount,
-                    onOrderClick = { /* 주문하기 로직 */ }
+                    onOrderClick = { /* 주문하기 로직 */ },
+                    onDrag = { dragAmount ->
+                        offsetY = (offsetY + dragAmount).coerceIn(0f, maxOffset)
+                    }
                 )
+            }
+        }
+    }
+}
+
+@Composable
+fun BottomSheetOrderSummary(
+    subtotal: Int,
+    shippingFee: Int,
+    totalAmount: Int,
+    onOrderClick: () -> Unit,
+    onDrag: (Float) -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxSize(),
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .pointerInput(Unit) {
+                    detectDragGestures { change, dragAmount ->
+                        onDrag(dragAmount.y)
+                    }
+                }
+        ) {
+            // 드래그 핸들
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .width(40.dp)
+                        .height(4.dp)
+                        .background(
+                            Color.Gray.copy(alpha = 0.3f),
+                            RoundedCornerShape(2.dp)
+                        )
+                )
+            }
+
+            // 간단한 총액 표시 (축소된 상태에서 보이는 부분)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "총 결제금액",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black
+                )
+                Text(
+                    text = formatPrice(totalAmount),
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF4C6EF5)
+                )
+            }
+
+            // 상세 정보 (확장된 상태에서 보이는 부분)
+            Column(
+                modifier = Modifier.padding(horizontal = 20.dp)
+            ) {
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // 상품금액
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "상품금액",
+                        fontSize = 14.sp,
+                        color = Color.Gray
+                    )
+                    Text(
+                        text = if (subtotal > 0) formatPrice(subtotal) else "0원",
+                        fontSize = 14.sp,
+                        color = Color.Black
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // 배송비
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "배송비",
+                        fontSize = 14.sp,
+                        color = Color.Gray
+                    )
+                    Text(
+                        text = if (shippingFee > 0) formatPrice(shippingFee) else "0원",
+                        fontSize = 14.sp,
+                        color = Color.Black
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                HorizontalDivider(color = Color.Gray.copy(alpha = 0.3f))
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // 주문하기 버튼
+                Button(
+                    onClick = onOrderClick,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF6B7280)
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    enabled = totalAmount > 0
+                ) {
+                    Text(
+                        text = "주문하기",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                }
             }
         }
     }
@@ -244,156 +415,74 @@ fun QuantitySelector(
     quantity: Int,
     onQuantityChange: (Int) -> Unit
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        // 감소 버튼
-        IconButton(
-            onClick = { if (quantity > 1) onQuantityChange(quantity - 1) },
-            modifier = Modifier
-                .size(32.dp)
-                .border(
-                    1.dp,
-                    Color.Gray.copy(alpha = 0.3f),
-                    RoundedCornerShape(4.dp)
-                )
+    Box(
+        modifier = Modifier
+            .background(Color.White, RoundedCornerShape(8.dp))
+            .border(1.dp, Color.Gray.copy(alpha = 0.3f), RoundedCornerShape(50.dp))
+
+    ){
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Icon(
-                imageVector = Icons.Default.Remove,
-                contentDescription = "수량 감소",
-                tint = if (quantity > 1) Color.Black else Color.Gray,
-                modifier = Modifier.size(16.dp)
-            )
-        }
-
-        // 수량 표시
-        Text(
-            text = quantity.toString(),
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Medium,
-            color = Color.Black,
-            modifier = Modifier.width(24.dp)
-        )
-
-        // 증가 버튼
-        IconButton(
-            onClick = { onQuantityChange(quantity + 1) },
-            modifier = Modifier
-                .size(32.dp)
-                .border(
-                    1.dp,
-                    Color.Gray.copy(alpha = 0.3f),
-                    RoundedCornerShape(4.dp)
-                )
-        ) {
-            Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = "수량 증가",
-                tint = Color.Black,
-                modifier = Modifier.size(16.dp)
-            )
-        }
-    }
-}
-
-@Composable
-fun OrderSummary(
-    subtotal: Int,
-    shippingFee: Int,
-    totalAmount: Int,
-    onOrderClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(20.dp)
-        ) {
-            // 상품금액
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "상품금액",
-                    fontSize = 14.sp,
-                    color = Color.Gray
-                )
-                Text(
-                    text = if (subtotal > 0) formatPrice(subtotal) else "0원",
-                    fontSize = 14.sp,
-                    color = Color.Black
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // 배송비
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "배송비",
-                    fontSize = 14.sp,
-                    color = Color.Gray
-                )
-                Text(
-                    text = if (shippingFee > 0) formatPrice(shippingFee) else "0원",
-                    fontSize = 14.sp,
-                    color = Color.Black
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Divider(color = Color.Gray.copy(alpha = 0.3f))
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // 총 결제금액
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "총 결제금액",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.Black
-                )
-                Text(
-                    text = formatPrice(totalAmount),
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF4C6EF5)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // 주문하기 버튼
-            Button(
-                onClick = onOrderClick,
+            // 감소 버튼
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF6B7280)
-                ),
-                shape = RoundedCornerShape(12.dp),
-                enabled = totalAmount > 0
+                    .size(28.dp)
+                    .background(
+                        Color.Gray.copy(alpha = 0.1f),
+                        RoundedCornerShape(
+                            topStart = 50.dp,
+                            topEnd = 0.dp,
+                            bottomStart = 50.dp,
+                            bottomEnd = 0.dp
+                        )
+                    )
+                    .clickable(
+                        enabled = quantity > 1,
+                        onClick = { if (quantity > 1) onQuantityChange(quantity - 1) }
+                    ),
+                contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = "주문하기",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
+                Icon(
+                    imageVector = Icons.Default.Remove,
+                    contentDescription = "수량 감소",
+                    tint = if (quantity > 1) Color.Black else Color.Gray.copy(alpha = 0.5f),
+                    modifier = Modifier.size(14.dp)
+                )
+            }
+
+            // 수량 표시
+            Text(
+                text = quantity.toString(),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color.Black,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.width(20.dp)
+            )
+
+            // 증가 버튼
+            Box(
+                modifier = Modifier
+                    .size(28.dp)
+                    .background(
+                        Color.Gray.copy(alpha = 0.1f),
+                        RoundedCornerShape(
+                            topStart = 0.dp,
+                            topEnd = 50.dp,
+                            bottomStart = 0.dp,
+                            bottomEnd = 50.dp
+                        )
+                    )
+                    .clickable { onQuantityChange(quantity + 1) },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "수량 증가",
+                    tint = Color.Black,
+                    modifier = Modifier.size(14.dp)
                 )
             }
         }

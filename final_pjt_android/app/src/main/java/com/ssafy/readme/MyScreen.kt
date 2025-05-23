@@ -25,6 +25,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ssafy.readme.ui.theme.GrayColor
+import com.ssafy.readme.ui.theme.MainColor
 
 // 최근 주문 내역 데이터 클래스
 data class RecentOrder(
@@ -259,7 +261,6 @@ fun RecentOrderItem(order: RecentOrder) {
             .clickable { /* 주문 상세 보기 */ },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
@@ -267,15 +268,14 @@ fun RecentOrderItem(order: RecentOrder) {
             // 주문 상태와 날짜
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // 상태 배지
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(40.dp),
                     color = when (order.status) {
-                        "배송완료" -> Color(0xFF4C6EF5)
-                        "배송중" -> Color(0xFFFF6B6B)
+                        "배송완료" -> GrayColor
+                        "배송중" -> MainColor
                         else -> Color.Gray
                     }
                 ) {
@@ -287,6 +287,8 @@ fun RecentOrderItem(order: RecentOrder) {
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
+
+                Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
                     text = order.date,
@@ -357,7 +359,14 @@ fun RecentOrderItem(order: RecentOrder) {
                     modifier = Modifier.size(20.dp)
                 )
             }
+
+
         }
+        Divider(
+            color = Color(0xFFE0E0E0),
+            thickness = 1.dp,
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 
@@ -424,11 +433,11 @@ fun WishlistBookItem(book: RecommendedBook) {
             .clickable { /* 책 상세 보기 */ },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.Start
         ) {
             // 책 이미지
             Box(
@@ -457,6 +466,9 @@ fun WishlistBookItem(book: RecommendedBook) {
             }
 
             Spacer(modifier = Modifier.height(12.dp))
+            // 책 저자
+
+            Spacer(modifier = Modifier.height(4.dp))
 
             // 책 제목
             Text(
@@ -469,7 +481,16 @@ fun WishlistBookItem(book: RecommendedBook) {
                 overflow = TextOverflow.Ellipsis
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(2.dp))
+
+            Text(
+                text = "김지원",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color.Gray
+            )
+
+            Spacer(modifier = Modifier.height(2.dp))
 
             // 가격
             Text(
