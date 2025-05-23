@@ -24,20 +24,20 @@ public class UserController {
 
     // 유저 정보 조회
     @Operation(summary = "유저 조회", description = "userId로 유저 정보 조회")
-    @GetMapping("{userId}")
+    @GetMapping("/{userId}")
     public ResponseEntity<UserDto> readUserByUserId(@PathVariable String userId) {
         UserDto user = userService.readUserByUserId(userId);
         return ResponseEntity.ok().body(user);
     }
 
     @Operation(summary = "유저 정보 변경", description = "userId와 UserDto로 비밀번호, 이름, 주소 변경")
-    @PutMapping("{userId}")
+    @PutMapping("/{userId}")
     public ResponseEntity<Void> updateUser(@PathVariable String userId, @RequestBody UserDto userDto) {
         userService.updateUser(userId, userDto);
         return ResponseEntity.ok().build();
     }
 
-    @DeleteMapping("{userId")
+    @DeleteMapping("/{userId")
     public ResponseEntity<Void> deleteUser(@PathVariable String userId) {
         userService.deleteUser(userId);
         return ResponseEntity.ok().build();

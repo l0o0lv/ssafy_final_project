@@ -1,17 +1,38 @@
 package com.ssafy.pjt.controller;
 
+import com.ssafy.pjt.dto.UserDto;
 import com.ssafy.pjt.service.AuthService;
+import com.ssafy.pjt.service.UserService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "Auth", description = "")
 @RestController
+@RequestMapping("/auth")
 public class AuthController {
 
     private final AuthService authService;
 
     @Autowired
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, UserService userService) {
         this.authService = authService;
     }
     //회원가입, 로그인, OAuth, Token
+    @PostMapping("/register")
+    public ResponseEntity<Void> signUp(@RequestBody UserDto userDto){
+        authService.signUp(userDto);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<Void> login(@RequestBody UserDto userDto){
+        authService.login(userDto);
+        return ResponseEntity.ok().build();
+    }
 }
