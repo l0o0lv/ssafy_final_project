@@ -10,7 +10,7 @@ import java.time.LocalDate;
 
 @Entity
 @Getter @Builder
-@Table(name = "order")
+@Table(name = "orders")
 @NoArgsConstructor @AllArgsConstructor
 public class OrderEntity {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)

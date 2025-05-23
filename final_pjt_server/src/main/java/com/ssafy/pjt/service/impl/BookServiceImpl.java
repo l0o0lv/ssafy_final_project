@@ -25,7 +25,7 @@ public class BookServiceImpl implements BookService {
         this.reviewRepository = reviewRepository;
     }
 
-    
+
 
     @Override
     public List<BookResponseDto> readAllBooksByCategoryAndSort(BookCategory category, BookSort sort) {

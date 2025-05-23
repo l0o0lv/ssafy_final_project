@@ -1,5 +1,6 @@
 package com.ssafy.pjt.entity;
 
+import com.ssafy.pjt.enums.BookCategory;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -24,4 +25,7 @@ public class BookEntity {
     private int price; //정가
     private int salePrice; //판매가
     private String description; //상세정보
+
+    @Enumerated(EnumType.STRING)
+    private BookCategory category;
 }
