@@ -19,6 +19,7 @@ bin/
 
 ### IntelliJ IDEA ###
 src/main/resources/properties/env.properties
+*.env
 .idea
 *.iws
 *.iml
