@@ -66,6 +66,10 @@ fun HomeScreen() {
         // 상단 헤더
         TopHeader()
 
+        Box(modifier = Modifier.padding(horizontal = 20.dp)) {
+            ChatButton()
+        }
+
         // 검색바
 //        SearchBar()
 
@@ -105,35 +109,75 @@ fun TopHeader() {
 }
 
 @Composable
-fun SearchBar() {
-    Card(
-        modifier = Modifier
+fun ChatButton(
+    onClick: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
             .fillMaxWidth()
+            .shadow(
+                elevation = 4.dp,
+                shape = RoundedCornerShape(16.dp)
+            )
+            .background(
+                brush = Brush.horizontalGradient(
+                    colors = Gradient,
+                ),
+                shape = RoundedCornerShape(16.dp)
+            )
             .padding(horizontal = 20.dp)
-            .clickable { /* 검색 화면으로 이동 */ },
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFF5F5F5))
+            .clickable { onClick() }
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
-                text = "읽고 싶은 책을 검색해보세요",
-                color = Color.Gray,
-                fontSize = 14.sp,
-                modifier = Modifier.weight(1f)
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // 채팅 아이콘
+                Icon(
+                    imageVector = Icons.Default.ChatBubble, // 또는 아래 커스텀 아이콘 사용
+                    contentDescription = "채팅 아이콘",
+                    tint = Color.White,
+                    modifier = Modifier.size(24.dp)
+                )
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Column {
+                    Text(
+                        text = "책 속 캐릭터와 대화하기",
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+
+                    Spacer(modifier = Modifier.height(2.dp))
+
+                    Text(
+                        text = "매주 새로운 캐릭터!",
+                        color = Color.White.copy(alpha = 0.8f),
+                        fontSize = 14.sp
+                    )
+                }
+            }
+
+            // 화살표 아이콘
             Icon(
-                imageVector = Icons.Default.Search,
-                contentDescription = "검색",
-                tint = Color.Gray
+                imageVector = Icons.Default.ArrowForward,
+                contentDescription = "이동",
+                tint = Color.White,
+                modifier = Modifier.size(20.dp)
             )
         }
     }
 }
+
 
 @Composable
 fun TodayRecommendationBanner() {
@@ -276,7 +320,8 @@ fun CategoryItem(category: Category) {
             // 아이콘 배경 카드
             Card(
                 modifier = Modifier
-                    .height(80.dp).width(100.dp),
+                    .height(80.dp)
+                    .width(100.dp),
                 // borderradius를 위에만 주기
                 shape = RoundedCornerShape(20.dp, 20.dp, 0.dp, 0.dp),
 //                shape = RoundedCornerShape(20.dp),
