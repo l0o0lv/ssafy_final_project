@@ -6,6 +6,7 @@ import com.ssafy.pjt.dto.response.BookResponseDto;
 import com.ssafy.pjt.enums.BookCategory;
 import com.ssafy.pjt.enums.BookSort;
 import com.ssafy.pjt.service.BookService;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -26,17 +27,22 @@ public class BookController {
     }
     //책 CR
 
+    @Operation(summary = "책 저장", description = "쿼리에 책 이름 담아 보내면 카카오 API 받아와서 DB에 저장.")
     @GetMapping("/search/{query}")
     public ResponseEntity<String> searchAndSave(@PathVariable String query) throws JsonProcessingException {
         bookService.searchAndSave(query);
         return ResponseEntity.ok("도서 저장 완료");
     }
+
     @GetMapping("/{category}/{sort}")
+    @Operation(summary = "category, sort로 정렬된 목록 조회", description = "category, sort는 enum으로 선언해서 정해진 형식으로 담아야 함")
     public ResponseEntity<List<BookResponseDto>> readAllBooksByCategoryAndSort(
             @PathVariable("category") BookCategory category,
             @PathVariable("sort") BookSort sort) {
         return ResponseEntity.ok(bookService.readAllBooksByCategoryAndSort(category, sort));
     }
+
+    @Operation(summary = "책 단건 조회", description = "bookId로 책 단건 조회")
     @GetMapping("/{bookId}")
     public ResponseEntity<BookDetailResponseDto> readBookById(@PathVariable("bookId") Long bookId) {
         return ResponseEntity.ok(bookService.readBookById(bookId));

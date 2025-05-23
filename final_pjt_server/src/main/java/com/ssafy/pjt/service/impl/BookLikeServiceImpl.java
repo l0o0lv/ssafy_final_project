@@ -60,7 +60,7 @@ public class BookLikeServiceImpl implements BookLikeService {
                 .map(like -> {
                     BookEntity book = like.getBook();
                     double avgRating = reviewRepository.findAverageRatingByBookId(book.getId());
-                    return BookLikeResponseDto.toDto(book, avgRating);
+                    return BookLikeResponseDto.toDto(like, book, avgRating);
                 })
                 .toList();
     }

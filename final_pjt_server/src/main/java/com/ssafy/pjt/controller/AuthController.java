@@ -3,6 +3,7 @@ package com.ssafy.pjt.controller;
 import com.ssafy.pjt.dto.UserDto;
 import com.ssafy.pjt.service.AuthService;
 import com.ssafy.pjt.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -24,12 +25,15 @@ public class AuthController {
         this.authService = authService;
     }
     //회원가입, 로그인, OAuth, Token
+
+    @Operation(summary = "회원가입", description = "")
     @PostMapping("/register")
     public ResponseEntity<Void> signUp(@RequestBody UserDto userDto){
         authService.signUp(userDto);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
+    @Operation(summary = "로그인", description = "HTTP 반환값 200일 시 로그인 성공")
     @PostMapping("/login")
     public ResponseEntity<Void> login(@RequestBody UserDto userDto){
         authService.login(userDto);

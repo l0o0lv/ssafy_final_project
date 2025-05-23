@@ -23,20 +23,22 @@ public class UserController {
     }
 
     // 유저 정보 조회
-    @Operation(summary = "유저 조회", description = "userId로 유저 정보 조회")
+    @Operation(summary = "회원 조회", description = "userId로 유저 정보 조회. 마이페이지에서 사용")
     @GetMapping("/{userId}")
     public ResponseEntity<UserDto> readUserByUserId(@PathVariable Long userId) {
+        //TODO: 스탬프 개수 반환 추가.
         UserDto user = userService.readUserByUserId(userId);
         return ResponseEntity.ok().body(user);
     }
 
-    @Operation(summary = "유저 정보 변경", description = "userId와 UserDto로 비밀번호, 이름, 주소 변경")
+    @Operation(summary = "회원 정보 수정", description = "userId와 UserDto로 비밀번호, 이름, 주소 변경")
     @PutMapping("/{userId}")
     public ResponseEntity<Void> updateUser(@PathVariable("userId") Long userId, @RequestBody UserDto userDto) {
         userService.updateUser(userId, userDto);
         return ResponseEntity.ok().build();
     }
 
+    @Operation(summary = "회원 탈퇴", description = "userId로 회원 탈퇴")
     @DeleteMapping("/{userId}")
     public ResponseEntity<Void> deleteUser(@PathVariable("userId") Long userId) {
         userService.deleteUser(userId);
