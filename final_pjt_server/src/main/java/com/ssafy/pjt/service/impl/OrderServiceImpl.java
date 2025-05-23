@@ -4,6 +4,7 @@ import com.ssafy.pjt.dto.OrderDetailDto;
 import com.ssafy.pjt.dto.OrderDto;
 import com.ssafy.pjt.dto.StampDto;
 import com.ssafy.pjt.dto.request.OrderRequestDto;
+import com.ssafy.pjt.dto.response.RecentOrderDetailResponseDto;
 import com.ssafy.pjt.dto.response.RecentOrderResponseDto;
 import com.ssafy.pjt.entity.*;
 import com.ssafy.pjt.repository.*;
@@ -75,7 +76,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public OrderDto readRecentOrderDetailByOrderId(Long orderId) {
+    public RecentOrderDetailResponseDto readRecentOrderDetailByOrderId(Long orderId) {
         return null;
     }
 

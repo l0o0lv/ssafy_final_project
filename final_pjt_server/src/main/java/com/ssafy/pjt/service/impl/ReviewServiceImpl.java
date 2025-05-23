@@ -61,7 +61,9 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Override
     public void deleteReview(Long reviewId) {
-        reviewRepository.deleteById(reviewId);
+        ReviewEntity review = reviewRepository.findById(reviewId)
+                .orElseThrow(() -> new IllegalArgumentException("리뷰 존재하지 않음"));
+        reviewRepository.delete(review);
     }
 }
 

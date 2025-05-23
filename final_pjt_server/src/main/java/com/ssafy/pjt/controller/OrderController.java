@@ -2,6 +2,7 @@ package com.ssafy.pjt.controller;
 
 import com.ssafy.pjt.dto.OrderDto;
 import com.ssafy.pjt.dto.request.OrderRequestDto;
+import com.ssafy.pjt.dto.response.RecentOrderDetailResponseDto;
 import com.ssafy.pjt.dto.response.RecentOrderResponseDto;
 import com.ssafy.pjt.service.OrderService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -38,7 +39,7 @@ public class OrderController {
 
     // 주문 상세조회(단건조회)
     @GetMapping("/detail/{orderId}")
-    public ResponseEntity<OrderDto> readRecentOrderDetailByOrderId(@PathVariable Long orderId) {
+    public ResponseEntity<RecentOrderDetailResponseDto> readRecentOrderDetailByOrderId(@PathVariable Long orderId) {
         return ResponseEntity.ok(orderService.readRecentOrderDetailByOrderId(orderId));
     }
 
