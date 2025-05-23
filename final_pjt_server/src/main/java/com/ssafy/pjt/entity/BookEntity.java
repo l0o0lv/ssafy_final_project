@@ -1,13 +1,17 @@
 package com.ssafy.pjt.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 
 @Entity
-@Getter
+@Getter @Builder
 @Table(name = "book")
+@NoArgsConstructor @AllArgsConstructor
 public class BookEntity {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "book_id")

@@ -1,11 +1,15 @@
 package com.ssafy.pjt.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Entity
-@Getter
+@Getter @Builder
 @Table(name = "shopping_cart")
+@NoArgsConstructor @AllArgsConstructor
 public class ShoppingCartEntity {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "shopping_cart_id")

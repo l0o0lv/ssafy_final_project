@@ -1,5 +1,6 @@
 package com.ssafy.pjt.dto;
 
+import com.ssafy.pjt.entity.BookEntity;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -23,4 +24,32 @@ public class BookDto {
     private int salePrice; // 판매가
     private String description; // 상세정보
     private String index; // 목차
+
+    public static BookEntity toEntity(BookDto dto) {
+        return BookEntity.builder()
+                .id(dto.getId())
+                .title(dto.getTitle())
+                .author(dto.getAuthor())
+                .publisher(dto.getPublisher())
+                .publishedDate(dto.getPublishedDate())
+                .price(dto.getPrice())
+                .salePrice(dto.getSalePrice())
+                .description(dto.getDescription())
+                .index(dto.getIndex())
+                .build();
+    }
+
+    public static BookDto toDto(BookEntity entity) {
+        return BookDto.builder()
+                .id(entity.getId())
+                .title(entity.getTitle())
+                .author(entity.getAuthor())
+                .publisher(entity.getPublisher())
+                .publishedDate(entity.getPublishedDate())
+                .price(entity.getPrice())
+                .salePrice(entity.getSalePrice())
+                .description(entity.getDescription())
+                .index(entity.getIndex())
+                .build();
+    }
 }

@@ -1,11 +1,15 @@
 package com.ssafy.pjt.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Entity
-@Getter
+@Getter @Builder
 @Table(name = "order_detail")
+@NoArgsConstructor @AllArgsConstructor
 public class OrderDetailEntity {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "order_detail_id")
