@@ -17,6 +17,7 @@ public class UserServiceImpl implements UserService {
         this.userRepository = userRepository;
     }
 
+    //TODO: 스탬프 개수와 같이 반환하는 로직 필요
     @Override
     public UserDto readUserByUserId(String userId) {
         UserEntity userEntity = userRepository.findById(Long.valueOf(userId))
