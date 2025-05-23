@@ -1,6 +1,7 @@
 package com.ssafy.readme
 
 import androidx.compose.runtime.*
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -16,14 +17,19 @@ import com.ssafy.readme.ui.screens.home.BookListScreen
 import com.ssafy.readme.ui.screens.home.CharacterChatScreen
 import com.ssafy.readme.ui.screens.home.TodayRecommendScreen
 import com.ssafy.readme.ui.screens.my.OrderDetailScreen
+import com.ssafy.readme.viewmodel.AuthViewModel
 
 
 @Composable
 fun ReadmeApp(navController: NavHostController) {
+    // AuthViewModel은 네비게이션 그래프 레벨에서 공유
+    val authViewModel: AuthViewModel = viewModel()
+
     NavHost(
         navController = navController,
         startDestination = Screen.SplashScreen.route
     ) {
+
         // 인증 관련 화면들 (바텀 네비게이션 없음)
         composable(Screen.SplashScreen.route) {
             SplashScreen(
@@ -34,28 +40,55 @@ fun ReadmeApp(navController: NavHostController) {
                 }
             )
         }
+
         composable(Screen.LoginScreen.route) {
+            val loginUiState by authViewModel.loginUiState.collectAsState()
+
             LoginScreen(
+                uiState = loginUiState,
+                onEmailChange = authViewModel::updateLoginEmail,
+                onPasswordChange = authViewModel::updateLoginPassword,
+                onPasswordVisibilityToggle = authViewModel::toggleLoginPasswordVisibility,
+                onLoginClick = authViewModel::login,
+                onSignUpClick = {
+                    // 로그인 에러 메시지 클리어
+                    authViewModel.clearLoginError()
+                    navController.navigate(Screen.SignUpScreen.route)
+                },
                 onLoginSuccess = {
                     navController.navigate(Screen.MainScreen.route) {
                         popUpTo(Screen.LoginScreen.route) { inclusive = true }
                     }
                 },
-                onSignUpClick = {
-                    navController.navigate(Screen.SignUpScreen.route)
-                },
+                onErrorDismiss = authViewModel::clearLoginError
             )
         }
+
         composable(Screen.SignUpScreen.route) {
+            val signupUiState by authViewModel.signupUiState.collectAsState()
+
             SignupScreen(
-                onSignupClick = {
+                uiState = signupUiState,
+                onEmailChange = authViewModel::updateSignupEmail,
+                onPasswordChange = authViewModel::updateSignupPassword,
+                onConfirmPasswordChange = authViewModel::updateConfirmPassword,
+                onNameChange = authViewModel::updateName,
+                onPhoneNumberChange = authViewModel::updatePhoneNumber,
+                onAddressChange = authViewModel::updateAddress,
+                onPasswordVisibilityToggle = authViewModel::toggleSignupPasswordVisibility,
+                onConfirmPasswordVisibilityToggle = authViewModel::toggleConfirmPasswordVisibility,
+                onSignupClick = authViewModel::signup,
+                onSignupSuccess = {
                     navController.navigate(Screen.LoginScreen.route) {
                         popUpTo(Screen.SignUpScreen.route) { inclusive = true }
                     }
                 },
                 onBackClick = {
+                    // 회원가입 에러 메시지 클리어
+                    authViewModel.clearSignupError()
                     navController.popBackStack()
                 },
+                onErrorDismiss = authViewModel::clearSignupError
             )
         }
 
@@ -146,11 +179,5 @@ fun ReadmeApp(navController: NavHostController) {
                 }
             )
         }
-
     }
 }
-
-
-
-
-

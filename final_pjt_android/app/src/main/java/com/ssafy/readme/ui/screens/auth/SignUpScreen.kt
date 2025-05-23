@@ -13,10 +13,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -27,8 +24,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-
-
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
@@ -39,21 +34,30 @@ import com.ssafy.readme.R
 import com.ssafy.readme.ui.theme.LogoColor
 import com.ssafy.readme.ui.theme.MainColor
 import com.ssafy.readme.ui.theme.READMETheme
-
+import com.ssafy.readme.viewmodel.SignupUiState
 
 @Composable
 fun SignupScreen(
-    onBackClick: () -> Unit = {},
-    onSignupClick: () -> Unit = {}
+    uiState: SignupUiState,
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onConfirmPasswordChange: (String) -> Unit,
+    onNameChange: (String) -> Unit,
+    onPhoneNumberChange: (String) -> Unit,
+    onAddressChange: (String) -> Unit,
+    onPasswordVisibilityToggle: () -> Unit,
+    onConfirmPasswordVisibilityToggle: () -> Unit,
+    onSignupClick: () -> Unit,
+    onSignupSuccess: () -> Unit,
+    onBackClick: () -> Unit,
+    onErrorDismiss: () -> Unit
 ) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var confirmPassword by remember { mutableStateOf("") }
-    var name by remember { mutableStateOf("") }
-    var phoneNumber by remember { mutableStateOf("") }
-    var passwordVisible by remember { mutableStateOf(false) }
-    var confirmPasswordVisible by remember { mutableStateOf(false) }
-    var address by remember { mutableStateOf("") }
+    // 회원가입 성공 시 네비게이션 처리
+    LaunchedEffect(uiState.isSignupSuccessful) {
+        if (uiState.isSignupSuccessful) {
+            onSignupSuccess()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -87,11 +91,10 @@ fun SignupScreen(
             Box(
                 modifier = Modifier
                     .size(80.dp),
-
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    painter = painterResource(id = R.drawable.logo_vertical), // Replace with your book icon
+                    painter = painterResource(id = R.drawable.logo_vertical),
                     contentDescription = null,
                     tint = LogoColor,
                     modifier = Modifier.size(80.dp)
@@ -118,12 +121,15 @@ fun SignupScreen(
 
             Spacer(modifier = Modifier.height(40.dp))
 
+
+
             // Email Field
             InputField(
                 label = "이메일",
-                value = email,
-                onValueChange = { email = it },
+                value = uiState.email,
+                onValueChange = onEmailChange,
                 placeholder = "이메일 주소를 입력하세요",
+                enabled = !uiState.isLoading,
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Email,
@@ -139,12 +145,13 @@ fun SignupScreen(
             // Password Field
             InputField(
                 label = "비밀번호",
-                value = password,
-                onValueChange = { password = it },
+                value = uiState.password,
+                onValueChange = onPasswordChange,
                 placeholder = "비밀번호를 입력하세요",
                 isPassword = true,
-                passwordVisible = passwordVisible,
-                onPasswordVisibilityChange = { passwordVisible = it },
+                passwordVisible = uiState.passwordVisible,
+                onPasswordVisibilityChange = { onPasswordVisibilityToggle() },
+                enabled = !uiState.isLoading,
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Lock,
@@ -160,12 +167,13 @@ fun SignupScreen(
             // Confirm Password Field
             InputField(
                 label = "비밀번호 확인",
-                value = confirmPassword,
-                onValueChange = { confirmPassword = it },
+                value = uiState.confirmPassword,
+                onValueChange = onConfirmPasswordChange,
                 placeholder = "비밀번호를 다시 입력하세요",
                 isPassword = true,
-                passwordVisible = confirmPasswordVisible,
-                onPasswordVisibilityChange = { confirmPasswordVisible = it },
+                passwordVisible = uiState.confirmPasswordVisible,
+                onPasswordVisibilityChange = { onConfirmPasswordVisibilityToggle() },
+                enabled = !uiState.isLoading,
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Lock,
@@ -181,9 +189,10 @@ fun SignupScreen(
             // Name Field
             InputField(
                 label = "이름",
-                value = name,
-                onValueChange = { name = it },
+                value = uiState.name,
+                onValueChange = onNameChange,
                 placeholder = "이름을 입력하세요",
+                enabled = !uiState.isLoading,
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Person,
@@ -199,9 +208,10 @@ fun SignupScreen(
             // Phone Number Field
             InputField(
                 label = "전화번호",
-                value = phoneNumber,
-                onValueChange = { phoneNumber = it },
+                value = uiState.phoneNumber,
+                onValueChange = onPhoneNumberChange,
                 placeholder = "010-0000-0000",
+                enabled = !uiState.isLoading,
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Phone,
@@ -214,12 +224,13 @@ fun SignupScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Phone Number Field
+            // Address Field
             InputField(
                 label = "주소",
-                value = address,
-                onValueChange = { address = it },
+                value = uiState.address,
+                onValueChange = onAddressChange,
                 placeholder = "주소를 입력하세요",
+                enabled = !uiState.isLoading,
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.LocationOn,
@@ -232,23 +243,64 @@ fun SignupScreen(
 
             Spacer(modifier = Modifier.height(40.dp))
 
+            // Error Message
+            if (uiState.errorMessage != null) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color(0xFFFFEBEE)
+                    ),
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = uiState.errorMessage,
+                            color = Color(0xFFD32F2F),
+                            fontSize = 14.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = onErrorDismiss) {
+                            Text(
+                                text = "확인",
+                                color = Color(0xFFD32F2F),
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                }
+            }
+
             // Signup Button
             Button(
-                onClick = { onSignupClick() },
+                onClick = onSignupClick,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MainColor
                 ),
-                shape = RoundedCornerShape(8.dp)
+                shape = RoundedCornerShape(8.dp),
+                enabled = !uiState.isLoading
             ) {
-                Text(
-                    text = "회원가입",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color.White
-                )
+                if (uiState.isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        color = Color.White,
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text(
+                        text = "회원가입",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.White
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -287,6 +339,7 @@ fun InputField(
     isPassword: Boolean = false,
     passwordVisible: Boolean = false,
     onPasswordVisibilityChange: (Boolean) -> Unit = {},
+    enabled: Boolean = true,
     leadingIcon: @Composable (() -> Unit)? = null
 ) {
     Column {
@@ -321,6 +374,7 @@ fun InputField(
             ),
             shape = RoundedCornerShape(8.dp),
             singleLine = true,
+            enabled = enabled,
             leadingIcon = leadingIcon,
             visualTransformation = if (isPassword && !passwordVisible) PasswordVisualTransformation() else VisualTransformation.None,
             trailingIcon = if (isPassword) {
@@ -342,6 +396,20 @@ fun InputField(
 @Composable
 fun SignupScreenPreview() {
     READMETheme {
-        SignupScreen()
+        SignupScreen(
+            uiState = SignupUiState(),
+            onEmailChange = {},
+            onPasswordChange = {},
+            onConfirmPasswordChange = {},
+            onNameChange = {},
+            onPhoneNumberChange = {},
+            onAddressChange = {},
+            onPasswordVisibilityToggle = {},
+            onConfirmPasswordVisibilityToggle = {},
+            onSignupClick = {},
+            onSignupSuccess = {},
+            onBackClick = {},
+            onErrorDismiss = {}
+        )
     }
 }

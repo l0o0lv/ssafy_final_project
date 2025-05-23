@@ -22,15 +22,25 @@ import com.ssafy.readme.R
 import com.ssafy.readme.ui.theme.READMETheme
 import com.ssafy.readme.ui.theme.LogoColor
 import com.ssafy.readme.ui.theme.MainColor
+import com.ssafy.readme.viewmodel.LoginUiState
 
 @Composable
 fun LoginScreen(
+    uiState: LoginUiState,
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onPasswordVisibilityToggle: () -> Unit,
+    onLoginClick: () -> Unit,
+    onSignUpClick: () -> Unit,
     onLoginSuccess: () -> Unit,
-    onSignUpClick: () -> Unit
+    onErrorDismiss: () -> Unit
 ) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var passwordVisible by remember { mutableStateOf(false) }
+    // 로그인 성공 시 네비게이션 처리
+    LaunchedEffect(uiState.isLoginSuccessful) {
+        if (uiState.isLoginSuccessful) {
+            onLoginSuccess()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -47,7 +57,7 @@ fun LoginScreen(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                painter = painterResource(id = R.drawable.logo_vertical), // Replace with your book icon
+                painter = painterResource(id = R.drawable.logo_vertical),
                 contentDescription = "logo",
                 tint = LogoColor,
                 modifier = Modifier.size(80.dp)
@@ -84,8 +94,8 @@ fun LoginScreen(
         )
 
         OutlinedTextField(
-            value = email,
-            onValueChange = { email = it },
+            value = uiState.email,
+            onValueChange = onEmailChange,
             placeholder = {
                 Text(
                     text = "이메일 주소를 입력하세요",
@@ -103,7 +113,8 @@ fun LoginScreen(
                 unfocusedTextColor = Color.Black
             ),
             shape = RoundedCornerShape(8.dp),
-            singleLine = true
+            singleLine = true,
+            enabled = !uiState.isLoading
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -119,8 +130,8 @@ fun LoginScreen(
         )
 
         OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
+            value = uiState.password,
+            onValueChange = onPasswordChange,
             placeholder = {
                 Text(
                     text = "비밀번호를 입력하세요",
@@ -139,12 +150,13 @@ fun LoginScreen(
             ),
             shape = RoundedCornerShape(8.dp),
             singleLine = true,
-            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            enabled = !uiState.isLoading,
+            visualTransformation = if (uiState.passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = {
-                IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                IconButton(onClick = onPasswordVisibilityToggle) {
                     Icon(
-                        imageVector = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                        contentDescription = if (passwordVisible) "비밀번호 숨기기" else "비밀번호 보기",
+                        imageVector = if (uiState.passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                        contentDescription = if (uiState.passwordVisible) "비밀번호 숨기기" else "비밀번호 보기",
                         tint = Color.Gray
                     )
                 }
@@ -153,70 +165,67 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(40.dp))
 
+        // Error Message
+        if (uiState.errorMessage != null) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color(0xFFFFEBEE)
+                ),
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = uiState.errorMessage,
+                        color = Color(0xFFD32F2F),
+                        fontSize = 14.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(onClick = onErrorDismiss) {
+                        Text(
+                            text = "확인",
+                            color = Color(0xFFD32F2F),
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+            }
+        }
+
         // Login Button
         Button(
-            onClick = {
-                //TODO 로그인 처리
-                onLoginSuccess()
-            },
+            onClick = onLoginClick,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MainColor
             ),
-            shape = RoundedCornerShape(8.dp)
+            shape = RoundedCornerShape(8.dp),
+            enabled = !uiState.isLoading
         ) {
-            Text(
-                text = "로그인하기",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
-                color = Color.White
-            )
+            if (uiState.isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    color = Color.White,
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Text(
+                    text = "로그인하기",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color.White
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(24.dp))
-
-
-//        Text(
-//            text = "다른 방법으로 로그인",
-//            fontSize = 14.sp,
-//            color = Color.Gray,
-//        )
-//
-//        Spacer(modifier = Modifier.height(24.dp))
-//
-//        // Google Login Button
-//        OutlinedButton(
-//            onClick = { /* Handle Google login */ },
-//            modifier = Modifier
-//                .fillMaxWidth()
-//                .height(56.dp),
-//            colors = ButtonDefaults.outlinedButtonColors(
-//                contentColor = Color.Black
-//            ),
-//            border = BorderStroke(1.dp, Color.LightGray),
-//            shape = RoundedCornerShape(8.dp)
-//        ) {
-//            Row(
-//                verticalAlignment = Alignment.CenterVertically,
-//                horizontalArrangement = Arrangement.Center
-//            ) {
-//                // Google 로고 (실제 구현시 Google 로고 이미지 필요)
-//                Text(
-//                    text = "G",
-//                    fontSize = 18.sp,
-//                    fontWeight = FontWeight.Bold,
-//                    color = Color(0xFF4285F4),
-//                    modifier = Modifier.padding(end = 8.dp)
-//                )
-//                Text(
-//                    text = "Google 계정으로 로그인",
-//                    fontSize = 14.sp,
-//                    color = Color.Black
-//                )
-//            }
-//        }
 
         Spacer(modifier = Modifier.weight(1f))
 
@@ -248,8 +257,14 @@ fun LoginScreen(
 fun LoginScreenPreview() {
     READMETheme {
         LoginScreen(
+            uiState = LoginUiState(),
+            onEmailChange = {},
+            onPasswordChange = {},
+            onPasswordVisibilityToggle = {},
+            onLoginClick = {},
+            onSignUpClick = {},
             onLoginSuccess = {},
-            onSignUpClick = {}
+            onErrorDismiss = {}
         )
     }
 }
