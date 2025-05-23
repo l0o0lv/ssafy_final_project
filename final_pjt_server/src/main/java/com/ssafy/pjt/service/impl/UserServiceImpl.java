@@ -22,13 +22,22 @@ public class UserServiceImpl implements UserService {
         UserEntity userEntity = userRepository.findById(Long.valueOf(userId))
                 .orElseThrow(() -> new IllegalArgumentException("유저를 찾을 수 없음."));
 
-        // 예시로 구현한 Builder.
-        //TODO: builder 패턴 구현
-        return UserDto.builder()
-                .id(userEntity.getId())
-                .email(userEntity.getEmail())
-                .name(userEntity.getName())
-                .address(userEntity.getAddress())
-                .build();
+        return UserDto.toDto(userEntity);
+    }
+
+    @Override
+    public void updateUser(String userId, UserDto userDto) {
+        UserEntity userEntity = userRepository.findById(Long.valueOf(userId))
+                .orElseThrow(() -> new IllegalArgumentException("유저를 찾을 수 없음."));
+
+        userEntity.updateUser(userDto);
+    }
+
+    @Override
+    public void deleteUser(String userId) {
+        UserEntity userEntity = userRepository.findById(Long.valueOf(userId))
+                        .orElseThrow(() -> new IllegalArgumentException("유저를 찾을 수 없음."));
+
+        userRepository.delete(userEntity);
     }
 }
