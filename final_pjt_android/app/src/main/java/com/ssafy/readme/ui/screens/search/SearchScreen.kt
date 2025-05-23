@@ -76,15 +76,6 @@ fun SearchScreen(
                     color = Color.Black,
                 )
             },
-            navigationIcon = {
-                IconButton(onClick = onBackClick) {
-                    Icon(
-                        imageVector = Icons.Default.ArrowBack,
-                        contentDescription = "뒤로가기",
-                        tint = Color.Black
-                    )
-                }
-            },
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = Color.White
             )
@@ -392,5 +383,8 @@ fun SearchResultItem(
 @Preview(showBackground = true)
 @Composable
 fun SearchScreenPreview() {
-    SearchScreen(navController = rememberNavController(), navigationViewModel = NavigationViewModel())
+    SearchScreen(
+        navController = rememberNavController(),
+        navigationViewModel = NavigationViewModel()
+    )
 }

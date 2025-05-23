@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -19,6 +20,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -75,10 +78,6 @@ fun HomeScreen(navController: NavHostController, navigationViewModel: Navigation
                 },
             )
         }
-
-        // 검색바
-//        SearchBar()
-
         // 오늘의 추천 배너
         TodayRecommendationBanner(navController = navController)
 
@@ -140,7 +139,7 @@ fun ChatButton(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp),
+                .padding(vertical = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -148,12 +147,25 @@ fun ChatButton(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 // 채팅 아이콘
-                Icon(
-                    imageVector = Icons.Default.ChatBubble, // 또는 아래 커스텀 아이콘 사용
-                    contentDescription = "채팅 아이콘",
-                    tint = Color.White,
-                    modifier = Modifier.size(24.dp)
-                )
+                Box(
+                    modifier = Modifier
+                        .size(50.dp)
+                        .background(
+                            color = Color.White.copy(alpha = 0.2f),
+                            shape = CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    // 로고 이미지
+                    Icon(
+                        imageVector = Icons.Default.ChatBubbleOutline, // 또는 아래 커스텀 아이콘 사용
+                        contentDescription = "채팅 아이콘",
+                        tint = Color.White,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+
+
 
                 Spacer(modifier = Modifier.width(12.dp))
 
@@ -421,8 +433,9 @@ fun BookItem(book: Book, navController: NavHostController) {
         modifier = Modifier
             .width(140.dp)
             .clickable {
-                 // 책 클릭 시 동작
-                 navController.navigate(Screen.BookDetailScreen.createRoute(book.id.toString()))            },
+                // 책 클릭 시 동작
+                navController.navigate(Screen.BookDetailScreen.createRoute(book.id.toString()))
+            },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)

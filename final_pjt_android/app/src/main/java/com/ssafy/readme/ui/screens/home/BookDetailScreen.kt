@@ -1,6 +1,7 @@
 package com.ssafy.readme.ui.screens.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -10,16 +11,19 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.ssafy.readme.ui.screens.shop.QuantitySelector
 import com.ssafy.readme.ui.theme.MainColor
 
@@ -370,20 +374,7 @@ fun ReviewSection(
 
             Spacer(modifier = Modifier.width(16.dp))
 
-            Button(
-                onClick = { },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MainColor
-                ),
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.height(40.dp)
-            ) {
-                Text(
-                    text = "리뷰 쓰기",
-                    fontSize = 12.sp,
-                    color = Color.White
-                )
-            }
+            ReviewButton(book = book)
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -392,6 +383,196 @@ fun ReviewSection(
         reviews.take(3).forEach { review ->
             ReviewItem(review = review)
             Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+fun ReviewButton(book: BookDetail) {
+    var showDialog by remember { mutableStateOf(false) }
+
+    Button(
+        onClick = { showDialog = true },
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MainColor
+        ),
+        shape = RoundedCornerShape(8.dp),
+        modifier = Modifier.height(40.dp)
+    ) {
+        Text(
+            text = "리뷰 쓰기",
+            fontSize = 12.sp,
+            color = Color.White
+        )
+    }
+
+    if (showDialog) {
+        ReviewDialog(
+            onDismiss = { showDialog = false },
+            onSubmit = { rating, reviewText ->
+                // 여기에 리뷰 제출 로직 추가
+                println("별점: $rating, 리뷰: $reviewText")
+                showDialog = false
+            },
+            book = book
+        )
+    }
+}
+
+@Composable
+fun ReviewDialog(
+    onDismiss: () -> Unit,
+    onSubmit: (Int, String) -> Unit,
+    book: BookDetail
+) {
+    var rating by remember { mutableStateOf(0) }
+    var reviewText by remember { mutableStateOf("") }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp)
+            ) {
+                // 제목
+                Text(
+                    text = "리뷰 작성",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(bottom = 20.dp)
+                )
+
+                // 책 제목
+                Text(
+                    text = book.title,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color.Black,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+
+                // 별점 선택
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "별점:",
+                        fontSize = 14.sp,
+                        color = Color.Black,
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        repeat(5) { index ->
+                            val starNumber = index + 1
+                            Icon(
+                                imageVector = if (starNumber <= rating) Icons.Filled.Star else Icons.Outlined.Star,
+                                contentDescription = "${starNumber}점",
+                                tint = if (starNumber <= rating) Color(0xFFFFD700) else Color.Gray,
+                                modifier = Modifier
+                                    .size(24.dp)
+                                    .clickable { rating = starNumber }
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // 리뷰 텍스트
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "리뷰:",
+                        fontSize = 14.sp,
+                        color = Color.Black,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                OutlinedTextField(
+                    value = reviewText,
+                    onValueChange = { reviewText = it },
+                    placeholder = {
+                        Text(
+                            "리뷰를 작성해주세요",
+                            fontSize = 14.sp,
+                            color = Color.Gray
+                        )
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(100.dp),
+                    maxLines = 4,
+                    textStyle = TextStyle(fontSize = 14.sp),
+                    shape = RoundedCornerShape(8.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color(0xFF6366F1),
+                        unfocusedBorderColor = Color.Gray
+                    )
+                )
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // 버튼들
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = onDismiss,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFE5E7EB)
+                        ),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = "취소",
+                            fontSize = 14.sp,
+                            color = Color.Black
+                        )
+                    }
+
+                    Button(
+                        onClick = {
+                            if (rating > 0) {
+                                onSubmit(rating, reviewText)
+                            }
+                        },
+                        enabled = rating > 0,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF6366F1),
+                            disabledContainerColor = Color(0xFFE5E7EB)
+                        ),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = "등록하기",
+                            fontSize = 14.sp,
+                            color = Color.White
+                        )
+                    }
+                }
+            }
         }
     }
 }

@@ -66,7 +66,6 @@ fun SplashScreen(
                     colors = Gradient,
                     start = Offset(0f, 0f),
                     end = Offset(1000f, 1000f)
-
                 )
             ),
         contentAlignment = Alignment.Center

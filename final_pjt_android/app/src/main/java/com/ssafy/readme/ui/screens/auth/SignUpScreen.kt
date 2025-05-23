@@ -53,6 +53,7 @@ fun SignupScreen(
     var phoneNumber by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     var confirmPasswordVisible by remember { mutableStateOf(false) }
+    var address by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier
@@ -204,6 +205,24 @@ fun SignupScreen(
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Phone,
+                        contentDescription = null,
+                        tint = Color.Gray,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Phone Number Field
+            InputField(
+                label = "주소",
+                value = address,
+                onValueChange = { address = it },
+                placeholder = "주소를 입력하세요",
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.LocationOn,
                         contentDescription = null,
                         tint = Color.Gray,
                         modifier = Modifier.size(20.dp)

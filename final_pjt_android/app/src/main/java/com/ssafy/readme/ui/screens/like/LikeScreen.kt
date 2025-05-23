@@ -72,15 +72,6 @@ fun LikeScreen(
                     color = Color.Black
                 )
             },
-            navigationIcon = {
-                IconButton(onClick = onBackClick) {
-                    Icon(
-                        imageVector = Icons.Default.ArrowBack,
-                        contentDescription = "뒤로가기",
-                        tint = Color.Black
-                    )
-                }
-            },
             actions = {
                 IconButton(
                     onClick = {
