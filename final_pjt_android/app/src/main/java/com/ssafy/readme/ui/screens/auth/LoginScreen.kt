@@ -1,4 +1,4 @@
-package com.ssafy.readme
+package com.ssafy.readme.ui.screens.auth
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -18,6 +18,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ssafy.readme.R
 import com.ssafy.readme.ui.theme.READMETheme
 import com.ssafy.readme.ui.theme.LogoColor
 import com.ssafy.readme.ui.theme.MainColor

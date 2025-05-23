@@ -1,4 +1,4 @@
-package com.ssafy.readme
+package com.ssafy.readme.ui.screens.my
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
@@ -28,8 +28,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+
+import com.ssafy.readme.navigation.Screen
 import com.ssafy.readme.ui.theme.GrayColor
 import com.ssafy.readme.ui.theme.MainColor
+import com.ssafy.readme.viewmodel.NavigationViewModel
 
 // 최근 주문 내역 데이터 클래스
 data class RecentOrder(
@@ -51,7 +54,7 @@ data class RecommendedBook(
 
 @Composable
 fun MyScreen(
-    navController: NavHostController, navigationViewModel: MainNavigationViewModel
+    navController: NavHostController, navigationViewModel: NavigationViewModel
 ) {
     LazyColumn(
         modifier = Modifier
@@ -367,7 +370,7 @@ fun RecentOrderItem(order: RecentOrder, navController: NavHostController) {
 @Composable
 fun WishlistSection(
     navController: NavHostController,
-    navigationViewModel: MainNavigationViewModel
+    navigationViewModel: NavigationViewModel
 ) {
     Column(
         modifier = Modifier.padding(horizontal = 20.dp)
@@ -549,6 +552,6 @@ fun getSampleRecommendedBooks(): List<RecommendedBook> {
 fun MyScreenPreview() {
     MyScreen(
         navController = rememberNavController(),
-        navigationViewModel = MainNavigationViewModel()
+        navigationViewModel = NavigationViewModel()
     )
 }

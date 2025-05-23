@@ -1,4 +1,4 @@
-package com.ssafy.readme
+package com.ssafy.readme.ui.screens.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -23,7 +23,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ssafy.readme.R
 import com.ssafy.readme.ui.theme.MainColor
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 data class ChatMessage(
@@ -191,7 +193,7 @@ fun CharacterChatScreen(
 
                     // 캐릭터 응답 시뮬레이션 (실제로는 API 호출)
                     coroutineScope.launch {
-                        kotlinx.coroutines.delay(1000) // 응답 지연 시뮬레이션
+                        delay(1000) // 응답 지연 시뮬레이션
                         val characterResponse = generateCharacterResponse(userInput, character.name)
                         val responseMessage = ChatMessage(
                             id = messages.size + 1,

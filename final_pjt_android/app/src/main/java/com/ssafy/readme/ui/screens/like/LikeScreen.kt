@@ -1,4 +1,4 @@
-package com.ssafy.readme
+package com.ssafy.readme.ui.screens.like
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
@@ -29,8 +29,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+
+import com.ssafy.readme.navigation.Screen
 import com.ssafy.readme.ui.theme.GrayColor
 import com.ssafy.readme.ui.theme.MainColor
+import com.ssafy.readme.viewmodel.NavigationViewModel
 
 // 찜한 책 데이터 클래스
 data class LikedBook(
@@ -49,7 +52,7 @@ data class LikedBook(
 @Composable
 fun LikeScreen(
     onBackClick: () -> Unit = {},
-    navController: NavHostController, navigationViewModel: MainNavigationViewModel
+    navController: NavHostController, navigationViewModel: NavigationViewModel
 ) {
     var viewMode by remember { mutableStateOf(ViewMode.GRID) } // GRID or LIST
     var likedBooks by remember { mutableStateOf(getSampleLikedBooks()) }
@@ -630,5 +633,5 @@ fun getSampleLikedBooks(): List<LikedBook> {
 @Preview(showBackground = true)
 @Composable
 fun LikeScreenPreview() {
-    LikeScreen(navController = rememberNavController(), navigationViewModel = MainNavigationViewModel())
+    LikeScreen(navController = rememberNavController(), navigationViewModel = NavigationViewModel())
 }

@@ -1,4 +1,4 @@
-package com.ssafy.readme
+package com.ssafy.readme.ui.screens.search
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
@@ -20,13 +20,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+
+import com.ssafy.readme.navigation.Screen
+import com.ssafy.readme.viewmodel.NavigationViewModel
 
 // 검색 결과 데이터 클래스
 data class SearchResult(
@@ -43,7 +45,7 @@ data class SearchResult(
 fun SearchScreen(
     onBackClick: () -> Unit = {},
     navController: NavHostController,
-    navigationViewModel: MainNavigationViewModel
+    navigationViewModel: NavigationViewModel
 ) {
     var searchQuery by remember { mutableStateOf("") }
     var searchResults by remember { mutableStateOf<List<SearchResult>>(emptyList()) }
@@ -390,5 +392,5 @@ fun SearchResultItem(
 @Preview(showBackground = true)
 @Composable
 fun SearchScreenPreview() {
-    SearchScreen(navController = rememberNavController(), navigationViewModel = MainNavigationViewModel())
+    SearchScreen(navController = rememberNavController(), navigationViewModel = NavigationViewModel())
 }

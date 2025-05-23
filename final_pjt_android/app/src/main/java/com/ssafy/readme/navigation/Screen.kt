@@ -1,4 +1,4 @@
-package com.ssafy.readme
+package com.ssafy.readme.navigation
 
 sealed class Screen(val route: String) {
     object SplashScreen : Screen("splashscreen")

@@ -1,0 +1,74 @@
+package com.ssafy.readme.navigation
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
+import com.ssafy.readme.ui.screens.home.HomeScreen
+import com.ssafy.readme.ui.screens.like.LikeScreen
+import com.ssafy.readme.ui.screens.my.MyScreen
+import com.ssafy.readme.ui.screens.search.SearchScreen
+import com.ssafy.readme.ui.screens.shop.ShoppingCartScreen
+import com.ssafy.readme.viewmodel.NavigationViewModel
+
+// 바텀 네비게이션이 포함된 메인 화면 - ViewModel 사용
+@Composable
+fun MainScreenWithBottomNav(
+    navController: NavHostController,
+    navigationViewModel: NavigationViewModel = viewModel()
+) {
+    val bottomNavItems = listOf(
+        BottomNavItem.Home,
+        BottomNavItem.Search,
+        BottomNavItem.Like,
+        BottomNavItem.ShoppingCart,
+        BottomNavItem.My
+    )
+
+    val selectedItem by navigationViewModel.selectedTab
+
+    Scaffold(
+        bottomBar = {
+            BottomNavigationBar(
+                items = bottomNavItems,
+                selectedItem = selectedItem,
+                onItemSelected = { navigationViewModel.selectTab(it) }
+            )
+        }
+    ) { paddingValues ->
+        Box(
+            modifier = Modifier.padding(paddingValues)
+        ) {
+            when (selectedItem) {
+                BottomNavItem.Home.route -> HomeScreen(
+                    navController = navController,
+                    navigationViewModel = navigationViewModel
+                )
+
+                BottomNavItem.Search.route -> SearchScreen(
+                    navController = navController,
+                    navigationViewModel = navigationViewModel
+                )
+
+                BottomNavItem.Like.route -> LikeScreen(
+                    navController = navController,
+                    navigationViewModel = navigationViewModel
+                )
+
+                BottomNavItem.ShoppingCart.route -> ShoppingCartScreen(
+                    navController = navController,
+                    navigationViewModel = navigationViewModel
+                )
+
+                BottomNavItem.My.route -> MyScreen(
+                    navController = navController,
+                    navigationViewModel = navigationViewModel
+                )
+            }
+        }
+    }
+}

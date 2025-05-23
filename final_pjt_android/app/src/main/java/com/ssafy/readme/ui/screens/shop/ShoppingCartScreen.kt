@@ -1,4 +1,4 @@
-package com.ssafy.readme
+package com.ssafy.readme.ui.screens.shop
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
@@ -17,8 +17,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -34,6 +32,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+
+import com.ssafy.readme.navigation.Screen
+import com.ssafy.readme.viewmodel.NavigationViewModel
 import java.text.NumberFormat
 import java.util.*
 import kotlin.math.roundToInt
@@ -52,7 +53,7 @@ data class CartItem(
 @Composable
 fun ShoppingCartScreen(
     onBackClick: () -> Unit = {},
-    navController: NavHostController, navigationViewModel: MainNavigationViewModel
+    navController: NavHostController, navigationViewModel: NavigationViewModel
 ) {
     var cartItems by remember { mutableStateOf(getSampleCartItems()) }
 
@@ -589,6 +590,6 @@ fun getSampleCartItems(): List<CartItem> {
 fun ShoppingCartScreenPreview() {
     ShoppingCartScreen(
         navController = rememberNavController(),
-        navigationViewModel = MainNavigationViewModel()
+        navigationViewModel = NavigationViewModel()
     )
 }

@@ -1,4 +1,4 @@
-package com.ssafy.readme
+package com.ssafy.readme.ui.screens.home
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -20,14 +19,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.ContentScale.Companion.Crop
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -37,9 +32,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.ssafy.readme.R
+import com.ssafy.readme.navigation.Screen
 import com.ssafy.readme.ui.theme.Gradient
 import com.ssafy.readme.ui.theme.LogoColor
 import com.ssafy.readme.ui.theme.MainColor
+import com.ssafy.readme.viewmodel.NavigationViewModel
 
 // 데이터 클래스들
 data class Category(
@@ -58,7 +56,7 @@ data class Book(
 )
 
 @Composable
-fun HomeScreen(navController: NavHostController, navigationViewModel: MainNavigationViewModel) {
+fun HomeScreen(navController: NavHostController, navigationViewModel: NavigationViewModel) {
     val scrollState = rememberScrollState()
 
     Column(
@@ -491,5 +489,5 @@ fun BookItem(book: Book, navController: NavHostController) {
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {
-    HomeScreen(navController = rememberNavController(), navigationViewModel = MainNavigationViewModel())
+    HomeScreen(navController = rememberNavController(), navigationViewModel = NavigationViewModel())
 }
