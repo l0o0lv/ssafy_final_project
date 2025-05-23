@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Getter
 @Setter
@@ -20,11 +21,11 @@ public class UserDto {
     private String phoneNum;
     private String address;
 
-    public static UserEntity toEntity(UserDto userDto) {
+    public static UserEntity toEntity(UserDto userDto, PasswordEncoder passwordEncoder) {
         return UserEntity.builder()
                 .id(userDto.getId())
                 .email(userDto.getEmail())
-                .password(userDto.getPassword())
+                .password(passwordEncoder.encode(userDto.getPassword()))
                 .name(userDto.getName())
                 .phoneNum(userDto.getPhoneNum())
                 .address(userDto.getAddress())

@@ -1,5 +1,10 @@
 package com.ssafy.pjt.service.impl;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ssafy.pjt.dto.BookDocument;
+import com.ssafy.pjt.dto.response.BookDetailResponseDto;
 import com.ssafy.pjt.dto.response.BookResponseDto;
 import com.ssafy.pjt.entity.BookEntity;
 import com.ssafy.pjt.enums.BookCategory;
@@ -8,8 +13,15 @@ import com.ssafy.pjt.repository.BookRepository;
 import com.ssafy.pjt.repository.ReviewRepository;
 import com.ssafy.pjt.service.BookService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -24,8 +36,6 @@ public class BookServiceImpl implements BookService {
         this.bookRepository = bookRepository;
         this.reviewRepository = reviewRepository;
     }
-
-
 
     @Override
     public List<BookResponseDto> readAllBooksByCategoryAndSort(BookCategory category, BookSort sort) {
@@ -56,4 +66,60 @@ public class BookServiceImpl implements BookService {
                 .toList();
     }
 
+    @Override
+    public BookDetailResponseDto readBookById(Long bookId) {
+        BookEntity book = bookRepository.findById(bookId)
+                .orElseThrow(() -> new IllegalArgumentException("도서 없음"));
+
+        double avg = reviewRepository.findAverageRatingByBookId(bookId);
+
+        return BookDetailResponseDto.toDto(book, avg);
+    }
+
+    @Override
+    public void searchAndSave(String query) throws JsonProcessingException {
+        final String API_KEY = "c1af57d95dbdd7ffac7b269e851140f9";
+        String url = "https://dapi.kakao.com/v3/search/book?target=title&query=" + query;
+
+        // 1. 헤더 설정
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Authorization", "KakaoAK " + API_KEY);
+
+        HttpEntity<String> entity = new HttpEntity<>(headers);
+
+        // 2. RestTemplate exchange() 사용
+        RestTemplate restTemplate = new RestTemplate();
+        ResponseEntity<String> response = restTemplate.exchange(
+                url,
+                HttpMethod.GET,
+                entity,
+                String.class
+        );
+
+        System.out.println(response.getBody());
+        // 3. JSON 파싱
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode root = mapper.readTree(response.getBody()).get("documents");
+
+        for (JsonNode node : root) {
+            BookDocument book = new BookDocument();
+            book.setTitle(node.get("title").asText());
+            book.setAuthors(
+                    node.get("authors").isArray() ?
+                            String.join(", ",
+                                    mapper.convertValue(node.get("authors"), List.class)) : ""
+            );
+            book.setContents(node.get("contents").asText());
+            book.setPublisher(node.get("publisher").asText());
+            book.setDatetime(node.get("datetime").asText());
+            book.setIsbn(node.get("isbn").asText());
+            book.setPrice(node.get("price").asInt());
+            book.setSale_price(node.get("sale_price").asInt());
+            book.setStatus(node.get("status").asText());
+            book.setThumbnail(node.get("thumbnail").asText());
+
+                BookEntity entityToSave = BookDocument.toEntity(book, "NOVEL");
+                bookRepository.save(entityToSave);
+        }
+    }
 }

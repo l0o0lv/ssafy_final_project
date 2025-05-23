@@ -1,4 +1,4 @@
-package com.ssafy.pjt.dto;
+package com.ssafy.pjt.dto.response;
 
 import com.ssafy.pjt.entity.BookEntity;
 import lombok.AllArgsConstructor;
@@ -14,7 +14,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class BookDto {
+public class BookDetailResponseDto {
     private Long id;
     private String title; // 도서명
     private String author; // 저자
@@ -23,8 +23,9 @@ public class BookDto {
     private int price; // 정가
     private int salePrice; // 판매가
     private String description; // 상세정보
+    private double avgRating; // 평균 별점
 
-    public static BookEntity toEntity(BookDto dto) {
+    public static BookEntity toEntity(BookDetailResponseDto dto) {
         return BookEntity.builder()
                 .id(dto.getId())
                 .title(dto.getTitle())
@@ -37,8 +38,8 @@ public class BookDto {
                 .build();
     }
 
-    public static BookDto toDto(BookEntity entity) {
-        return BookDto.builder()
+    public static BookDetailResponseDto toDto(BookEntity entity, double avgRating) {
+        return BookDetailResponseDto.builder()
                 .id(entity.getId())
                 .title(entity.getTitle())
                 .author(entity.getAuthor())
@@ -47,6 +48,7 @@ public class BookDto {
                 .price(entity.getPrice())
                 .salePrice(entity.getSalePrice())
                 .description(entity.getDescription())
+                .avgRating(avgRating)
                 .build();
     }
 }

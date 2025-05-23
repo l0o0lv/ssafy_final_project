@@ -24,7 +24,9 @@ public class BookEntity {
     private LocalDate publishedDate; //출판일
     private int price; //정가
     private int salePrice; //판매가
+    @Column(columnDefinition = "LONGTEXT")
     private String description; //상세정보
+    private String image;
 
     @Enumerated(EnumType.STRING)
     private BookCategory category;
