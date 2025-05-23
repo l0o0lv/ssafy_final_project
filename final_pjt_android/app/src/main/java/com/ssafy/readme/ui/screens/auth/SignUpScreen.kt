@@ -34,6 +34,7 @@ import com.ssafy.readme.R
 import com.ssafy.readme.ui.theme.LogoColor
 import com.ssafy.readme.ui.theme.MainColor
 import com.ssafy.readme.ui.theme.READMETheme
+import com.ssafy.readme.ui.theme.RedColor
 import com.ssafy.readme.viewmodel.SignupUiState
 
 @Composable
@@ -260,14 +261,14 @@ fun SignupScreen(
                     ) {
                         Text(
                             text = uiState.errorMessage,
-                            color = Color(0xFFD32F2F),
+                            color = RedColor,
                             fontSize = 14.sp,
                             modifier = Modifier.weight(1f)
                         )
                         TextButton(onClick = onErrorDismiss) {
                             Text(
                                 text = "확인",
-                                color = Color(0xFFD32F2F),
+                                color = RedColor,
                                 fontSize = 12.sp
                             )
                         }
