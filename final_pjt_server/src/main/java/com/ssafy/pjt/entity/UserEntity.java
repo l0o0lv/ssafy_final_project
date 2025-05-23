@@ -19,6 +19,7 @@ public class UserEntity {
     private String email;
     private String password;
     private String name;
+    private String phoneNum;
     private String address;
 
     public void updateUser(UserDto userDto){

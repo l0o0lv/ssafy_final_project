@@ -22,4 +22,8 @@ public class OrderEntity {
     private UserEntity user;
     private LocalDate orderDate;
     private Boolean isDelivered;
+
+    public void setIsDeliveredTrue(){
+        this.isDelivered = true;
+    }
 }

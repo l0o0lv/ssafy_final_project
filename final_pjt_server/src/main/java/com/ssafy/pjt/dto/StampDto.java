@@ -20,14 +20,13 @@ public class StampDto {
     private Long orderId;
     private int quantity;
 
-    public static StampEntity toEntity(StampDto stampDto,
-                                       UserEntity user,
-                                       OrderEntity order) {
+    public static StampEntity toEntity(UserEntity user,
+                                       OrderEntity order,
+                                       int totalQuantity) {
         return StampEntity.builder()
-                .id(stampDto.getId())
                 .user(user)
                 .order(order)
-                .quantity(stampDto.getQuantity())
+                .quantity(totalQuantity)
                 .build();
     }
 

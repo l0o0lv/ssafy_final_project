@@ -17,6 +17,7 @@ public class UserDto {
     private String email;
     private String password;
     private String name;
+    private String phoneNum;
     private String address;
 
     public static UserEntity toEntity(UserDto userDto) {
@@ -25,6 +26,7 @@ public class UserDto {
                 .email(userDto.getEmail())
                 .password(userDto.getPassword())
                 .name(userDto.getName())
+                .phoneNum(userDto.getPhoneNum())
                 .address(userDto.getAddress())
                 .build();
     }
@@ -34,6 +36,7 @@ public class UserDto {
                 .id(userEntity.getId())
                 .email(userEntity.getEmail())
                 .name(userEntity.getName())
+                .phoneNum(userEntity.getPhoneNum())
                 .address(userEntity.getAddress())
                 .build();
     }

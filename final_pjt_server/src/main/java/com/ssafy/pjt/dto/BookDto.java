@@ -23,7 +23,6 @@ public class BookDto {
     private int price; // 정가
     private int salePrice; // 판매가
     private String description; // 상세정보
-    private String index; // 목차
 
     public static BookEntity toEntity(BookDto dto) {
         return BookEntity.builder()
@@ -35,7 +34,6 @@ public class BookDto {
                 .price(dto.getPrice())
                 .salePrice(dto.getSalePrice())
                 .description(dto.getDescription())
-                .index(dto.getIndex())
                 .build();
     }
 
@@ -49,7 +47,6 @@ public class BookDto {
                 .price(entity.getPrice())
                 .salePrice(entity.getSalePrice())
                 .description(entity.getDescription())
-                .index(entity.getIndex())
                 .build();
     }
 }

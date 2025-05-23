@@ -21,13 +21,11 @@ public class OrderDto {
     private LocalDate orderDate;
     private Boolean isDelivered;
 
-    public static OrderEntity toEntity(OrderDto dto,
-                                       UserEntity user) {
+    public static OrderEntity toEntity(UserEntity user) {
         return OrderEntity.builder()
-                .id(dto.getId())
                 .user(user)
-                .orderDate(dto.getOrderDate())
-                .isDelivered(dto.getIsDelivered())
+                .orderDate(LocalDate.now())
+                .isDelivered(false)
                 .build();
     }
 

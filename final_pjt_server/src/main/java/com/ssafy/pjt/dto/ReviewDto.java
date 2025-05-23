@@ -33,7 +33,7 @@ public class ReviewDto {
                 .book(book)
                 .content(dto.getContent())
                 .rating(dto.getRating())
-                .createdAt(dto.getCreatedAt())
+                .createdAt(LocalDate.now())
                 .build();
     }
 
