@@ -9,49 +9,58 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class RecentOrderDetailResponseDto {
-    private String orderId;
+    private Long orderId;
     private String orderDate;
 
-    private String title;
-    private String author;
-    private String publisher;
+    private List<OrderedBookDto> books;
 
-    private int quantity;
-    private int unitPrice;
-    private int totalPrice;
-    private int totalSalePrice;
-    private int discountAmount;
+    private int totalPrice;       // 총 상품 금액 (정가 합)
+    private int discountAmount;   // 할인 총액
+    private int totalSalePrice;   // 실제 결제 금액
 
     private String buyerName;
     private String buyerPhoneNum;
     private String buyerAddress;
 
-    public static RecentOrderDetailResponseDto toDto(OrderDetailEntity orderDetailEntity) {
-        BookEntity book = orderDetailEntity.getBook();
-        OrderEntity order = orderDetailEntity.getOrder();
+    public static RecentOrderDetailResponseDto toDto(OrderEntity order, List<OrderDetailEntity> details) {
         UserEntity buyer = order.getUser();
 
-        int quantity = orderDetailEntity.getQuantity();
-        int unitPrice = book.getPrice();        // 정가
-        int salePrice = book.getSalePrice();    // 할인가
+        List<OrderedBookDto> books = details.stream().map(detail -> {
+            BookEntity book = detail.getBook();
+            int quantity = detail.getQuantity();
+            return OrderedBookDto.builder()
+                    .title(book.getTitle())
+                    .author(book.getAuthor())
+                    .publisher(book.getPublisher())
+                    .imgUrl(book.getImage())
+                    .quantity(quantity)
+                    .unitPrice(book.getPrice())
+                    .salePrice(book.getSalePrice())
+                    .totalPrice(book.getPrice() * quantity)
+                    .totalSalePrice(book.getSalePrice() * quantity)
+                    .build();
+        }).toList();
+
+        int totalPrice = books.stream().mapToInt(OrderedBookDto::getTotalPrice).sum();
+        int totalSalePrice = books.stream().mapToInt(OrderedBookDto::getTotalSalePrice).sum();
+        int discountAmount = totalPrice - totalSalePrice;
 
         return RecentOrderDetailResponseDto.builder()
+                .orderId(order.getId())
                 .orderDate(order.getOrderDate().toString())
-                .title(book.getTitle())
-                .author(book.getAuthor())
-                .publisher(book.getPublisher())
-                .quantity(quantity)
-                .unitPrice(unitPrice)
-                .totalPrice(unitPrice * quantity)
-                .totalSalePrice(salePrice * quantity)
-                .discountAmount((unitPrice * quantity) - (salePrice * quantity))
+                .books(books)
+                .totalPrice(totalPrice)
+                .discountAmount(discountAmount)
+                .totalSalePrice(totalSalePrice)
                 .buyerName(buyer.getName())
-                .buyerPhoneNum(buyer.getPhoneNum()) // 필드에 존재한다고 가정
+                .buyerPhoneNum(buyer.getPhoneNum())
                 .buyerAddress(buyer.getAddress())
                 .build();
     }

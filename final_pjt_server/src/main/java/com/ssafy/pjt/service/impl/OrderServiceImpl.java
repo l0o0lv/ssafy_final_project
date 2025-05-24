@@ -80,7 +80,15 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public RecentOrderDetailResponseDto readRecentOrderDetailByOrderId(Long orderId) {
-        return null;
+        // 1. 주문 엔티티 조회
+        OrderEntity order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new CustomException(HttpStatus.NOT_FOUND, ErrorCode.ORDER_NOT_FOUND));
+
+        // 2. 주문 상세 엔티티 목록 조회 (책 정보 포함)
+        List<OrderDetailEntity> details = orderDetailRepository.findAllByOrderIdWithBook(orderId);
+
+        // 3. DTO 변환
+        return RecentOrderDetailResponseDto.toDto(order, details);
     }
 
     @Override
