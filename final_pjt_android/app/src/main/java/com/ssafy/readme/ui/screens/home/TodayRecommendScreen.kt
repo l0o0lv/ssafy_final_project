@@ -4,9 +4,11 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
@@ -34,11 +36,13 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.ssafy.readme.ui.theme.GrayColor
 import com.ssafy.readme.ui.theme.MainColor
 import com.ssafy.readme.viewmodel.HomeViewModel
+import com.ssafy.readme.viewmodel.ReviewViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,12 +50,28 @@ fun TodayRecommendScreen(
     onBackClick: () -> Unit = {},
     onWishlistClick: () -> Unit = {},
     onPurchaseClick: () -> Unit = {},
-    homeViewModel: HomeViewModel
+    homeViewModel: HomeViewModel,
+    reviewViewModel: ReviewViewModel = viewModel()
 ) {
     val uiState by homeViewModel.uiState.collectAsState()
+    val reviewUiState by reviewViewModel.uiState.collectAsState()
 
-    // 오늘의 추천 책 정보 (별도로 관리되는 todayRecommendedBook 사용)
+    // 오늘의 추천 책 정보 (API에서 가져온 실제 데이터)
     val todayBook = uiState.todayRecommendedBook
+
+    // 화면 진입 시 데이터가 없으면 새로고침
+    LaunchedEffect(Unit) {
+        if (todayBook == null && !uiState.isLoading) {
+            homeViewModel.refreshHomeData()
+        }
+    }
+
+    // 책 정보가 로드되면 리뷰도 로드
+    LaunchedEffect(todayBook?.id) {
+        todayBook?.let { book ->
+            reviewViewModel.loadBookReviews(book.id)
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -123,7 +143,7 @@ fun TodayRecommendScreen(
                                     contentScale = ContentScale.Crop
                                 )
                             } else {
-                                // 기본 이미지 (기존 디자인)
+                                // 기본 이미지 (API 이미지가 없는 경우)
                                 Box(
                                     modifier = Modifier
                                         .width(180.dp)
@@ -147,7 +167,7 @@ fun TodayRecommendScreen(
                     }
 
                     item {
-                        // 책 제목과 작가
+                        // 책 제목과 작가 (API 데이터 사용)
                         Column(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally
@@ -168,7 +188,7 @@ fun TodayRecommendScreen(
                     }
 
                     item {
-                        // 별점
+                        // 별점 (API 데이터 사용)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.Center,
@@ -184,7 +204,7 @@ fun TodayRecommendScreen(
                             }
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "${todayBook.rating} (${todayBook.reviewCount}명)",
+                                text = "${todayBook.rating}${if (todayBook.reviewCount > 0) " (${todayBook.reviewCount}명)" else ""}",
                                 fontSize = 14.sp,
                                 color = Color.Gray
                             )
@@ -192,7 +212,7 @@ fun TodayRecommendScreen(
                     }
 
                     item {
-                        // 책 정보
+                        // 책 정보 (API 데이터 사용)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
@@ -204,7 +224,7 @@ fun TodayRecommendScreen(
                                     color = Color.Gray
                                 )
                                 Text(
-                                    text = todayBook.publisher.ifBlank { "민디북하우스" },
+                                    text = todayBook.publisher.ifBlank { "정보 없음" },
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Medium,
                                     color = Color.Black
@@ -217,7 +237,7 @@ fun TodayRecommendScreen(
                                     color = Color.Gray
                                 )
                                 Text(
-                                    text = todayBook.publishDate.ifBlank { "2023년 3월 15일" },
+                                    text = todayBook.publishDate.ifBlank { "정보 없음" },
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.Medium,
                                     color = Color.Black
@@ -227,24 +247,11 @@ fun TodayRecommendScreen(
                     }
 
                     item {
+                        // 가격 정보 (API 데이터 사용)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Column {
-                                Text(
-                                    text = "정가",
-                                    fontSize = 12.sp,
-                                    color = Color.Gray
-                                )
-                                Text(
-                                    text = "22,000원",
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = GrayColor,
-                                    textDecoration = TextDecoration.LineThrough
-                                )
-                            }
                             Column {
                                 Text(
                                     text = "판매가",
@@ -253,10 +260,25 @@ fun TodayRecommendScreen(
                                 )
                                 Text(
                                     text = todayBook.price,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Medium,
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
                                     color = Color(0xFF6B46C1)
                                 )
+                            }
+                            if (todayBook.pageCount > 0) {
+                                Column {
+                                    Text(
+                                        text = "페이지",
+                                        fontSize = 12.sp,
+                                        color = Color.Gray
+                                    )
+                                    Text(
+                                        text = "${todayBook.pageCount}쪽",
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = Color.Black
+                                    )
+                                }
                             }
                         }
                     }
@@ -273,19 +295,23 @@ fun TodayRecommendScreen(
                                     onWishlistClick()
                                 },
                                 modifier = Modifier.weight(1f),
-                                border = BorderStroke(1.dp, Color.Gray.copy(alpha = 0.3f)),
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (todayBook.isWishlisted) Color.Red else Color.Gray.copy(alpha = 0.3f)
+                                ),
                                 colors = ButtonDefaults.outlinedButtonColors(
-                                    contentColor = Color.Black
+                                    contentColor = if (todayBook.isWishlisted) Color.Red else Color.Black
                                 )
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.FavoriteBorder,
+                                    imageVector = if (todayBook.isWishlisted) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                                     contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
+                                    modifier = Modifier.size(16.dp),
+                                    tint = if (todayBook.isWishlisted) Color.Red else Color.Black
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = "찜하기",
+                                    text = if (todayBook.isWishlisted) "찜 완료" else "찜하기",
                                     fontSize = 14.sp
                                 )
                             }
@@ -308,34 +334,36 @@ fun TodayRecommendScreen(
                     }
 
                     item {
-                        // 책 소개
+                        // 책 소개 (API 데이터 사용)
                         Column {
                             Text(
+                                text = "책 소개",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.Black
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            Text(
                                 text = todayBook.description.ifBlank {
-                                    "이 책은 현대인들이 내적 성찰과 사유에 관한 중요성에 대해 다루고 있습니다. 우리는 매일 수많은 생각들을 하지만, 그것들이 얼마나 깊이 있는 사유인지는 잘 모르는 경우가 많습니다. AI와 디지털 혁명 속에서도 변하지 않는 사람의 본질인 생각하는 능력에 대해 집중적으로 조명합니다."
+                                    "이 책에 대한 상세한 소개가 준비 중입니다. 곧 업데이트될 예정이니 조금만 기다려주세요."
                                 },
                                 fontSize = 14.sp,
                                 lineHeight = 20.sp,
                                 color = Color.Black.copy(alpha = 0.8f)
                             )
 
-                            Spacer(modifier = Modifier.height(12.dp))
-
-                            Text(
-                                text = "이 책은 철학적 사유부터 일상적인 성찰까지, 우리의 생각 속에 숨어있는 무한한 영역에 대해 이야기합니다. 생각의 그림자라는 개념을 통해 우리가 생각한다는 것의 진정한 의미를 탐색하며, 현대인이 놓치기 쉬운 내면의 세계에 대한 경험들을 들려줍니다.",
-                                fontSize = 14.sp,
-                                lineHeight = 20.sp,
-                                color = Color.Black.copy(alpha = 0.8f)
-                            )
-
-                            Spacer(modifier = Modifier.height(12.dp))
-
-                            Text(
-                                text = "저자 ${todayBook.author}은 여러 대학에서 강의하고 있으며, 철학적 사유와 일상을 잇는 작업을 통해 현대인들이 더 깊이 있는 삶을 살 수 있도록 도움을 주고자 노력하고 있습니다.",
-                                fontSize = 14.sp,
-                                lineHeight = 20.sp,
-                                color = Color.Black.copy(alpha = 0.8f)
-                            )
+                            // 카테고리 정보가 있으면 표시
+                            if (todayBook.category.isNotBlank()) {
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text(
+                                    text = "카테고리: ${todayBook.category}",
+                                    fontSize = 14.sp,
+                                    color = Color(0xFF6B46C1),
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
                         }
                     }
 
@@ -354,43 +382,95 @@ fun TodayRecommendScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "독자 리뷰",
+                                text = "독자 리뷰 (${reviewUiState.reviews.size})",
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.Black
                             )
-                            Text(
-                                text = "더보기",
-                                fontSize = 12.sp,
-                                color = Color(0xFF6B46C1)
-                            )
+                            if (reviewUiState.reviews.isNotEmpty()) {
+                                Text(
+                                    text = "더보기",
+                                    fontSize = 12.sp,
+                                    color = Color(0xFF6B46C1)
+                                )
+                            }
                         }
                     }
 
-                    // 리뷰 아이템들
-                    items(3) { index ->
-                        ReviewItem(
-                            reviewer = when (index) {
-                                0 -> "행복한"
-                                1 -> "민준"
-                                else -> "뜻 찾는 나"
-                            },
-                            date = when (index) {
-                                0 -> "2024.03.19"
-                                1 -> "2024.03.18"
-                                else -> "2024.03.17"
-                            },
-                            rating = when (index) {
-                                0 -> 5
-                                1 -> 4
-                                else -> 5
-                            },
-                            content = when (index) {
-                                0 -> "정말로 내가가 있던 것은 책 가지인지 정말하고, 이질감 없이 자연스럽게 들어올 수 있는 책이었습니다. 특히 생각에 대한 생각이라는 메타 사고에 대해 쉽게 설명해줘서 좋았습니다."
-                                1 -> "한번읽 고치의 시대에 자신만의 독창적 사고를 가지는 일이 얼마나 중요한지를 다시 한번 느끼게 해주는 책입니다. 실천방안까지 구체적으로 나왔다면 더 좋았을텐데 아쉽습니다."
-                                else -> "사고의 깊이와 또 다른 접근 철학적 분석이 인상깊은 작품입니다. 철학이나 경영의 영역에 관심이 있는 분들에게는 얕게가는 통찰을 줄 수 있을 것 같습니다."
+                    // 리뷰 로딩 상태
+                    if (reviewUiState.isLoading) {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator(
+                                    color = MainColor,
+                                    modifier = Modifier.size(24.dp)
+                                )
                             }
+                        }
+                    }
+
+                    // 실제 리뷰 아이템들 (API 데이터 사용)
+                    if (reviewUiState.reviews.isNotEmpty()) {
+                        items(reviewUiState.reviews.take(3)) { review ->
+                            ReviewItem(
+                                reviewer = review.reviewer,
+                                date = review.date,
+                                rating = review.rating,
+                                content = review.content
+                            )
+                        }
+                    } else if (!reviewUiState.isLoading) {
+                        // 리뷰가 없는 경우
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "아직 리뷰가 없습니다. 첫 번째 리뷰를 작성해보세요!",
+                                    fontSize = 14.sp,
+                                    color = Color.Gray,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                )
+                            }
+                        }
+                    }
+
+                    // 바텀 여백
+                    item {
+                        Spacer(modifier = Modifier.height(32.dp))
+                    }
+                }
+            }
+
+            uiState.errorMessage != null -> {
+                // 에러 상태
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "오늘의 추천 도서를 불러올 수 없습니다",
+                            fontSize = 16.sp,
+                            color = Color.Gray
                         )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Button(
+                            onClick = { homeViewModel.refreshHomeData() },
+                            colors = ButtonDefaults.buttonColors(containerColor = MainColor)
+                        ) {
+                            Text("다시 시도", color = Color.White)
+                        }
                     }
                 }
             }
@@ -401,11 +481,22 @@ fun TodayRecommendScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = "오늘의 추천 도서 정보를 불러올 수 없습니다",
-                        fontSize = 16.sp,
-                        color = Color.Gray
-                    )
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "오늘의 추천 도서 정보가 없습니다",
+                            fontSize = 16.sp,
+                            color = Color.Gray
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Button(
+                            onClick = { homeViewModel.refreshHomeData() },
+                            colors = ButtonDefaults.buttonColors(containerColor = MainColor)
+                        ) {
+                            Text("새로고침", color = Color.White)
+                        }
+                    }
                 }
             }
         }

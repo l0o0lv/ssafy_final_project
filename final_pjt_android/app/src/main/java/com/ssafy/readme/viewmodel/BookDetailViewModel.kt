@@ -27,14 +27,7 @@ data class BookDetail(
     val isAvailable: Boolean = true
 )
 
-// 리뷰 데이터 클래스
-data class ReviewDetail(
-    val id: Int,
-    val reviewer: String,
-    val date: String,
-    val rating: Int,
-    val content: String
-)
+
 
 // 책 상세 화면 UI 상태
 data class BookDetailUiState(
@@ -150,7 +143,7 @@ class BookDetailViewModel : ViewModel() {
 
                 // 임시로 새 리뷰 추가
                 val newReview = ReviewDetail(
-                    id = System.currentTimeMillis().toInt(),
+                    id = System.currentTimeMillis().toLong(),
                     reviewer = "나",
                     date = "2024.03.20",
                     rating = rating,

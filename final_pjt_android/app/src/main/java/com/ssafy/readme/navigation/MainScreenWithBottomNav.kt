@@ -41,7 +41,7 @@ fun MainScreenWithBottomNav(
 
     val selectedItem by navigationViewModel.selectedTab
 
-    val homeViewModel: HomeViewModel = viewModel()
+    val homeViewModel: HomeViewModel = remember { HomeViewModel(context = context) }
     val searchViewModel: SearchViewModel = viewModel()
     val likeViewModel: LikeViewModel = viewModel()
     val cartViewModel: CartViewModel = viewModel()

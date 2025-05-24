@@ -54,11 +54,15 @@ interface ApiService {
     // 베스트셀러 조회
     @GET("book/bestseller")
     suspend fun getBestSellers(): Response<List<BestSellerDto>> // 수정된 응답 타입
-//
-//    // 오늘의 추천 도서
-//    @GET("books/today-recommend")
-//    suspend fun getTodayRecommendBooks(): Response<ApiResponse<List<BookDto>>>
-//
+
+    //
+    // 오늘의 추천 도서
+    @GET("book/recommend/{userId}")
+    suspend fun getTodayRecommendBook(
+        @Path("userId") userId: Long
+    ): Response<RecommendBookDto>
+
+    //
 //    // 카테고리별 책 조회
 //    @GET("books/category/{categoryName}")
 //    suspend fun getBooksByCategory(
@@ -125,17 +129,15 @@ interface ApiService {
 //    @DELETE("wishlist")
 //    suspend fun clearWishlist(): Response<ApiResponse<Unit>>
 //
-//    // ================================
-//    // 리뷰 관련 API
-//    // ================================
+    // ================================
+    // 리뷰 관련 API
+    // ================================
 //
 //    // 책의 리뷰 목록 조회
-//    @GET("books/{bookId}/reviews")
-//    suspend fun getBookReviews(
-//        @Path("bookId") bookId: Int,
-//        @Query("page") page: Int = 0,
-//        @Query("size") size: Int = 10
-//    ): Response<ApiResponse<PagedResponse<ReviewDto>>>
+    @GET("review/{bookId}")
+    suspend fun getBookReviews(
+        @Path("bookId") bookId: Long
+    ): Response<List<ReviewDto>>
 //
 //    // 리뷰 작성
 //    @POST("reviews")

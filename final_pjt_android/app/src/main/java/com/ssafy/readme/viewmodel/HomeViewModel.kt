@@ -1,5 +1,6 @@
 package com.ssafy.readme.viewmodel
 
+import android.content.Context
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -7,7 +8,6 @@ import android.util.Log
 import com.ssafy.readme.R
 import com.ssafy.readme.repository.BookRepository
 import com.ssafy.readme.data.api.NetworkResult
-import com.ssafy.readme.data.dto.BestSellerDto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -60,8 +60,13 @@ data class TodayRecommendation(
 )
 
 class HomeViewModel(
-    private val bookRepository: BookRepository = BookRepository()
+    private val bookRepository: BookRepository = BookRepository(),
+    private val context: Context? = null
 ) : ViewModel() {
+
+    private val userManager = context?.let {
+        com.ssafy.readme.data.local.UserManager(it)
+    }
 
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
@@ -114,8 +119,7 @@ class HomeViewModel(
                 }
                 is NetworkResult.Error -> {
                     Log.e(TAG, "베스트셀러 API 실패: ${result.message}")
-                    // API 실패 시 목 데이터로 폴백
-                    loadMockBestSellers()
+
                 }
                 is NetworkResult.Loading -> {
                     Log.d(TAG, "베스트셀러 API 로딩 중")
@@ -124,102 +128,49 @@ class HomeViewModel(
 
         } catch (e: Exception) {
             Log.e(TAG, "베스트셀러 로드 실패 - 목 데이터로 폴백: ${e.message}")
-            loadMockBestSellers()
         }
     }
 
-    // 목 데이터 로드 (API 실패 시 사용)
-    private fun loadMockBestSellers() {
-        val mockBestSellers = listOf(
-            Book(
-                id = 1L,
-                title = "그린처의 슴",
-                author = "김미영",
-                price = "18,000원",
-                imageUrl = "https://image.yes24.com/goods/105773395/XL",
-                category = "소설",
-                rating = 4.5f,
-                reviewCount = 127,
-                description = "흥미진진한 모험과 성장의 이야기"
-            ),
-            Book(
-                id = 2L,
-                title = "당신의 가능성",
-                author = "박지은",
-                price = "16,500원",
-                imageUrl = "https://image.yes24.com/goods/119304370/XL",
-                category = "자기계발",
-                rating = 4.3f,
-                reviewCount = 89,
-                description = "삶을 변화시키는 자기계발의 핵심"
-            ),
-            Book(
-                id = 3L,
-                title = "경제의 미래",
-                author = "이성호",
-                price = "22,000원",
-                imageUrl = "https://image.yes24.com/goods/108947759/XL",
-                category = "경제/경영",
-                rating = 4.7f,
-                reviewCount = 203,
-                description = "미래 경제 전망과 투자 전략"
-            ),
-            Book(
-                id = 4L,
-                title = "디지털 혁신",
-                author = "최현우",
-                price = "19,800원",
-                imageUrl = "https://image.yes24.com/goods/106029656/XL",
-                category = "컴퓨터/IT",
-                rating = 4.2f,
-                reviewCount = 156,
-                description = "디지털 시대의 혁신과 기술"
-            ),
-            Book(
-                id = 5L,
-                title = "심리학의 이해",
-                author = "정수민",
-                price = "17,500원",
-                imageUrl = "https://image.yes24.com/goods/102341779/XL",
-                category = "인문",
-                rating = 4.6f,
-                reviewCount = 98,
-                description = "인간 심리의 깊은 이해"
-            )
-        )
 
-        _uiState.value = _uiState.value.copy(bestSellers = mockBestSellers)
-    }
 
     private suspend fun loadTodayRecommendedBook() {
         try {
-            // TODO: 실제 API 호출
-            // val todayBook = homeRepository.getTodayRecommendedBook()
+            // SharedPreferences에서 사용자 ID 가져오기
+            val userId = userManager?.getUserId()
 
-            // 오늘의 추천 책 (베스트셀러와는 별도)
-            val mockTodayBook = Book(
-                id = 99L,
-                title = "생각의 그림자",
-                author = "김이산",
-                price = "19,800원",
-                imageUrl = "https://image.yes24.com/goods/90142166/XL",
-                category = "철학",
-                rating = 4.8f,
-                reviewCount = 1298,
-                description = "현대인들이 내적 성찰과 사유에 관한 중요성에 대해 다루고 있습니다. 우리는 매일 수많은 생각들을 하지만, 그것들이 얼마나 깊이 있는 사유인지는 잘 모르는 경우가 많습니다. AI와 디지털 혁명 속에서도 변하지 않는 사람의 본질인 생각하는 능력에 대해 집중적으로 조명합니다.",
-                publisher = "민디북하우스",
-                publishDate = "2023년 3월 15일",
-                pageCount = 342
-            )
+            if (userId != null) {
+                Log.d(TAG, "오늘의 추천 API 호출 시작: userId=$userId")
 
-            _uiState.value = _uiState.value.copy(
-                todayRecommendedBook = mockTodayBook
-            )
+                // 실제 API 호출
+                val result = bookRepository.getTodayRecommendBook(userId)
+
+                when (result) {
+                    is NetworkResult.Success -> {
+                        Log.d(TAG, "오늘의 추천 API 성공: ${result.data.title}")
+                        val todayBook = result.data.toBookModel()
+                        _uiState.value = _uiState.value.copy(todayRecommendedBook = todayBook)
+                    }
+                    is NetworkResult.Error -> {
+                        Log.e(TAG, "오늘의 추천 API 실패: ${result.message}")
+
+
+                    }
+                    is NetworkResult.Loading -> {
+                        Log.d(TAG, "오늘의 추천 API 로딩 중")
+                    }
+                }
+            } else {
+                Log.d(TAG, "사용자 ID가 없음 - 목 데이터 사용")
+
+            }
 
         } catch (e: Exception) {
-            throw Exception("오늘의 추천 책 로드 실패: ${e.message}")
+            Log.e(TAG, "오늘의 추천 로드 실패 - 목 데이터로 폴백: ${e.message}")
+
         }
     }
+
+
 
     private fun loadCategories() {
         val mockCategories = listOf(
@@ -403,8 +354,8 @@ class HomeViewModel(
         }
     }
 
-    // DTO를 도메인 모델로 변환하는 확장 함수
-    private fun BestSellerDto.toBookModel(): Book {
+    // DTO를 도메인 모델로 변환하는 확장 함수들
+    private fun com.ssafy.readme.data.dto.BestSellerDto.toBookModel(): Book {
         return Book(
             id = this.bookId,
             title = this.title,
@@ -418,6 +369,36 @@ class HomeViewModel(
             isWishlisted = false, // 기본값 (찜 상태는 별도 확인 필요)
             publisher = "", // API에서 제공하지 않음
             publishDate = "", // API에서 제공하지 않음
+            pageCount = 0 // API에서 제공하지 않음
+        )
+    }
+
+    private fun com.ssafy.readme.data.dto.RecommendBookDto.toBookModel(): Book {
+        // 날짜 포맷 변환 (2025-05-24 -> 2025년 05월 24일)
+        val formattedDate = try {
+            val parts = this.publishedDate.split("-")
+            if (parts.size == 3) {
+                "${parts[0]}년 ${parts[1]}월 ${parts[2]}일"
+            } else {
+                this.publishedDate
+            }
+        } catch (e: Exception) {
+            this.publishedDate
+        }
+
+        return Book(
+            id = this.id,
+            title = this.title,
+            author = this.author,
+            price = "${this.salePrice}원", // salePrice 사용
+            imageUrl = this.imgUrl,
+            category = "", // API에서 제공하지 않음
+            rating = this.avgRating,
+            reviewCount = 0, // API에서 제공하지 않음
+            description = this.description,
+            isWishlisted = this.like,
+            publisher = this.publisher,
+            publishDate = formattedDate,
             pageCount = 0 // API에서 제공하지 않음
         )
     }

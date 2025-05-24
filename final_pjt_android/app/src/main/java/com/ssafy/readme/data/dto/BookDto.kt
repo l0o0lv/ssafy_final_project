@@ -59,6 +59,42 @@ data class BestSellerDto(
     val imgUrl: String
 )
 
+// 오늘의 추천 응답 DTO
+data class RecommendBookDto(
+    @SerializedName("id")
+    val id: Long,
+
+    @SerializedName("title")
+    val title: String,
+
+    @SerializedName("author")
+    val author: String,
+
+    @SerializedName("publisher")
+    val publisher: String,
+
+    @SerializedName("publishedDate")
+    val publishedDate: String,
+
+    @SerializedName("price")
+    val price: Int,
+
+    @SerializedName("salePrice")
+    val salePrice: Int,
+
+    @SerializedName("description")
+    val description: String,
+
+    @SerializedName("avgRating")
+    val avgRating: Float,
+
+    @SerializedName("imgUrl")
+    val imgUrl: String,
+
+    @SerializedName("like")
+    val like: Boolean
+)
+
 // 책 상세 응답 DTO
 data class BookDetailDto(
     @SerializedName("id")
@@ -103,20 +139,23 @@ data class BookDetailDto(
 
 // 리뷰 DTO
 data class ReviewDto(
-    @SerializedName("id")
-    val id: Long, // Int -> Long
+    @SerializedName("reviewId")
+    val reviewId: Long,
 
-    @SerializedName("reviewer")
-    val reviewer: String,
+    @SerializedName("userId")
+    val userId: Long,
 
-    @SerializedName("date")
-    val date: String,
+    @SerializedName("writer")
+    val writer: String,
 
     @SerializedName("rating")
     val rating: Int,
 
     @SerializedName("content")
-    val content: String
+    val content: String,
+
+    @SerializedName("createdAt")
+    val createdAt: String
 )
 
 // 리뷰 작성 요청 DTO

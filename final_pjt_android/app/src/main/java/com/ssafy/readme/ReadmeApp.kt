@@ -24,6 +24,7 @@ import com.ssafy.readme.viewmodel.BookListViewModel
 import com.ssafy.readme.viewmodel.CartViewModel
 import com.ssafy.readme.viewmodel.HomeViewModel
 import com.ssafy.readme.viewmodel.LikeViewModel
+import com.ssafy.readme.viewmodel.ReviewViewModel
 
 
 @Composable
@@ -37,7 +38,8 @@ fun ReadmeApp(navController: NavHostController) {
         authViewModel = AuthViewModel(context = context.applicationContext)
     }
 
-    val homeViewModel: HomeViewModel = viewModel()
+    // ReadmeApp.kt에서
+    val homeViewModel: HomeViewModel = remember { HomeViewModel(context = context) }
 
     // AuthViewModel이 초기화될 때까지 대기
     authViewModel?.let { authVM ->
@@ -124,6 +126,7 @@ fun ReadmeApp(navController: NavHostController) {
 
             // 오늘의 추천 화면 (바텀 네비게이션 없음)
             composable(Screen.TodayRecommendScreen.route) {
+                val reviewViewModel: ReviewViewModel = viewModel()
                 TodayRecommendScreen(
                     onBackClick = {
                         navController.popBackStack()
@@ -135,6 +138,7 @@ fun ReadmeApp(navController: NavHostController) {
                         // 구매하기 로직
                     },
                     homeViewModel = homeViewModel, // 동일한 HomeViewModel 사용
+                    reviewViewModel = reviewViewModel // ReviewViewModel 추가
                 )
             }
 

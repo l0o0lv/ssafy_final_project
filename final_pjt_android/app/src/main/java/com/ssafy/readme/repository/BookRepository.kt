@@ -4,6 +4,7 @@ import com.ssafy.readme.data.api.NetworkModule
 import com.ssafy.readme.data.api.NetworkResult
 import com.ssafy.readme.data.api.safeApiCall
 import com.ssafy.readme.data.dto.*
+import com.ssafy.readme.viewmodel.Book
 import com.ssafy.readme.viewmodel.BookDetail
 import com.ssafy.readme.viewmodel.ReviewDetail
 
@@ -11,25 +12,6 @@ class BookRepository {
 
     private val apiService = NetworkModule.apiService
 
-    // 책 목록 조회
-//    suspend fun getBooks(
-//        page: Int = 0,
-//        size: Int = 20,
-//        category: String? = null,
-//        search: String? = null,
-//        sort: String? = null
-//    ): NetworkResult<PagedResponse<BookDto>> {
-//        return safeApiCall {
-//            apiService.getBooks(page, size, category, search, sort)
-//        }
-//    }
-
-    // 책 상세 조회
-//    suspend fun getBookDetail(bookId: Int): NetworkResult<BookDetailDto> {
-//        return safeApiCall {
-//            apiService.getBookDetail(bookId)
-//        }
-//    }
 
     // 베스트셀러 조회
     suspend fun getBestSellers(): NetworkResult<List<BestSellerDto>> {
@@ -55,82 +37,118 @@ class BookRepository {
     }
 
     // 오늘의 추천 도서
-//    suspend fun getTodayRecommendBooks(): NetworkResult<List<BookDto>> {
-//        return safeApiCall {
-//            apiService.getTodayRecommendBooks()
-//        }
-//    }
+    suspend fun getTodayRecommendBook(userId: Long): NetworkResult<RecommendBookDto> {
+        return try {
+            val response = apiService.getTodayRecommendBook(userId)
 
-//    // 카테고리별 책 조회
-//    suspend fun getBooksByCategory(
-//        categoryName: String,
-//        page: Int = 0,
-//        size: Int = 20
-//    ): NetworkResult<PagedResponse<BookDto>> {
-//        return safeApiCall {
-//            apiService.getBooksByCategory(categoryName, page, size)
-//        }
-//    }
-
-//    // 책 검색
-//    suspend fun searchBooks(
-//        keyword: String,
-//        page: Int = 0,
-//        size: Int = 20,
-//        sort: String? = null
-//    ): NetworkResult<PagedResponse<BookDto>> {
-//        return safeApiCall {
-//            apiService.searchBooks(keyword, page, size, sort)
-//        }
-//    }
+            if (response.isSuccessful) {
+                val body = response.body()
+                if (body != null) {
+                    NetworkResult.Success(body)
+                } else {
+                    NetworkResult.Error("오늘의 추천 데이터가 비어있습니다")
+                }
+            } else {
+                NetworkResult.Error(
+                    "HTTP ${response.code()}: ${response.message()}",
+                    response.code()
+                )
+            }
+        } catch (e: Exception) {
+            NetworkResult.Error(e.message ?: "오늘의 추천 조회 중 오류가 발생했습니다")
+        }
+    }
 
 
+    // 책의 리뷰 목록 조회
+    suspend fun getBookReviews(bookId: Long): NetworkResult<List<ReviewDto>> {
+        return try {
+            val response = apiService.getBookReviews(bookId)
 
-//    // DTO를 도메인 모델로 변환하는 확장 함수들
-//    fun BookDetailDto.toDomainModel(): BookDetail {
-//        return BookDetail(
-//            id = this.id,
-//            title = this.title,
-//            author = this.author,
-//            rating = this.rating,
-//            price = "${this.price}원",
-//            originalPrice = this.originalPrice?.let { "${it}원" },
-//            description = this.description,
-//            imageUrl = this.imageUrl,
-//            totalRating = this.totalRating,
-//            ratingBreakdown = this.ratingBreakdown.mapKeys { it.key.toInt() },
-//            isLiked = this.isLiked,
-//            category = this.category,
-//            isAvailable = this.isAvailable
-//        )
-//    }
+            if (response.isSuccessful) {
+                val body = response.body()
+                if (body != null) {
+                    NetworkResult.Success(body)
+                } else {
+                    NetworkResult.Error("리뷰 데이터가 비어있습니다")
+                }
+            } else {
+                NetworkResult.Error(
+                    "HTTP ${response.code()}: ${response.message()}",
+                    response.code()
+                )
+            }
+        } catch (e: Exception) {
+            NetworkResult.Error(e.message ?: "리뷰 조회 중 오류가 발생했습니다")
+        }
+    }
 
-//    fun ReviewDto.toDomainModel(): ReviewDetail {
-//        return ReviewDetail(
-//            id = this.id,
-//            reviewer = this.reviewer,
-//            date = this.date,
-//            rating = this.rating,
-//            content = this.content
-//        )
-//    }
+
+    // 리뷰 DTO를 도메인 모델로 변환
+    fun ReviewDto.toDomainModel(): ReviewDetail {
+        // 날짜 포맷 변환 (2025-05-24 -> 2025.05.24)
+        val formattedDate = try {
+            this.createdAt.replace("-", ".")
+        } catch (e: Exception) {
+            this.createdAt
+        }
+
+        return ReviewDetail(
+            id = this.reviewId,
+            reviewer = this.writer,
+            date = formattedDate,
+            rating = this.rating,
+            content = this.content
+        )
+    }
 
     // 베스트셀러 DTO를 Book 도메인 모델로 변환
-//    fun BestSellerDto.toBookModel(): Book {
-//        return Book(
-//            id = this.bookId,
-//            title = this.title,
-//            author = this.author,
-//            price = "${this.salePrice}원",
-//            imageUrl = this.imgUrl,
-//            category = "", // API에서 제공하지 않음
-//            rating = this.averageRating,
-//            reviewCount = 0, // API에서 제공하지 않음
-//            description = "", // API에서 제공하지 않음
-//            isWishlisted = false, // 기본값
-//            publisher = "", // API에서 제공하지 않음
-//            publishDate = "", // API에서 제공하지 않음
-//            pageCount = 0 // API에서 제공하지 않음
-//        )
-//    }
+    fun BestSellerDto.toBookModel(): Book {
+        return Book(
+            id = this.bookId,
+            title = this.title,
+            author = this.author,
+            price = "${this.salePrice}원",
+            imageUrl = this.imgUrl,
+            category = "", // API에서 제공하지 않음
+            rating = this.averageRating,
+            reviewCount = 0, // API에서 제공하지 않음
+            description = "", // API에서 제공하지 않음
+            isWishlisted = false, // 기본값
+            publisher = "", // API에서 제공하지 않음
+            publishDate = "", // API에서 제공하지 않음
+            pageCount = 0 // API에서 제공하지 않음
+        )
+    }
+
+    // 오늘의 추천 DTO를 Book 도메인 모델로 변환
+    fun RecommendBookDto.toBookModel(): Book {
+        // 날짜 포맷 변환 (2025-05-24 -> 2025년 05월 24일)
+        val formattedDate = try {
+            val parts = this.publishedDate.split("-")
+            if (parts.size == 3) {
+                "${parts[0]}년 ${parts[1]}월 ${parts[2]}일"
+            } else {
+                this.publishedDate
+            }
+        } catch (e: Exception) {
+            this.publishedDate
+        }
+
+        return Book(
+            id = this.id,
+            title = this.title,
+            author = this.author,
+            price = "${this.price}원",
+            imageUrl = this.imgUrl,
+            category = "", // API에서 제공하지 않음
+            rating = this.avgRating,
+            reviewCount = 0, // API에서 제공하지 않음
+            description = this.description,
+            isWishlisted = this.like,
+            publisher = this.publisher,
+            publishDate = formattedDate,
+            pageCount = 0 // API에서 제공하지 않음
+        )
+    }
 }
