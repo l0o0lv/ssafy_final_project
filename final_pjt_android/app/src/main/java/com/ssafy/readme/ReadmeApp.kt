@@ -110,7 +110,8 @@ fun ReadmeApp(navController: NavHostController) {
                 },
                 onPurchaseClick = {
                     // 구매하기 로직
-                }
+                },
+                homeViewModel = homeViewModel, // 동일한 HomeViewModel 사용
             )
         }
 

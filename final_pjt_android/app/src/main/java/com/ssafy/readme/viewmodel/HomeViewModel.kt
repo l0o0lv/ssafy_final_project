@@ -1,6 +1,5 @@
 package com.ssafy.readme.viewmodel
 
-
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -19,10 +18,11 @@ data class HomeUiState(
     val bestSellers: List<Book> = emptyList(),
     val categories: List<Category> = emptyList(),
     val todayRecommendation: TodayRecommendation? = null,
+    val todayRecommendedBook: Book? = null, // 오늘의 추천 책 추가
     val errorMessage: String? = null
 )
 
-// 오늘의 추천 데이터 클래스
+// 오늘의 추천 배너 데이터 클래스
 data class TodayRecommendation(
     val id: Int,
     val title: String,
@@ -52,6 +52,7 @@ class HomeViewModel : ViewModel() {
                 loadBestSellers()
                 loadCategories()
                 loadTodayRecommendation()
+                loadTodayRecommendedBook() // 오늘의 추천 책 로드 추가
 
                 // 실제로는 병렬로 API 호출
                 delay(1000) // API 호출 시뮬레이션
@@ -81,7 +82,7 @@ class HomeViewModel : ViewModel() {
                     title = "그린처의 슴",
                     author = "김미영",
                     price = "18,000원",
-                    imageUrl = "",
+                    imageUrl = "https://image.yes24.com/goods/105773395/XL",
                     category = "소설",
                     rating = 4.5f,
                     reviewCount = 127,
@@ -92,7 +93,7 @@ class HomeViewModel : ViewModel() {
                     title = "당신의 가능성",
                     author = "박지은",
                     price = "16,500원",
-                    imageUrl = "",
+                    imageUrl = "https://image.yes24.com/goods/119304370/XL",
                     category = "자기계발",
                     rating = 4.3f,
                     reviewCount = 89,
@@ -103,7 +104,7 @@ class HomeViewModel : ViewModel() {
                     title = "경제의 미래",
                     author = "이성호",
                     price = "22,000원",
-                    imageUrl = "",
+                    imageUrl = "https://image.yes24.com/goods/108947759/XL",
                     category = "경제/경영",
                     rating = 4.7f,
                     reviewCount = 203,
@@ -114,7 +115,7 @@ class HomeViewModel : ViewModel() {
                     title = "디지털 혁신",
                     author = "최현우",
                     price = "19,800원",
-                    imageUrl = "",
+                    imageUrl = "https://image.yes24.com/goods/106029656/XL",
                     category = "컴퓨터/IT",
                     rating = 4.2f,
                     reviewCount = 156,
@@ -125,7 +126,7 @@ class HomeViewModel : ViewModel() {
                     title = "심리학의 이해",
                     author = "정수민",
                     price = "17,500원",
-                    imageUrl = "",
+                    imageUrl = "https://image.yes24.com/goods/102341779/XL",
                     category = "인문",
                     rating = 4.6f,
                     reviewCount = 98,
@@ -139,6 +140,36 @@ class HomeViewModel : ViewModel() {
 
         } catch (e: Exception) {
             throw Exception("베스트셀러 데이터 로드 실패: ${e.message}")
+        }
+    }
+
+    private suspend fun loadTodayRecommendedBook() {
+        try {
+            // TODO: 실제 API 호출
+            // val todayBook = homeRepository.getTodayRecommendedBook()
+
+            // 오늘의 추천 책 (베스트셀러와는 별도)
+            val mockTodayBook = Book(
+                id = 99,
+                title = "생각의 그림자",
+                author = "김이산",
+                price = "19,800원",
+                imageUrl = "https://image.yes24.com/goods/90142166/XL",
+                category = "철학",
+                rating = 4.8f,
+                reviewCount = 1298,
+                description = "현대인들이 내적 성찰과 사유에 관한 중요성에 대해 다루고 있습니다. 우리는 매일 수많은 생각들을 하지만, 그것들이 얼마나 깊이 있는 사유인지는 잘 모르는 경우가 많습니다. AI와 디지털 혁명 속에서도 변하지 않는 사람의 본질인 생각하는 능력에 대해 집중적으로 조명합니다.",
+                publisher = "민디북하우스",
+                publishDate = "2023년 3월 15일",
+                pageCount = 342
+            )
+
+            _uiState.value = _uiState.value.copy(
+                todayRecommendedBook = mockTodayBook
+            )
+
+        } catch (e: Exception) {
+            throw Exception("오늘의 추천 책 로드 실패: ${e.message}")
         }
     }
 
@@ -203,8 +234,6 @@ class HomeViewModel : ViewModel() {
         _uiState.value = _uiState.value.copy(
             categories = mockCategories
         )
-
-
     }
 
     private suspend fun loadTodayRecommendation() {
@@ -252,7 +281,7 @@ class HomeViewModel : ViewModel() {
         _uiState.value = _uiState.value.copy(errorMessage = null)
     }
 
-    // 특정 책을 찜하기
+    // 특정 책을 찜하기 (베스트셀러용)
     fun toggleBookWishlist(bookId: Int) {
         viewModelScope.launch {
             try {
@@ -271,6 +300,29 @@ class HomeViewModel : ViewModel() {
                 _uiState.value = _uiState.value.copy(
                     bestSellers = updatedBooks
                 )
+
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    errorMessage = "찜하기 처리 중 오류가 발생했습니다: ${e.message}"
+                )
+            }
+        }
+    }
+
+    // 오늘의 추천 책 찜하기
+    fun toggleTodayBookWishlist() {
+        viewModelScope.launch {
+            try {
+                val currentBook = _uiState.value.todayRecommendedBook
+                if (currentBook != null) {
+                    // TODO: 실제 API 호출
+                    // wishlistRepository.toggleWishlist(currentBook.id)
+
+                    val updatedBook = currentBook.copy(isWishlisted = !currentBook.isWishlisted)
+                    _uiState.value = _uiState.value.copy(
+                        todayRecommendedBook = updatedBook
+                    )
+                }
 
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(
