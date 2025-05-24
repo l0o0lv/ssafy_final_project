@@ -19,6 +19,7 @@ public class BookLikeResponseDto {
     private int price;
     private int salePrice;
     private double averageRating;
+    private String imgUrl;
 
     public static BookLikeResponseDto toDto(BookLikeEntity like,
                                             BookEntity book,
@@ -30,6 +31,7 @@ public class BookLikeResponseDto {
                 .author(book.getAuthor())
                 .salePrice(book.getSalePrice())
                 .averageRating(avgRating)
+                .imgUrl(book.getImage())
                 .build();
     }
 }

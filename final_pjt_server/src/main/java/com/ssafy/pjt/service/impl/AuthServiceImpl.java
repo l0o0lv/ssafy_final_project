@@ -50,7 +50,7 @@ public class AuthServiceImpl implements AuthService {
         }
         // 로그인 성공 처리 (예: 토큰 발급은 이후 단계에서 추가)
 
-        int stampQuantity = stampRepository.countByUserId(userEntity.getId());
+        int stampQuantity = stampRepository.sumStampQuantityByUserId(userEntity.getId());
         return UserDto.toDto(userEntity,stampQuantity);
     }
 

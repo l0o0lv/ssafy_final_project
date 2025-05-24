@@ -29,7 +29,7 @@ public class UserServiceImpl implements UserService {
         UserEntity userEntity = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.USER_NOT_FOUND));
 
-        int stampQuantity = stampRepository.countByUserId(userId);
+        int stampQuantity = stampRepository.sumStampQuantityByUserId(userId);
         return UserDto.toDto(userEntity, stampQuantity);
     }
 
