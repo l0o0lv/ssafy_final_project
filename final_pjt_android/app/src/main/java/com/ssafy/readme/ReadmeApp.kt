@@ -18,8 +18,11 @@ import com.ssafy.readme.ui.screens.home.CharacterChatScreen
 import com.ssafy.readme.ui.screens.home.TodayRecommendScreen
 import com.ssafy.readme.ui.screens.my.OrderDetailScreen
 import com.ssafy.readme.viewmodel.AuthViewModel
+import com.ssafy.readme.viewmodel.BookDetailViewModel
 import com.ssafy.readme.viewmodel.BookListViewModel
+import com.ssafy.readme.viewmodel.CartViewModel
 import com.ssafy.readme.viewmodel.HomeViewModel
+import com.ssafy.readme.viewmodel.LikeViewModel
 
 
 @Composable
@@ -154,17 +157,24 @@ fun ReadmeApp(navController: NavHostController) {
             arguments = listOf(navArgument("bookId") { type = NavType.StringType })
         ) { backStackEntry ->
             val bookId = backStackEntry.arguments?.getString("bookId")?.toInt() ?: 0
+            val bookDetailViewModel: BookDetailViewModel = viewModel()
+            val likeViewModel: LikeViewModel = viewModel()
+            val cartViewModel: CartViewModel = viewModel()
+
             BookDetailScreen(
                 bookId = bookId,
                 onBackClick = {
                     navController.popBackStack()
                 },
                 onWishlistClick = {
-                    // 찜하기 로직
+                    // 찜하기 처리는 ViewModel 내부에서 처리됨
                 },
                 onPurchaseClick = {
-                    // 구매하기 로직
-                }
+                    // 장바구니 추가 처리는 ViewModel 내부에서 처리됨
+                },
+                bookDetailViewModel = bookDetailViewModel,
+                likeViewModel = likeViewModel,
+                cartViewModel = cartViewModel
             )
         }
 

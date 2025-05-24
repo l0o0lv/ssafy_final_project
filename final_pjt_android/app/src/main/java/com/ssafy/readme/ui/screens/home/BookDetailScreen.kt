@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
@@ -15,8 +16,10 @@ import androidx.compose.material.icons.outlined.Star
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -24,29 +27,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import com.ssafy.readme.ui.screens.shop.QuantitySelector
 import com.ssafy.readme.ui.theme.MainColor
-
-data class BookDetail(
-    val id: Int,
-    val title: String,
-    val author: String,
-    val rating: Float,
-    val price: String,
-    val originalPrice: String? = null,
-    val description: String,
-    val backgroundColor: Color = Color.Gray,
-    val totalRating: Float = 4.5f,
-    val ratingBreakdown: Map<Int, Int> = mapOf()
-)
-
-data class ReviewDetail(
-    val id: Int,
-    val reviewer: String,
-    val date: String,
-    val rating: Int,
-    val content: String
-)
+import com.ssafy.readme.viewmodel.BookDetailViewModel
+import com.ssafy.readme.viewmodel.LikeViewModel
+import com.ssafy.readme.viewmodel.CartViewModel
+import com.ssafy.readme.viewmodel.BookDetail
+import com.ssafy.readme.viewmodel.ReviewDetail
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,130 +43,172 @@ fun BookDetailScreen(
     bookId: Int = 1,
     onBackClick: () -> Unit = {},
     onWishlistClick: () -> Unit = {},
-    onPurchaseClick: () -> Unit = {}
+    onPurchaseClick: () -> Unit = {},
+    bookDetailViewModel: BookDetailViewModel = viewModel(),
+    likeViewModel: LikeViewModel = viewModel(),
+    cartViewModel: CartViewModel = viewModel()
 ) {
-    val book = getSampleBookDetail(bookId)
-    val reviews = getSampleReviews()
-    val quantitySelector = remember { mutableStateOf(1) }
+    val uiState by bookDetailViewModel.uiState.collectAsState()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.White)
-    ) {
-        // 상단 툴바
-        CenterAlignedTopAppBar(
-            title = {
-                Text(
-                    text = "그림자의 축: 장편단 기억들",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color.Black
-                )
-            },
-            navigationIcon = {
-                IconButton(onClick = onBackClick) {
-                    Icon(
-                        imageVector = Icons.Default.ArrowBack,
-                        contentDescription = "뒤로가기",
-                        tint = Color.Black
-                    )
-                }
-            },
-            actions = {
-                IconButton(onClick = onWishlistClick) {
-                    Icon(
-                        imageVector = Icons.Default.FavoriteBorder,
-                        contentDescription = "찜하기",
-                        tint = Color.Black
-                    )
-                }
-            },
-            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                containerColor = Color.White
-            )
-        )
+    // 화면 진입 시 책 정보 로드
+    LaunchedEffect(bookId) {
+        bookDetailViewModel.loadBookDetail(bookId)
+    }
 
-        // 스크롤 가능한 콘텐츠
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+    // 성공/에러 메시지 표시
+    LaunchedEffect(uiState.successMessage, uiState.errorMessage) {
+        uiState.successMessage?.let {
+            // TODO: 스낵바 또는 토스트 메시지 표시
+            bookDetailViewModel.clearMessage()
+        }
+        uiState.errorMessage?.let {
+            // TODO: 에러 메시지 표시
+            bookDetailViewModel.clearMessage()
+        }
+    }
+
+    if (uiState.isLoading) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
         ) {
-            item {
-                // 책 이미지와 기본 정보
-                BookInfoSection(book = book)
-            }
+            CircularProgressIndicator(color = MainColor)
+        }
+        return
+    }
 
-            item {
-                // 수량 선택기
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+    uiState.book?.let { book ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.White)
+        ) {
+            // 상단 툴바
+            CenterAlignedTopAppBar(
+                title = {
                     Text(
-                        text = "수량",
+                        text = book.title,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color.Black
+                        color = Color.Black,
+                        maxLines = 1
                     )
-                    QuantitySelector(
-                        quantity = quantitySelector.value,
-                        onQuantityChange = { quantitySelector.value = it }
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "뒤로가기",
+                            tint = Color.Black
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(
+                        onClick = {
+                            bookDetailViewModel.toggleWishlist()
+                            likeViewModel.toggleLike(book.id)
+                            onWishlistClick()
+                        }
+                    ) {
+                        Icon(
+                            imageVector = if (book.isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            contentDescription = "찜하기",
+                            tint = if (book.isLiked) Color.Red else Color.Black
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = Color.White
+                )
+            )
+
+            // 스크롤 가능한 콘텐츠
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(24.dp)
+            ) {
+                item {
+                    // 책 이미지와 기본 정보
+                    BookInfoSection(book = book)
+                }
+
+                item {
+                    // 수량 선택기
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "수량",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.Black
+                        )
+                        QuantitySelector(
+                            quantity = uiState.quantity,
+                            onQuantityChange = bookDetailViewModel::updateQuantity
+                        )
+                    }
+                }
+
+                item {
+                    HorizontalDivider(
+                        color = Color.Gray.copy(alpha = 0.2f),
+                        thickness = 1.dp
+                    )
+                }
+
+                item {
+                    // 줄거리
+                    Column {
+                        Text(
+                            text = "줄거리",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Black
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = book.description,
+                            fontSize = 14.sp,
+                            lineHeight = 20.sp,
+                            color = Color.Black.copy(alpha = 0.8f)
+                        )
+                    }
+                }
+
+                item {
+                    HorizontalDivider(
+                        color = Color.Gray.copy(alpha = 0.2f),
+                        thickness = 1.dp
+                    )
+                }
+
+                item {
+                    // 리뷰 섹션
+                    ReviewSection(
+                        book = book,
+                        reviews = uiState.reviews,
+                        onSubmitReview = bookDetailViewModel::submitReview
                     )
                 }
             }
 
-            item {
-                HorizontalDivider(
-                    color = Color.Gray.copy(alpha = 0.2f),
-                    thickness = 1.dp
-                )
-            }
-
-            item {
-                // 줄거리
-                Column {
-                    Text(
-                        text = "줄거리",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Black
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = book.description,
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                        color = Color.Black.copy(alpha = 0.8f)
-                    )
+            // 하단 구매 버튼
+            BottomPurchaseSection(
+                totalPrice = "${
+                    (book.price.replace(",", "").replace("원", "").toInt() * uiState.quantity)
+                }원",
+                onPurchaseClick = {
+                    bookDetailViewModel.addToCart()
+                    cartViewModel.refreshCart()
+                    onPurchaseClick()
                 }
-            }
-
-            item {
-                HorizontalDivider(
-                    color = Color.Gray.copy(alpha = 0.2f),
-                    thickness = 1.dp
-                )
-            }
-
-            item {
-                // 리뷰 섹션
-                ReviewSection(
-                    book = book,
-                    reviews = reviews
-                )
-            }
+            )
         }
-
-        // 하단 구매 버튼
-        BottomPurchaseSection(
-            totalPrice = "${
-                (book.price.replace(",", "").replace("원", "").toInt() * quantitySelector.value)
-            }원",
-            onPurchaseClick = onPurchaseClick
-        )
     }
 }
 
@@ -187,26 +218,17 @@ fun BookInfoSection(book: BookDetail) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // 책 이미지
-        Box(
+        // 책 이미지 (네트워크 이미지)
+        AsyncImage(
+            model = book.imageUrl,
+            contentDescription = book.title,
             modifier = Modifier
                 .width(120.dp)
                 .height(160.dp)
-                .background(
-                    book.backgroundColor,
-                    RoundedCornerShape(8.dp)
-                )
+                .clip(RoundedCornerShape(8.dp))
                 .shadow(4.dp, RoundedCornerShape(8.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = book.title.take(6),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-                textAlign = TextAlign.Center
-            )
-        }
+            contentScale = ContentScale.Crop
+        )
 
         // 책 정보
         Column(
@@ -241,6 +263,12 @@ fun BookInfoSection(book: BookDetail) {
                         modifier = Modifier.size(16.dp)
                     )
                 }
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = book.rating.toString(),
+                    fontSize = 14.sp,
+                    color = Color.Gray
+                )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -250,7 +278,6 @@ fun BookInfoSection(book: BookDetail) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-
                     Text(
                         text = book.originalPrice,
                         fontSize = 14.sp,
@@ -271,11 +298,11 @@ fun BookInfoSection(book: BookDetail) {
     }
 }
 
-
 @Composable
 fun ReviewSection(
     book: BookDetail,
-    reviews: List<ReviewDetail>
+    reviews: List<ReviewDetail>,
+    onSubmitReview: (Int, String) -> Unit
 ) {
     Column {
         Row(
@@ -329,13 +356,7 @@ fun ReviewSection(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 // 평점 분포
-                val ratingData = listOf(
-                    5 to 72,
-                    4 to 18,
-                    3 to 7,
-                    2 to 2,
-                    1 to 1
-                )
+                val ratingData = book.ratingBreakdown.toList().sortedByDescending { it.first }
 
                 ratingData.forEach { (rating, percentage) ->
                     Row(
@@ -374,7 +395,10 @@ fun ReviewSection(
 
             Spacer(modifier = Modifier.width(16.dp))
 
-            ReviewButton(book = book)
+            ReviewButton(
+                book = book,
+                onSubmitReview = onSubmitReview
+            )
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -388,7 +412,10 @@ fun ReviewSection(
 }
 
 @Composable
-fun ReviewButton(book: BookDetail) {
+fun ReviewButton(
+    book: BookDetail,
+    onSubmitReview: (Int, String) -> Unit
+) {
     var showDialog by remember { mutableStateOf(false) }
 
     Button(
@@ -410,8 +437,7 @@ fun ReviewButton(book: BookDetail) {
         ReviewDialog(
             onDismiss = { showDialog = false },
             onSubmit = { rating, reviewText ->
-                // 여기에 리뷰 제출 로직 추가
-                println("별점: $rating, 리뷰: $reviewText")
+                onSubmitReview(rating, reviewText)
                 showDialog = false
             },
             book = book
@@ -489,17 +515,11 @@ fun ReviewDialog(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // 리뷰 텍스트
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = "리뷰:",
-                        fontSize = 14.sp,
-                        color = Color.Black,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+                Text(
+                    text = "리뷰:",
+                    fontSize = 14.sp,
+                    color = Color.Black
+                )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -520,7 +540,7 @@ fun ReviewDialog(
                     textStyle = TextStyle(fontSize = 14.sp),
                     shape = RoundedCornerShape(8.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF6366F1),
+                        focusedBorderColor = MainColor,
                         unfocusedBorderColor = Color.Gray
                     )
                 )
@@ -560,7 +580,7 @@ fun ReviewDialog(
                             .weight(1f)
                             .height(48.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF6366F1),
+                            containerColor = MainColor,
                             disabledContainerColor = Color(0xFFE5E7EB)
                         ),
                         shape = RoundedCornerShape(8.dp)
@@ -675,46 +695,6 @@ fun BottomPurchaseSection(
             }
         }
     }
-}
-
-// 샘플 데이터
-private fun getSampleBookDetail(id: Int): BookDetail {
-    return BookDetail(
-        id = id,
-        title = "그림자의 축: 장편단 기억들",
-        author = "김민수",
-        rating = 4.5f,
-        price = "18,000원",
-        originalPrice = "20,000원",
-        description = "이번에 새롭게 출간되는 소설로 현대인의 심리를 깊이 있게 다룬 작품입니다. 작가는 우리가 일상에서 느끼는 복잡한 감정들과 인간관계의 미묘한 변화를 섬세하게 그려냅니다. 특히 도시에서 살아가는 현대인들이 겪는 소외감과 연결에 대한 갈망을 통해 독자들에게 깊은 공감을 불러일으킵니다.",
-        backgroundColor = Color(0xFF8B5CF6)
-    )
-}
-
-private fun getSampleReviews(): List<ReviewDetail> {
-    return listOf(
-        ReviewDetail(
-            id = 1,
-            reviewer = "독서매니아",
-            date = "2024.03.15",
-            rating = 5,
-            content = "정말 감동적인 소설이었습니다. 작가의 섬세한 심리 묘사가 인상적이고, 현대인의 고독감을 너무나 잘 표현했다고 생각합니다."
-        ),
-        ReviewDetail(
-            id = 2,
-            reviewer = "책사랑",
-            date = "2024.03.12",
-            rating = 4,
-            content = "스토리 전개가 흥미롭고 몰입도가 높았습니다. 다만 중간 부분이 조금 늘어진다는 느낌이 있어서 별 하나 뺐습니다."
-        ),
-        ReviewDetail(
-            id = 3,
-            reviewer = "문학소녀",
-            date = "2024.03.10",
-            rating = 5,
-            content = "올해 읽은 책 중에서 가장 좋았습니다. 캐릭터들이 너무 생생하고 현실적이어서 마치 실제 인물들을 보는 것 같았어요."
-        )
-    )
 }
 
 @Preview(showBackground = true)
