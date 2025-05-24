@@ -35,6 +35,30 @@ data class LoginRequest(
 // 로그인 응답 DTO - 사용자 정보 직접 반환
 data class LoginResponse(
     @SerializedName("id")
+    val id: Long,
+
+    @SerializedName("email")
+    val email: String,
+
+    @SerializedName("password")
+    val password: String?, // null로 올 수 있음
+
+    @SerializedName("name")
+    val name: String,
+
+    @SerializedName("phoneNum")
+    val phoneNum: String,
+
+    @SerializedName("address")
+    val address: String,
+
+    @SerializedName("stampQuantity")
+    val stampQuantity: Int
+)
+
+// 사용자 정보 조회 응답 DTO (로그인 응답과 동일한 구조)
+data class UserInfoResponse(
+    @SerializedName("id")
     val id: Int,
 
     @SerializedName("email")
@@ -54,6 +78,24 @@ data class LoginResponse(
 
     @SerializedName("stampQuantity")
     val stampQuantity: Int
+)
+
+// 주문 내역 응답 DTO
+data class OrderResponse(
+    @SerializedName("orderId")
+    val orderId: Int,
+
+    @SerializedName("orderDate")
+    val orderDate: String,
+
+    @SerializedName("title")
+    val title: String,
+
+    @SerializedName("summary")
+    val summary: String,
+
+    @SerializedName("totalSalePrice")
+    val totalSalePrice: Int
 )
 
 // 사용자 정보 DTO

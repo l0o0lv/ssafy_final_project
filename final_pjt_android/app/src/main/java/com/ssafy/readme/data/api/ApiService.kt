@@ -19,9 +19,21 @@ interface ApiService {
         @Body request: LoginRequest
     ): Response<LoginResponse>
 
-//    // ================================
-//    // 책 관련 API
-//    // ================================
+    // 사용자 정보 조회
+    @GET("user/{userId}")
+    suspend fun getUserInfo(
+        @Path("userId") userId: Long
+    ): Response<UserInfoResponse>
+
+    // 사용자 주문 내역 조회
+    @GET("order/{userId}")
+    suspend fun getUserOrders(
+        @Path("userId") userId: Long
+    ): Response<List<OrderResponse>>
+
+    // ================================
+    // 책 관련 API
+    // ================================
 //
 //    // 책 목록 조회 (페이징)
 //    @GET("books")
@@ -39,11 +51,9 @@ interface ApiService {
 //        @Path("id") bookId: Int
 //    ): Response<ApiResponse<BookDetailDto>>
 //
-//    // 베스트셀러 조회
-//    @GET("books/bestsellers")
-//    suspend fun getBestSellers(
-//        @Query("limit") limit: Int = 10
-//    ): Response<ApiResponse<List<BookDto>>>
+    // 베스트셀러 조회
+    @GET("book/bestseller")
+    suspend fun getBestSellers(): Response<List<BestSellerDto>> // 수정된 응답 타입
 //
 //    // 오늘의 추천 도서
 //    @GET("books/today-recommend")

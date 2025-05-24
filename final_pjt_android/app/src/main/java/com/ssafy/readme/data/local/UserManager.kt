@@ -17,32 +17,32 @@ class UserManager(context: Context) {
     }
 
     // 사용자 ID 저장
-    fun saveUserId(userId: Int) {
+    fun saveUserId(userId: Long) {
         Log.d(TAG, "saveUserId 호출됨: userId = $userId")
 
         val editor = sharedPreferences.edit()
-        editor.putInt(KEY_USER_ID, userId)
+        editor.putLong(KEY_USER_ID, userId)
         editor.putBoolean(KEY_IS_LOGGED_IN, true)
         val success = editor.commit() // apply() 대신 commit() 사용하여 즉시 저장
 
         Log.d(TAG, "저장 성공 여부: $success")
 
         // 저장 후 바로 확인
-        val savedUserId = sharedPreferences.getInt(KEY_USER_ID, -1)
+        val savedUserId = sharedPreferences.getLong(KEY_USER_ID, -1L)
         val savedIsLoggedIn = sharedPreferences.getBoolean(KEY_IS_LOGGED_IN, false)
         Log.d(TAG, "저장 후 확인 - userId: $savedUserId, isLoggedIn: $savedIsLoggedIn")
     }
 
     // 사용자 ID 가져오기
-    fun getUserId(): Int? {
-        val userId = sharedPreferences.getInt(KEY_USER_ID, -1)
+    fun getUserId(): Long? {
+        val userId = sharedPreferences.getLong(KEY_USER_ID, -1L)
         Log.d(TAG, "getUserId 호출됨: userId = $userId")
 
         // 모든 저장된 값 확인
         val allValues = sharedPreferences.all
         Log.d(TAG, "SharedPreferences 모든 값: $allValues")
 
-        return if (userId != -1) userId else null
+        return if (userId != -1L) userId else null
     }
 
     // 로그인 상태 확인
@@ -64,7 +64,7 @@ class UserManager(context: Context) {
         Log.d(TAG, "로그아웃 성공 여부: $success")
 
         // 삭제 후 확인
-        val userId = sharedPreferences.getInt(KEY_USER_ID, -1)
+        val userId = sharedPreferences.getLong(KEY_USER_ID, -1L)
         val isLoggedIn = sharedPreferences.getBoolean(KEY_IS_LOGGED_IN, false)
         Log.d(TAG, "로그아웃 후 확인 - userId: $userId, isLoggedIn: $isLoggedIn")
     }

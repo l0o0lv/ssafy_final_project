@@ -119,7 +119,7 @@ fun ReadmeApp(navController: NavHostController) {
 
             // 메인 화면 (바텀 네비게이션 포함)
             composable(Screen.MainScreen.route) {
-                MainScreenWithBottomNav(navController = navController)
+                MainScreenWithBottomNav(navController = navController, context = context.applicationContext)
             }
 
             // 오늘의 추천 화면 (바텀 네비게이션 없음)

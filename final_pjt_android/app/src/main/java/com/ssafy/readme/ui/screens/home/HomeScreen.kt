@@ -39,13 +39,14 @@ import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.ssafy.readme.R
-import com.ssafy.readme.data.dto.Book
-import com.ssafy.readme.data.dto.Category
+import com.ssafy.readme.data.dto.BookDto
 import com.ssafy.readme.navigation.Screen
 import com.ssafy.readme.ui.LoadingProgress
 import com.ssafy.readme.ui.theme.Gradient
 import com.ssafy.readme.ui.theme.LogoColor
 import com.ssafy.readme.ui.theme.MainColor
+import com.ssafy.readme.viewmodel.Book
+import com.ssafy.readme.viewmodel.Category
 import com.ssafy.readme.viewmodel.HomeViewModel
 import com.ssafy.readme.viewmodel.NavigationViewModel
 import com.ssafy.readme.viewmodel.TodayRecommendation
@@ -417,7 +418,7 @@ fun CategoryItem(category: Category, navController: NavHostController) {
 fun BestSellerSection(
     navController: NavHostController,
     bestSellers: List<Book>,
-    onBookWishlistToggle: (Int) -> Unit,
+    onBookWishlistToggle: (Long) -> Unit,
     onRefresh: () -> Unit
 ) {
     Column(
@@ -554,12 +555,6 @@ fun BookItem(
                     Spacer(modifier = Modifier.width(2.dp))
                     Text(
                         text = "${book.rating}",
-                        fontSize = 11.sp,
-                        color = Color.Gray
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "(${book.reviewCount})",
                         fontSize = 11.sp,
                         color = Color.Gray
                     )

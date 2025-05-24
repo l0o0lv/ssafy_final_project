@@ -1,10 +1,12 @@
 package com.ssafy.readme.navigation
 
+import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -16,14 +18,18 @@ import com.ssafy.readme.ui.screens.shop.ShoppingCartScreen
 import com.ssafy.readme.viewmodel.CartViewModel
 import com.ssafy.readme.viewmodel.HomeViewModel
 import com.ssafy.readme.viewmodel.LikeViewModel
+import com.ssafy.readme.viewmodel.MyViewModel
 import com.ssafy.readme.viewmodel.NavigationViewModel
 import com.ssafy.readme.viewmodel.SearchViewModel
+
+
 
 // 바텀 네비게이션이 포함된 메인 화면 - ViewModel 사용
 @Composable
 fun MainScreenWithBottomNav(
     navController: NavHostController,
-    navigationViewModel: NavigationViewModel = viewModel()
+    navigationViewModel: NavigationViewModel = viewModel(),
+    context: Context? = null // Context를 받아서 UserManager 사용
 ) {
     val bottomNavItems = listOf(
         BottomNavItem.Home,
@@ -39,6 +45,7 @@ fun MainScreenWithBottomNav(
     val searchViewModel: SearchViewModel = viewModel()
     val likeViewModel: LikeViewModel = viewModel()
     val cartViewModel: CartViewModel = viewModel()
+    val myViewModel: MyViewModel = remember { MyViewModel(context = context?.applicationContext) } // Context 전달
 
     Scaffold(
         bottomBar = {
@@ -79,7 +86,8 @@ fun MainScreenWithBottomNav(
 
                 BottomNavItem.My.route -> MyScreen(
                     navController = navController,
-                    navigationViewModel = navigationViewModel
+                    navigationViewModel = navigationViewModel,
+                    myViewModel = myViewModel // ViewModel 전달
                 )
             }
         }

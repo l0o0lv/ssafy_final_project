@@ -254,7 +254,7 @@ class AuthViewModel(
     }
 
     // 현재 로그인된 사용자 ID 가져오기
-    fun getCurrentUserId(): Int? {
+    fun getCurrentUserId(): Long? {
         Log.d(TAG, "getCurrentUserId 호출됨")
         val userId = userManager?.getUserId()
         Log.d(TAG, "getCurrentUserId 결과: $userId")
