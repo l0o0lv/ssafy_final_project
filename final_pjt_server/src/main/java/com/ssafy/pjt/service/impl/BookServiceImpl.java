@@ -14,6 +14,9 @@ import com.ssafy.pjt.repository.ReviewRepository;
 import com.ssafy.pjt.service.BookService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -23,6 +26,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 @Service
 public class BookServiceImpl implements BookService {
@@ -74,6 +78,32 @@ public class BookServiceImpl implements BookService {
         double avg = reviewRepository.findAverageRatingByBookId(bookId);
 
         return BookDetailResponseDto.toDto(book, avg);
+    }
+
+    @Override
+    public BookDetailResponseDto recommendBook() {
+        long count = bookRepository.countBooks();
+        int offset = new Random().nextInt((int) count);
+        Page<BookEntity> page = bookRepository.findWithPage(PageRequest.of(offset, 1));
+        BookEntity book = page.getContent().get(0);
+
+        double avg = reviewRepository.findAverageRatingByBookId(book.getId());
+
+        return BookDetailResponseDto.toDto(book, avg);
+    }
+
+    @Override
+    public List<BookResponseDto> bestSeller() {
+        List<BookEntity> books = bookRepository.findAll(); // 모든 책 조회
+
+        return books.stream()
+                .map(book -> {
+                    double avg = reviewRepository.findAverageRatingByBookId(book.getId());
+                    return BookResponseDto.toDto(book, avg);
+                })
+                .sorted((a, b) -> Double.compare(b.getAverageRating(), a.getAverageRating())) // 내림차순 정렬
+                .limit(10)
+                .toList();
     }
 
     @Override

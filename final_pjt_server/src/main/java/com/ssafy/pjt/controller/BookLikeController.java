@@ -24,8 +24,8 @@ public class BookLikeController {
     public BookLikeController(BookLikeService bookLikeService) {
         this.bookLikeService = bookLikeService;
     }
-    // 도서 찜 CRD
 
+    // 도서 찜 CRD
     @Operation(summary = "찜 등록", description = "userId, bookId 담아 넘겨야 함")
     @PostMapping("")
     public ResponseEntity<Void> insertBookLike(@RequestBody BookLikeDto bookLikeDto) {

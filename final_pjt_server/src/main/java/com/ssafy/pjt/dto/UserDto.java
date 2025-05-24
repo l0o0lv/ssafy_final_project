@@ -20,6 +20,7 @@ public class UserDto {
     private String name;
     private String phoneNum;
     private String address;
+    private int stampQuantity;
 
     public static UserEntity toEntity(UserDto userDto, PasswordEncoder passwordEncoder) {
         return UserEntity.builder()
@@ -32,13 +33,14 @@ public class UserDto {
                 .build();
     }
 
-    public static UserDto toDto(UserEntity userEntity) {
+    public static UserDto toDto(UserEntity userEntity, int stampQuantity) {
         return UserDto.builder()
                 .id(userEntity.getId())
                 .email(userEntity.getEmail())
                 .name(userEntity.getName())
                 .phoneNum(userEntity.getPhoneNum())
                 .address(userEntity.getAddress())
+                .stampQuantity(stampQuantity)
                 .build();
     }
 }

@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface StampRepository extends JpaRepository<StampEntity, Long> {
+    int countByUserId(Long userId);
 }

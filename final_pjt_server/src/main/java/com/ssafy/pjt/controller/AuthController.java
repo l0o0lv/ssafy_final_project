@@ -21,11 +21,11 @@ public class AuthController {
     private final AuthService authService;
 
     @Autowired
-    public AuthController(AuthService authService, UserService userService) {
+    public AuthController(AuthService authService) {
         this.authService = authService;
     }
-    //회원가입, 로그인, OAuth, Token
 
+    //회원가입, 로그인, OAuth, Token
     @Operation(summary = "회원가입", description = "")
     @PostMapping("/register")
     public ResponseEntity<Void> signUp(@RequestBody UserDto userDto){

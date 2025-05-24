@@ -8,15 +8,6 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class SwaggerConfig {
-//    @Bean
-//    public Docket api(){
-//        return new Docket(DocumentationType.SWAGGER_2)
-//                .apiInfo(apiInfo())
-//                .select()
-//                .apis(RequestHandlerSelectors.basePackage("com.ssafy.pjt.controller"))
-//                .paths(PathSelectors.any())
-//                .build();
-//    }
     @Bean
     public OpenAPI openAPI() {
         return new OpenAPI()

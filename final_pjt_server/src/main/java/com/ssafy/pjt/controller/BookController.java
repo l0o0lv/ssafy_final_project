@@ -25,9 +25,9 @@ public class BookController {
     public BookController(BookService bookService) {
         this.bookService = bookService;
     }
-    //책 CR
 
-    @Operation(summary = "책 저장", description = "쿼리에 책 이름 담아 보내면 카카오 API 받아와서 DB에 저장.")
+    //책 CR
+    @Operation(summary = "책 저장", description = "쿼리에 책 이름이나 isbn 담아 보내면 카카오 API 받아와서 DB에 저장.")
     @GetMapping("/search/{query}")
     public ResponseEntity<String> searchAndSave(@PathVariable String query) throws JsonProcessingException {
         bookService.searchAndSave(query);
@@ -48,4 +48,15 @@ public class BookController {
         return ResponseEntity.ok(bookService.readBookById(bookId));
     }
 
+    @Operation(summary = "오늘의 추천", description = "랜덤으로 책 추천")
+    @GetMapping("/recommend")
+    public ResponseEntity<BookDetailResponseDto> recommendBook() {
+        return ResponseEntity.ok(bookService.recommendBook());
+    }
+
+    @Operation(summary = "베스트셀러", description = "평점 순으로 10개 반환")
+    @GetMapping("/bestseller")
+    public ResponseEntity<List<BookResponseDto>> bestSeller(){
+        return ResponseEntity.ok(bookService.bestSeller());
+    }
 }
