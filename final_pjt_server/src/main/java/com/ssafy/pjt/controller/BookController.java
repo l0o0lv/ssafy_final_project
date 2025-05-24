@@ -27,7 +27,7 @@ public class BookController {
     }
 
     //책 CR
-    @Operation(summary = "책 저장", description = "쿼리에 책 이름이나 isbn 담아 보내면 카카오 API 받아와서 DB에 저장.")
+    @Operation(summary = "책 저장(서버 용도)", description = "쿼리에 책 이름이나 isbn 담아 보내면 카카오 API 받아와서 DB에 저장.")
     @GetMapping("/search/{query}")
     public ResponseEntity<String> searchAndSave(@PathVariable String query) throws JsonProcessingException {
         bookService.searchAndSave(query);
