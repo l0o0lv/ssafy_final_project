@@ -5,12 +5,15 @@ import com.ssafy.pjt.dto.response.BookLikeResponseDto;
 import com.ssafy.pjt.entity.BookEntity;
 import com.ssafy.pjt.entity.BookLikeEntity;
 import com.ssafy.pjt.entity.UserEntity;
+import com.ssafy.pjt.enums.ErrorCode;
+import com.ssafy.pjt.exception.CustomException;
 import com.ssafy.pjt.repository.BookLikeRepository;
 import com.ssafy.pjt.repository.BookRepository;
 import com.ssafy.pjt.repository.ReviewRepository;
 import com.ssafy.pjt.repository.UserRepository;
 import com.ssafy.pjt.service.BookLikeService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -40,15 +43,16 @@ public class BookLikeServiceImpl implements BookLikeService {
         Long bookId = bookLikeDto.getBookId();
 
         if (bookLikeRepository.existsByUserIdAndBookId(userId, bookId)) {
-            throw new IllegalArgumentException("이미 찜한 도서입니다.");
+            throw new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.ALREADY_LIKED_BOOK);
         }
+
         UserEntity user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("사용자 없음"));
+                .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.USER_NOT_FOUND));
+
         BookEntity book = bookRepository.findById(bookId)
-                .orElseThrow(() -> new IllegalArgumentException("도서 없음"));
+                .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.BOOK_NOT_FOUND));
 
         BookLikeEntity bookLikeEntity = BookLikeDto.toEntity(bookLikeDto, user, book);
-
         bookLikeRepository.save(bookLikeEntity);
     }
 

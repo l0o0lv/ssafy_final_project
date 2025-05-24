@@ -7,10 +7,13 @@ import com.ssafy.pjt.dto.request.OrderRequestDto;
 import com.ssafy.pjt.dto.response.RecentOrderDetailResponseDto;
 import com.ssafy.pjt.dto.response.RecentOrderResponseDto;
 import com.ssafy.pjt.entity.*;
+import com.ssafy.pjt.enums.ErrorCode;
+import com.ssafy.pjt.exception.CustomException;
 import com.ssafy.pjt.repository.*;
 import com.ssafy.pjt.service.OrderService;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -41,7 +44,7 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public void insertOrder(OrderRequestDto dto) {
         UserEntity user = userRepository.findById(dto.getUserId())
-                .orElseThrow(() -> new IllegalArgumentException("유저 없음"));
+                .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.USER_NOT_FOUND));
 
         OrderEntity order = OrderDto.toEntity(user);
         order = orderRepository.save(order);
@@ -50,7 +53,7 @@ public class OrderServiceImpl implements OrderService {
 
         for (OrderDetailDto detail : dto.getDetails()) {
             BookEntity book = bookRepository.findById(detail.getBookId())
-                    .orElseThrow(() -> new IllegalArgumentException("도서 없음"));
+                    .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.BOOK_NOT_FOUND));
 
             totalQuantity += detail.getQuantity();
 
@@ -84,7 +87,7 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public void updateDeliveryStatus(Long orderId) {
         OrderEntity order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("주문 없음"));
+                .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.ORDER_NOT_FOUND));
 
         order.setIsDeliveredTrue();
         orderRepository.save(order);

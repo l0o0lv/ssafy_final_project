@@ -5,11 +5,14 @@ import com.ssafy.pjt.dto.response.ReviewResponseDto;
 import com.ssafy.pjt.entity.BookEntity;
 import com.ssafy.pjt.entity.ReviewEntity;
 import com.ssafy.pjt.entity.UserEntity;
+import com.ssafy.pjt.enums.ErrorCode;
+import com.ssafy.pjt.exception.CustomException;
 import com.ssafy.pjt.repository.BookRepository;
 import com.ssafy.pjt.repository.ReviewRepository;
 import com.ssafy.pjt.repository.UserRepository;
 import com.ssafy.pjt.service.ReviewService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -33,9 +36,9 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     public void insertReview(ReviewDto reviewDto) {
         BookEntity book = bookRepository.findById(reviewDto.getBookId())
-                .orElseThrow(() -> new IllegalArgumentException("도서 없음"));
+                .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.BOOK_NOT_FOUND));
         UserEntity user = userRepository.findById(reviewDto.getUserId())
-                .orElseThrow(() -> new IllegalArgumentException("유저 없음"));
+                .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.USER_NOT_FOUND));
 
         ReviewEntity entity = ReviewDto.toEntity(reviewDto, user, book);
         reviewRepository.save(entity);
@@ -52,7 +55,7 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     public void updateReview(Long reviewId, ReviewDto reviewDto) {
         ReviewEntity review = reviewRepository.findById(reviewId)
-                .orElseThrow(() -> new IllegalArgumentException("리뷰 없음"));
+                .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.REVIEW_NOT_FOUND));
 
         review.updateReview(reviewDto.getContent(), reviewDto.getRating());
         reviewRepository.save(review);
@@ -62,7 +65,7 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     public void deleteReview(Long reviewId) {
         ReviewEntity review = reviewRepository.findById(reviewId)
-                .orElseThrow(() -> new IllegalArgumentException("리뷰 존재하지 않음"));
+                .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.REVIEW_NOT_FOUND));
         reviewRepository.delete(review);
     }
 }

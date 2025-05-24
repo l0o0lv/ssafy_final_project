@@ -9,6 +9,8 @@ import com.ssafy.pjt.dto.response.BookResponseDto;
 import com.ssafy.pjt.entity.BookEntity;
 import com.ssafy.pjt.enums.BookCategory;
 import com.ssafy.pjt.enums.BookSort;
+import com.ssafy.pjt.enums.ErrorCode;
+import com.ssafy.pjt.exception.CustomException;
 import com.ssafy.pjt.repository.BookLikeRepository;
 import com.ssafy.pjt.repository.BookRepository;
 import com.ssafy.pjt.repository.ReviewRepository;
@@ -18,10 +20,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -77,7 +76,7 @@ public class BookServiceImpl implements BookService {
     @Override
     public BookDetailResponseDto readBookById(Long bookId, Long userId ) {
         BookEntity book = bookRepository.findById(bookId)
-                .orElseThrow(() -> new IllegalArgumentException("도서 없음"));
+                .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.BOOK_NOT_FOUND));
 
         boolean isLike = bookLikeRepository.existsByUserIdAndBookId(bookId,userId);
         double avg = reviewRepository.findAverageRatingByBookId(bookId);

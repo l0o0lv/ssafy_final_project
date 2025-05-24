@@ -5,11 +5,14 @@ import com.ssafy.pjt.dto.response.ShoppingCartResponseDto;
 import com.ssafy.pjt.entity.BookEntity;
 import com.ssafy.pjt.entity.ShoppingCartEntity;
 import com.ssafy.pjt.entity.UserEntity;
+import com.ssafy.pjt.enums.ErrorCode;
+import com.ssafy.pjt.exception.CustomException;
 import com.ssafy.pjt.repository.BookRepository;
 import com.ssafy.pjt.repository.ShoppingCartRepsitory;
 import com.ssafy.pjt.repository.UserRepository;
 import com.ssafy.pjt.service.ShoppingCartService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -33,9 +36,9 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
     @Override
     public void insertShoppingCart(ShoppingCartDto shoppingCartDto) {
         UserEntity user = userRepository.findById(shoppingCartDto.getUserId())
-                .orElseThrow(() -> new IllegalArgumentException("사용자 없음"));
+                .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.USER_NOT_FOUND));
         BookEntity book = bookRepository.findById(shoppingCartDto.getBookId())
-                .orElseThrow(() -> new IllegalArgumentException("도서 없음"));
+                .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.BOOK_NOT_FOUND));
 
         ShoppingCartEntity entity = ShoppingCartDto.toEntity(shoppingCartDto, user, book);
         shoppingCartRepsitory.save(entity);
@@ -53,7 +56,7 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
     @Override
     public void updateShoppingCartById(Long cartId, ShoppingCartDto dto) {
         ShoppingCartEntity cart = shoppingCartRepsitory.findById(cartId)
-                .orElseThrow(() -> new IllegalArgumentException("장바구니 항목 없음"));
+                .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.SHOPPING_CART_NOT_FOUND));
 
         cart.updateQuantity(dto.getQuantity());
         shoppingCartRepsitory.save(cart);
