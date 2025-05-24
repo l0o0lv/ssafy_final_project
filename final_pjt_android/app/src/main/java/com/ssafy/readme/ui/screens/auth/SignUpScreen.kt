@@ -54,8 +54,8 @@ fun SignupScreen(
     onErrorDismiss: () -> Unit
 ) {
     // 회원가입 성공 시 네비게이션 처리
-    LaunchedEffect(uiState.isSignupSuccessful) {
-        if (uiState.isSignupSuccessful) {
+    LaunchedEffect(uiState.isSignupSuccess) {
+        if (uiState.isSignupSuccess) {
             onSignupSuccess()
         }
     }
@@ -150,7 +150,7 @@ fun SignupScreen(
                 onValueChange = onPasswordChange,
                 placeholder = "비밀번호를 입력하세요",
                 isPassword = true,
-                passwordVisible = uiState.passwordVisible,
+                passwordVisible = uiState.isPasswordVisible,
                 onPasswordVisibilityChange = { onPasswordVisibilityToggle() },
                 enabled = !uiState.isLoading,
                 leadingIcon = {
@@ -172,7 +172,7 @@ fun SignupScreen(
                 onValueChange = onConfirmPasswordChange,
                 placeholder = "비밀번호를 다시 입력하세요",
                 isPassword = true,
-                passwordVisible = uiState.confirmPasswordVisible,
+                passwordVisible = uiState.isConfirmPasswordVisible,
                 onPasswordVisibilityChange = { onConfirmPasswordVisibilityToggle() },
                 enabled = !uiState.isLoading,
                 leadingIcon = {

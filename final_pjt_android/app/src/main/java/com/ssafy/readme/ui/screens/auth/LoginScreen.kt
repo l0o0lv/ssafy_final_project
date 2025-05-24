@@ -36,8 +36,8 @@ fun LoginScreen(
     onErrorDismiss: () -> Unit
 ) {
     // 로그인 성공 시 네비게이션 처리
-    LaunchedEffect(uiState.isLoginSuccessful) {
-        if (uiState.isLoginSuccessful) {
+    LaunchedEffect(uiState.isLoginSuccess) {
+        if (uiState.isLoginSuccess) {
             onLoginSuccess()
         }
     }
@@ -151,12 +151,12 @@ fun LoginScreen(
             shape = RoundedCornerShape(8.dp),
             singleLine = true,
             enabled = !uiState.isLoading,
-            visualTransformation = if (uiState.passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            visualTransformation = if (uiState.isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = {
                 IconButton(onClick = onPasswordVisibilityToggle) {
                     Icon(
-                        imageVector = if (uiState.passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                        contentDescription = if (uiState.passwordVisible) "비밀번호 숨기기" else "비밀번호 보기",
+                        imageVector = if (uiState.isPasswordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                        contentDescription = if (uiState.isPasswordVisible) "비밀번호 숨기기" else "비밀번호 보기",
                         tint = Color.Gray
                     )
                 }
