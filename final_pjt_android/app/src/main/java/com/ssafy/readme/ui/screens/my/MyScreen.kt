@@ -1,7 +1,6 @@
 package com.ssafy.readme.ui.screens.my
 
 import android.annotation.SuppressLint
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -19,83 +18,119 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 
 import com.ssafy.readme.navigation.Screen
 import com.ssafy.readme.ui.theme.GrayColor
 import com.ssafy.readme.ui.theme.MainColor
+import com.ssafy.readme.viewmodel.MyViewModel
 import com.ssafy.readme.viewmodel.NavigationViewModel
-
-// 최근 주문 내역 데이터 클래스
-data class RecentOrder(
-    val id: Int,
-    val date: String,
-    val title: String,
-    val price: String,
-    val status: String,
-    val imageRes: Int? = null
-)
-
-// 추천 상품 데이터 클래스
-data class RecommendedBook(
-    val id: Int,
-    val title: String,
-    val price: String,
-    val imageRes: Int? = null
-)
+import com.ssafy.readme.viewmodel.RecentOrder
+import com.ssafy.readme.viewmodel.RecommendedBook
+import com.ssafy.readme.viewmodel.UserInfo
 
 @Composable
 fun MyScreen(
-    navController: NavHostController, navigationViewModel: NavigationViewModel
+    navController: NavHostController,
+    navigationViewModel: NavigationViewModel,
+    myViewModel: MyViewModel = viewModel()
 ) {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.White),
-        contentPadding = PaddingValues(bottom = 100.dp)
-    ) {
-        item {
-            // 마이페이지 헤더
-            MyPageHeader()
+    val uiState by myViewModel.uiState.collectAsState()
+
+    // 에러 메시지 표시
+    LaunchedEffect(uiState.errorMessage) {
+        if (uiState.errorMessage != null) {
+            // 스낵바나 다이얼로그로 에러 표시 (선택사항)
+        }
+    }
+
+    when {
+        uiState.isLoading -> {
+            // 로딩 상태
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = MainColor)
+            }
         }
 
-        item {
-            Spacer(modifier = Modifier.height(24.dp))
-        }
+        else -> {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.White),
+                contentPadding = PaddingValues(bottom = 100.dp)
+            ) {
+                item {
+                    // 마이페이지 헤더
+                    MyPageHeader()
+                }
 
-        item {
-            // 프로필 섹션
-            ProfileSection()
-        }
+                item {
+                    Spacer(modifier = Modifier.height(24.dp))
+                }
 
-        item {
-            Spacer(modifier = Modifier.height(32.dp))
-        }
+                item {
+                    // 프로필 섹션
+                    ProfileSection(
+                        userInfo = uiState.userInfo,
+                        onEditProfile = myViewModel::editProfile,
+                        onLogout = myViewModel::logout
+                    )
+                }
 
-        item {
-            // 최근 주문 내역
-            RecentOrderSection(navController = navController)
-        }
+                item {
+                    Spacer(modifier = Modifier.height(32.dp))
+                }
 
-        item {
-            Spacer(modifier = Modifier.height(32.dp))
-        }
+                item {
+                    // 최근 주문 내역
+                    RecentOrderSection(
+                        navController = navController,
+                        recentOrders = uiState.recentOrders
+                    )
+                }
 
-        item {
-            // 찜한 상품 섹션
-            WishlistSection(
-                navController = navController,
-                navigationViewModel = navigationViewModel
-            )
+                item {
+                    Spacer(modifier = Modifier.height(32.dp))
+                }
+
+                item {
+                    // 찜한 상품 섹션
+                    WishlistSection(
+                        navController = navController,
+                        navigationViewModel = navigationViewModel,
+                        recommendedBooks = uiState.recommendedBooks
+                    )
+                }
+            }
         }
+    }
+
+    // 에러 메시지 다이얼로그
+    if (uiState.errorMessage != null) {
+        AlertDialog(
+            onDismissRequest = { myViewModel.clearErrorMessage() },
+            title = { Text("오류") },
+            text = { Text(uiState.errorMessage!!) },
+            confirmButton = {
+                TextButton(onClick = { myViewModel.clearErrorMessage() }) {
+                    Text("확인")
+                }
+            }
+        )
     }
 }
 
@@ -117,7 +152,11 @@ fun MyPageHeader() {
 }
 
 @Composable
-fun ProfileSection() {
+fun ProfileSection(
+    userInfo: UserInfo?,
+    onEditProfile: () -> Unit,
+    onLogout: () -> Unit
+) {
     Column(
         modifier = Modifier.padding(horizontal = 20.dp)
     ) {
@@ -125,20 +164,34 @@ fun ProfileSection() {
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // 프로필 이미지
-            Box(
-                modifier = Modifier
-                    .size(60.dp)
-                    .clip(CircleShape)
-                    .background(Color.Gray.copy(alpha = 0.3f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Person,
+            // 프로필 이미지 (네트워크 이미지)
+            if (userInfo?.profileImageUrl?.isNotBlank() == true) {
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(userInfo.profileImageUrl)
+                        .crossfade(true)
+                        .build(),
                     contentDescription = "프로필",
-                    tint = Color.Gray,
-                    modifier = Modifier.size(30.dp)
+                    modifier = Modifier
+                        .size(60.dp)
+                        .clip(CircleShape),
+                    contentScale = ContentScale.Crop
                 )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(60.dp)
+                        .clip(CircleShape)
+                        .background(Color.Gray.copy(alpha = 0.3f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = "프로필",
+                        tint = Color.Gray,
+                        modifier = Modifier.size(30.dp)
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.width(16.dp))
@@ -148,7 +201,7 @@ fun ProfileSection() {
                 modifier = Modifier.weight(1f)
             ) {
                 Text(
-                    text = "이승훈 바보",
+                    text = userInfo?.name ?: "사용자",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.Black
@@ -157,7 +210,7 @@ fun ProfileSection() {
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = "승훈이 책 벌레",
+                    text = userInfo?.nickname ?: "닉네임",
                     fontSize = 14.sp,
                     color = Color.Gray
                 )
@@ -165,7 +218,7 @@ fun ProfileSection() {
 
             // 프로필 수정 버튼
             TextButton(
-                onClick = { /* 프로필 수정 */ },
+                onClick = onEditProfile,
                 colors = ButtonDefaults.textButtonColors(
                     contentColor = Color(0xFF4C6EF5)
                 )
@@ -191,7 +244,7 @@ fun ProfileSection() {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { /* 로그아웃 */ }
+                .clickable { onLogout() }
                 .padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -215,7 +268,8 @@ fun ProfileSection() {
 
 @Composable
 fun RecentOrderSection(
-    navController: NavHostController
+    navController: NavHostController,
+    recentOrders: List<RecentOrder>
 ) {
     Column(
         modifier = Modifier.padding(horizontal = 20.dp)
@@ -232,15 +286,11 @@ fun RecentOrderSection(
                 fontWeight = FontWeight.Bold,
                 color = Color.Black
             )
-
-
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
         // 최근 주문 목록
-        val recentOrders = getSampleRecentOrders()
-
         recentOrders.forEach { order ->
             RecentOrderItem(order = order, navController = navController)
             Spacer(modifier = Modifier.height(12.dp))
@@ -300,30 +350,18 @@ fun RecentOrderItem(order: RecentOrder, navController: NavHostController) {
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // 책 이미지
-                Box(
+                // 네트워크 이미지
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(order.imageUrl)
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = order.title,
                     modifier = Modifier
                         .size(50.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color.Gray.copy(alpha = 0.1f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (order.imageRes != null) {
-                        Image(
-                            painter = painterResource(id = order.imageRes),
-                            contentDescription = order.title,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Default.MenuBook,
-                            contentDescription = "책 이미지",
-                            tint = Color.Gray,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                }
+                        .clip(RoundedCornerShape(8.dp)),
+                    contentScale = ContentScale.Crop
+                )
 
                 Spacer(modifier = Modifier.width(12.dp))
 
@@ -356,10 +394,9 @@ fun RecentOrderItem(order: RecentOrder, navController: NavHostController) {
                     modifier = Modifier.size(20.dp)
                 )
             }
-
-
         }
-        Divider(
+
+        HorizontalDivider(
             color = Color(0xFFE0E0E0),
             thickness = 1.dp,
             modifier = Modifier.fillMaxWidth()
@@ -370,7 +407,8 @@ fun RecentOrderItem(order: RecentOrder, navController: NavHostController) {
 @Composable
 fun WishlistSection(
     navController: NavHostController,
-    navigationViewModel: NavigationViewModel
+    navigationViewModel: NavigationViewModel,
+    recommendedBooks: List<RecommendedBook>
 ) {
     Column(
         modifier = Modifier.padding(horizontal = 20.dp)
@@ -390,7 +428,6 @@ fun WishlistSection(
 
             TextButton(
                 onClick = {
-
                     navigationViewModel.navigateToLikeTab()
                 },
                 colors = ButtonDefaults.textButtonColors(
@@ -415,8 +452,6 @@ fun WishlistSection(
         Spacer(modifier = Modifier.height(16.dp))
 
         // 찜한 상품 가로 스크롤
-        val recommendedBooks = getSampleRecommendedBooks()
-
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = PaddingValues(end = 20.dp)
@@ -433,7 +468,9 @@ fun WishlistBookItem(book: RecommendedBook, navController: NavHostController) {
     Card(
         modifier = Modifier
             .width(120.dp)
-            .clickable { navController.navigate(Screen.BookDetailScreen.createRoute(book.id.toString())) },
+            .clickable {
+                navController.navigate(Screen.BookDetailScreen.createRoute(book.id.toString()))
+            },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
@@ -442,36 +479,21 @@ fun WishlistBookItem(book: RecommendedBook, navController: NavHostController) {
             modifier = Modifier.padding(12.dp),
             horizontalAlignment = Alignment.Start
         ) {
-            // 책 이미지
-            Box(
+            // 네트워크 이미지
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(book.imageUrl)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = book.title,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(140.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Color.Gray.copy(alpha = 0.1f)),
-                contentAlignment = Alignment.Center
-            ) {
-                if (book.imageRes != null) {
-                    Image(
-                        painter = painterResource(id = book.imageRes),
-                        contentDescription = book.title,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.MenuBook,
-                        contentDescription = "책 이미지",
-                        tint = Color.Gray,
-                        modifier = Modifier.size(32.dp)
-                    )
-                }
-            }
+                    .clip(RoundedCornerShape(8.dp)),
+                contentScale = ContentScale.Crop
+            )
 
             Spacer(modifier = Modifier.height(12.dp))
-            // 책 저자
-
-            Spacer(modifier = Modifier.height(4.dp))
 
             // 책 제목
             Text(
@@ -479,15 +501,16 @@ fun WishlistBookItem(book: RecommendedBook, navController: NavHostController) {
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 color = Color.Black,
-                textAlign = TextAlign.Center,
+                textAlign = TextAlign.Start,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
 
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
+            // 책 저자
             Text(
-                text = "김지원",
+                text = book.author,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 color = Color.Gray
@@ -504,46 +527,6 @@ fun WishlistBookItem(book: RecommendedBook, navController: NavHostController) {
             )
         }
     }
-}
-
-// 샘플 데이터
-fun getSampleRecentOrders(): List<RecentOrder> {
-    return listOf(
-        RecentOrder(
-            id = 1,
-            date = "2025.05.18",
-            title = "법칙의 힘에 사로잡히다",
-            price = "52,000원",
-            status = "배송중"
-        ),
-        RecentOrder(
-            id = 2,
-            date = "2025.05.10",
-            title = "마음의 정원",
-            price = "16,500원",
-            status = "배송완료"
-        )
-    )
-}
-
-fun getSampleRecommendedBooks(): List<RecommendedBook> {
-    return listOf(
-        RecommendedBook(
-            id = 1,
-            title = "시은이의 미래 (경제의 미래)",
-            price = "22,000원"
-        ),
-        RecommendedBook(
-            id = 2,
-            title = "승훈이의 비밀 (우주의 비밀)",
-            price = "19,800원"
-        ),
-        RecommendedBook(
-            id = 3,
-            title = "퉁근이의 사계절 (제주도의 사계절)",
-            price = "17,500원"
-        )
-    )
 }
 
 @SuppressLint("ViewModelConstructorInComposable")
