@@ -1,7 +1,6 @@
 package com.ssafy.readme.ui.screens.shop
 
 import android.annotation.SuppressLint
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,8 +19,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -30,37 +29,37 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import com.ssafy.readme.navigation.BottomNavItem
 
 import com.ssafy.readme.navigation.Screen
+import com.ssafy.readme.viewmodel.CartItem
+import com.ssafy.readme.viewmodel.CartViewModel
 import com.ssafy.readme.viewmodel.NavigationViewModel
 import java.text.NumberFormat
 import java.util.*
 import kotlin.math.roundToInt
 
-// 장바구니 아이템 데이터 클래스
-data class CartItem(
-    val id: Int,
-    val title: String,
-    val author: String,
-    val price: Int,
-    val quantity: Int,
-    val imageRes: Int? = null
-)
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShoppingCartScreen(
     onBackClick: () -> Unit = {},
-    navController: NavHostController, navigationViewModel: NavigationViewModel
+    navController: NavHostController,
+    navigationViewModel: NavigationViewModel,
+    cartViewModel: CartViewModel = viewModel()
 ) {
-    var cartItems by remember { mutableStateOf(getSampleCartItems()) }
+    val uiState by cartViewModel.uiState.collectAsState()
 
-    // 총 가격 계산
-    val subtotal = cartItems.sumOf { it.price * it.quantity }
-    val shippingFee = if (subtotal > 0) 3000 else 0
-    val totalAmount = subtotal + shippingFee
+    // 에러 메시지 표시
+    LaunchedEffect(uiState.errorMessage) {
+        if (uiState.errorMessage != null) {
+            // 스낵바나 다이얼로그로 에러 표시 (선택사항)
+        }
+    }
 
     // BottomSheet 상태 관리
     val density = LocalDensity.current
@@ -95,39 +94,54 @@ fun ShoppingCartScreen(
                 )
             )
 
-            if (cartItems.isEmpty()) {
-                // 장바구니가 비어있을 때
-                EmptyCartState()
-            } else {
-                // 장바구니 아이템 목록
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                        .padding(bottom = minHeight), // BottomSheet 최소 높이만큼 패딩
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    contentPadding = PaddingValues(vertical = 16.dp)
-                ) {
-                    items(cartItems) { item ->
-                        CartItemCard(
-                            item = item,
-                            onQuantityChange = { newQuantity ->
-                                cartItems = cartItems.map {
-                                    if (it.id == item.id) it.copy(quantity = newQuantity) else it
-                                }.filter { it.quantity > 0 }
-                            },
-                            onRemove = {
-                                cartItems = cartItems.filter { it.id != item.id }
-                            },
-                            navController = navController
-                        )
+            when {
+                uiState.isLoading -> {
+                    // 로딩 상태
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(color = Color(0xFF4C6EF5))
+                    }
+                }
+
+                uiState.cartItems.isEmpty() -> {
+                    // 장바구니가 비어있을 때
+                    EmptyCartState(onExploreClick = {
+                        // 홈 탭으로 이동
+                        navigationViewModel.selectTab(BottomNavItem.Home.route)
+                    })
+                }
+
+                else -> {
+                    // 장바구니 아이템 목록
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp)
+                            .padding(bottom = minHeight), // BottomSheet 최소 높이만큼 패딩
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        contentPadding = PaddingValues(vertical = 16.dp)
+                    ) {
+                        items(uiState.cartItems) { item ->
+                            CartItemCard(
+                                item = item,
+                                onQuantityChange = { newQuantity ->
+                                    cartViewModel.updateQuantity(item.id, newQuantity)
+                                },
+                                onRemove = {
+                                    cartViewModel.removeItem(item.id)
+                                },
+                                navController = navController
+                            )
+                        }
                     }
                 }
             }
         }
 
         // BottomSheet OrderSummary
-        if (cartItems.isNotEmpty()) {
+        if (uiState.cartItems.isNotEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -137,16 +151,30 @@ fun ShoppingCartScreen(
                     .zIndex(1f)
             ) {
                 BottomSheetOrderSummary(
-                    subtotal = subtotal,
-                    shippingFee = shippingFee,
-                    totalAmount = totalAmount,
-                    onOrderClick = { /* 주문하기 로직 */ },
+                    subtotal = uiState.subtotal,
+                    shippingFee = uiState.shippingFee,
+                    totalAmount = uiState.totalAmount,
+                    onOrderClick = { cartViewModel.placeOrder() },
                     onDrag = { dragAmount ->
                         offsetY = (offsetY + dragAmount).coerceIn(0f, maxOffset)
                     }
                 )
             }
         }
+    }
+
+    // 에러 메시지 다이얼로그
+    if (uiState.errorMessage != null) {
+        AlertDialog(
+            onDismissRequest = { cartViewModel.clearErrorMessage() },
+            title = { Text("오류") },
+            text = { Text(uiState.errorMessage!!) },
+            confirmButton = {
+                TextButton(onClick = { cartViewModel.clearErrorMessage() }) {
+                    Text("확인")
+                }
+            }
+        )
     }
 }
 
@@ -306,30 +334,18 @@ fun CartItemCard(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // 책 이미지
-            Box(
+            // 네트워크 이미지
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(item.imageUrl)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = item.title,
                 modifier = Modifier
                     .size(80.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Color.Gray.copy(alpha = 0.1f)),
-                contentAlignment = Alignment.Center
-            ) {
-                if (item.imageRes != null) {
-                    Image(
-                        painter = painterResource(id = item.imageRes),
-                        contentDescription = item.title,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.MenuBook,
-                        contentDescription = "책 이미지",
-                        tint = Color.Gray,
-                        modifier = Modifier.size(32.dp)
-                    )
-                }
-            }
+                    .clip(RoundedCornerShape(8.dp)),
+                contentScale = ContentScale.Crop
+            )
 
             Spacer(modifier = Modifier.width(16.dp))
 
@@ -492,7 +508,7 @@ fun QuantitySelector(
 }
 
 @Composable
-fun EmptyCartState() {
+fun EmptyCartState(onExploreClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -527,7 +543,7 @@ fun EmptyCartState() {
         Spacer(modifier = Modifier.height(24.dp))
 
         Button(
-            onClick = { /* 홈으로 이동 */ },
+            onClick = onExploreClick,
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color(0xFF4C6EF5)
             ),
@@ -546,33 +562,6 @@ fun EmptyCartState() {
 // 가격 포맷팅 함수
 fun formatPrice(price: Int): String {
     return NumberFormat.getNumberInstance(Locale.KOREA).format(price) + "원"
-}
-
-// 샘플 데이터
-fun getSampleCartItems(): List<CartItem> {
-    return listOf(
-        CartItem(
-            id = 1,
-            title = "그린지의 숲",
-            author = "김미영",
-            price = 18000,
-            quantity = 1
-        ),
-        CartItem(
-            id = 2,
-            title = "당신의 가능성",
-            author = "박지은",
-            price = 16500,
-            quantity = 2
-        ),
-        CartItem(
-            id = 3,
-            title = "경제의 미래",
-            author = "이성호",
-            price = 22000,
-            quantity = 1
-        )
-    )
 }
 
 @SuppressLint("ViewModelConstructorInComposable")
