@@ -28,4 +28,8 @@ public class ShoppingCartEntity {
     public void updateQuantity(int quantity) {
         this.quantity = quantity;
     }
+
+    public void handlerDuplicateInsert(int quantity){
+        this.quantity += quantity;
+    }
 }

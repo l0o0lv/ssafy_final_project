@@ -12,9 +12,11 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class ShoppingCartResponseDto {
+    private Long cartId;
     private Long bookId;
     private String title;
     private String author;
+    private String imgUrl;
     private int quantity;
     private int unitPrice;
     private int totalPrice;
@@ -23,9 +25,11 @@ public class ShoppingCartResponseDto {
                                                 ShoppingCartEntity shoppingCartEntity) {
         int totalPrice = bookEntity.getSalePrice() * shoppingCartEntity.getQuantity();
         return ShoppingCartResponseDto.builder()
+                .cartId(shoppingCartEntity.getId())
                 .bookId(bookEntity.getId())
                 .title(bookEntity.getTitle())
                 .author(bookEntity.getAuthor())
+                .imgUrl(bookEntity.getImage())
                 .quantity(shoppingCartEntity.getQuantity())
                 .unitPrice(bookEntity.getSalePrice())
                 .totalPrice(totalPrice)

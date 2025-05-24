@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ShoppingCartServiceImpl implements ShoppingCartService {
@@ -40,8 +41,17 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
         BookEntity book = bookRepository.findById(shoppingCartDto.getBookId())
                 .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.BOOK_NOT_FOUND));
 
-        ShoppingCartEntity entity = ShoppingCartDto.toEntity(shoppingCartDto, user, book);
-        shoppingCartRepsitory.save(entity);
+        Optional<ShoppingCartEntity> existing = shoppingCartRepsitory.findByUserIdAndBookId(user.getId(), book.getId());
+
+        if (existing.isPresent()) {
+            ShoppingCartEntity cart = existing.get();
+            cart.handlerDuplicateInsert(shoppingCartDto.getQuantity());
+            shoppingCartRepsitory.save(cart);
+        } else {
+            ShoppingCartEntity entity = ShoppingCartDto.toEntity(shoppingCartDto, user, book);
+            shoppingCartRepsitory.save(entity);
+        }
+
     }
 
     @Override

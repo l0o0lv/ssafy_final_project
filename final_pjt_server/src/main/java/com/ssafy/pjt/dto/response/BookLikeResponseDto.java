@@ -29,6 +29,7 @@ public class BookLikeResponseDto {
                 .bookId(book.getId())
                 .title(book.getTitle())
                 .author(book.getAuthor())
+                .price(book.getPrice())
                 .salePrice(book.getSalePrice())
                 .averageRating(avgRating)
                 .imgUrl(book.getImage())
