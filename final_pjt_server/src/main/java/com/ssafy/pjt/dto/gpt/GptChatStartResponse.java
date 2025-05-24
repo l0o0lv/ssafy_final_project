@@ -5,7 +5,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
-public class GptChatResponse {
+public class GptChatStartResponse {
     private String sessionId;
     private String reply;
 }

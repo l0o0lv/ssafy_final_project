@@ -1,6 +1,5 @@
-package com.ssafy.pjt.dto.response;
+package com.ssafy.pjt.dto.order;
 
-import com.ssafy.pjt.entity.BookEntity;
 import com.ssafy.pjt.entity.OrderDetailEntity;
 import com.ssafy.pjt.entity.OrderEntity;
 import lombok.AllArgsConstructor;
@@ -14,7 +13,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class RecentOrderResponseDto {
+public class RecentOrderResponse {
     private Long orderId;
     private String orderDate;
     private String title;       // 첫 번째 책 제목
@@ -23,7 +22,7 @@ public class RecentOrderResponseDto {
     private boolean isDelivered;
     private int totalSalePrice;
 
-    public static RecentOrderResponseDto toDto(OrderEntity order, List<OrderDetailEntity> details) {
+    public static RecentOrderResponse toDto(OrderEntity order, List<OrderDetailEntity> details) {
         String title = details.get(0).getBook().getTitle();
 
         int totalQuantity = details.stream()
@@ -36,7 +35,7 @@ public class RecentOrderResponseDto {
                 .mapToInt(d -> d.getBook().getSalePrice() * d.getQuantity())
                 .sum();
 
-        return RecentOrderResponseDto.builder()
+        return RecentOrderResponse.builder()
                 .orderId(order.getId())
                 .orderDate(order.getOrderDate().toString())
                 .title(title)

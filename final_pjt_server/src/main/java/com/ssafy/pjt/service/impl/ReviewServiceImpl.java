@@ -1,7 +1,8 @@
 package com.ssafy.pjt.service.impl;
 
-import com.ssafy.pjt.dto.ReviewDto;
-import com.ssafy.pjt.dto.response.ReviewResponseDto;
+import com.ssafy.pjt.dto.review.ReviewRequest;
+import com.ssafy.pjt.dto.review.ReviewResponse;
+import com.ssafy.pjt.dto.review.ReviewUpdateRequest;
 import com.ssafy.pjt.entity.BookEntity;
 import com.ssafy.pjt.entity.ReviewEntity;
 import com.ssafy.pjt.entity.UserEntity;
@@ -34,32 +35,32 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    public void insertReview(ReviewDto reviewDto) {
-        BookEntity book = bookRepository.findById(reviewDto.getBookId())
+    public void insertReview(ReviewRequest reviewRequest) {
+        BookEntity book = bookRepository.findById(reviewRequest.getBookId())
                 .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.BOOK_NOT_FOUND));
-        UserEntity user = userRepository.findById(reviewDto.getUserId())
+        UserEntity user = userRepository.findById(reviewRequest.getUserId())
                 .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.USER_NOT_FOUND));
-        if(reviewDto.getRating() <1 || reviewDto.getRating() > 5){
+        if(reviewRequest.getRating() <1 || reviewRequest.getRating() > 5){
             throw new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.INVALID_REVIEW_RATING);
         }
-        ReviewEntity entity = ReviewDto.toEntity(reviewDto, user, book);
+        ReviewEntity entity = ReviewRequest.toEntity(reviewRequest, user, book);
         reviewRepository.save(entity);
     }
 
     @Override
-    public List<ReviewResponseDto> readReviewsByBookId(Long bookId) {
+    public List<ReviewResponse> readReviewsByBookId(Long bookId) {
         List<ReviewEntity> reviews = reviewRepository.findAllByBookId(bookId);
         return reviews.stream()
-                .map(ReviewResponseDto::fromEntity)
+                .map(ReviewResponse::fromEntity)
                 .toList();
     }
 
     @Override
-    public void updateReview(Long reviewId, ReviewDto reviewDto) {
+    public void updateReview(Long reviewId, ReviewUpdateRequest request) {
         ReviewEntity review = reviewRepository.findById(reviewId)
                 .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.REVIEW_NOT_FOUND));
 
-        review.updateReview(reviewDto.getContent(), reviewDto.getRating());
+        review.updateReview(request.getContent(), request.getRating());
         reviewRepository.save(review);
     }
 

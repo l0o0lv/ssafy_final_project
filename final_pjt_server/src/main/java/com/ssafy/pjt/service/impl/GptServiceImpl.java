@@ -2,8 +2,9 @@ package com.ssafy.pjt.service.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ssafy.pjt.dto.gpt.GptChatRequest;
-import com.ssafy.pjt.dto.gpt.GptChatResponse;
+import com.ssafy.pjt.dto.gpt.GptChatAsk;
+import com.ssafy.pjt.dto.gpt.GptChatStartRequest;
+import com.ssafy.pjt.dto.gpt.GptChatStartResponse;
 import com.ssafy.pjt.service.GptService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -28,7 +29,7 @@ public class GptServiceImpl implements GptService {
     private final Map<String, List<String>> sessionPromptMap = new HashMap<>();
 
     @Override
-    public GptChatResponse startChat(GptChatRequest request) {
+    public GptChatStartResponse startChat(GptChatStartRequest request) {
         String sessionId = UUID.randomUUID().toString().replace("-", "").substring(0, 10);
         String bookTitle = request.getBookTitle();
         String character = request.getCharacter();
@@ -41,21 +42,21 @@ public class GptServiceImpl implements GptService {
 
         String reply = sendToGpt(messages);
         messages.add("AI: " + reply);
-        return new GptChatResponse(sessionId, reply);
+        return new GptChatStartResponse(sessionId, reply);
     }
     @Override
-    public GptChatResponse continueChat(GptChatRequest request) {
+    public GptChatStartResponse continueChat(GptChatAsk request) {
         String sessionId = request.getSessionId();
         List<String> messages = sessionPromptMap.get(sessionId);
 
         if (messages == null) {
-            return new GptChatResponse(null,"대화를 시작하지 않았습니다. /chat/start 로 시작해주세요.");
+            return new GptChatStartResponse(null,"대화를 시작하지 않았습니다. /chat/start 로 시작해주세요.");
         }
 
-        messages.add("사용자: " + request.getMessage());
+//        messages.add("사용자: " + request.getMessage());
         String reply = sendToGpt(messages);
         messages.add("AI: " + reply);
-        return new GptChatResponse(sessionId, reply);
+        return new GptChatStartResponse(sessionId, reply);
     }
 
     public String sendToGpt(List<String> messages) {

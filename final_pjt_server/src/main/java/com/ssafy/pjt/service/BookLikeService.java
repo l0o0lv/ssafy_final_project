@@ -1,14 +1,14 @@
 package com.ssafy.pjt.service;
 
-import com.ssafy.pjt.dto.BookLikeDto;
-import com.ssafy.pjt.dto.response.BookLikeResponseDto;
+import com.ssafy.pjt.dto.bookLike.BookLikeRequest;
+import com.ssafy.pjt.dto.bookLike.BookLikeListResponse;
 
 import java.util.List;
 
 public interface BookLikeService {
     void deleteBookLike(Long bookLikeId);
 
-    List<BookLikeResponseDto> readBookLikeByUserId(Long userId);
+    List<BookLikeListResponse> readBookLikeByUserId(Long userId);
 
-    void insertBookLike(BookLikeDto bookLikeDto);
+    void insertBookLike(BookLikeRequest bookLikeRequest);
 }

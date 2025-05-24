@@ -1,6 +1,6 @@
 package com.ssafy.pjt.handler;
 
-import com.ssafy.pjt.dto.ErrorDto;
+import com.ssafy.pjt.dto.error.ErrorDto;
 import com.ssafy.pjt.exception.CustomException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;

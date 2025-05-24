@@ -1,7 +1,7 @@
 package com.ssafy.pjt.service.impl;
 
-import com.ssafy.pjt.dto.BookLikeDto;
-import com.ssafy.pjt.dto.response.BookLikeResponseDto;
+import com.ssafy.pjt.dto.bookLike.BookLikeRequest;
+import com.ssafy.pjt.dto.bookLike.BookLikeListResponse;
 import com.ssafy.pjt.entity.BookEntity;
 import com.ssafy.pjt.entity.BookLikeEntity;
 import com.ssafy.pjt.entity.UserEntity;
@@ -38,9 +38,9 @@ public class BookLikeServiceImpl implements BookLikeService {
     }
 
     @Override
-    public void insertBookLike(BookLikeDto bookLikeDto) {
-        Long userId = bookLikeDto.getUserId();
-        Long bookId = bookLikeDto.getBookId();
+    public void insertBookLike(BookLikeRequest bookLikeRequest) {
+        Long userId = bookLikeRequest.getUserId();
+        Long bookId = bookLikeRequest.getBookId();
 
         if (bookLikeRepository.existsByUserIdAndBookId(userId, bookId)) {
             throw new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.ALREADY_LIKED_BOOK);
@@ -52,19 +52,19 @@ public class BookLikeServiceImpl implements BookLikeService {
         BookEntity book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.BOOK_NOT_FOUND));
 
-        BookLikeEntity bookLikeEntity = BookLikeDto.toEntity(bookLikeDto, user, book);
+        BookLikeEntity bookLikeEntity = BookLikeRequest.toEntity(bookLikeRequest, user, book);
         bookLikeRepository.save(bookLikeEntity);
     }
 
     @Override
-    public List<BookLikeResponseDto> readBookLikeByUserId(Long userId) {
+    public List<BookLikeListResponse> readBookLikeByUserId(Long userId) {
         List<BookLikeEntity> likes = bookLikeRepository.findAllByUserId(userId);
 
         return likes.stream()
                 .map(like -> {
                     BookEntity book = like.getBook();
                     double avgRating = reviewRepository.findAverageRatingByBookId(book.getId());
-                    return BookLikeResponseDto.toDto(like, book, avgRating);
+                    return BookLikeListResponse.toDto(like, book, avgRating);
                 })
                 .toList();
     }

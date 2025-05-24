@@ -1,4 +1,4 @@
-package com.ssafy.pjt.dto;
+package com.ssafy.pjt.dto.kakao;
 
 import com.ssafy.pjt.entity.BookEntity;
 import com.ssafy.pjt.enums.BookCategory;
@@ -7,7 +7,6 @@ import lombok.*;
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Date;
 
 // BookDocument.java
 @Getter

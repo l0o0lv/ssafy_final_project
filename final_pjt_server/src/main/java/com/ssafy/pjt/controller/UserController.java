@@ -1,6 +1,7 @@
 package com.ssafy.pjt.controller;
 
-import com.ssafy.pjt.dto.UserDto;
+import com.ssafy.pjt.dto.user.UserDto;
+import com.ssafy.pjt.dto.user.UserUpdateRequest;
 import com.ssafy.pjt.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -33,8 +34,8 @@ public class UserController {
 
     @Operation(summary = "회원 정보 수정", description = "userId와 UserDto로 비밀번호, 이름, 주소 변경")
     @PutMapping("/{userId}")
-    public ResponseEntity<Void> updateUser(@PathVariable("userId") Long userId, @RequestBody UserDto userDto) {
-        userService.updateUser(userId, userDto);
+    public ResponseEntity<Void> updateUser(@PathVariable("userId") Long userId, @RequestBody UserUpdateRequest request) {
+        userService.updateUser(userId, request);
         return ResponseEntity.ok().build();
     }
 

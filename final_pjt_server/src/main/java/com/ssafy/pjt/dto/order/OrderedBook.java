@@ -1,4 +1,4 @@
-package com.ssafy.pjt.dto.response;
+package com.ssafy.pjt.dto.order;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class OrderedBookDto {
+public class OrderedBook {
     private String title;
     private String author;
     private String publisher;

@@ -1,16 +1,17 @@
 package com.ssafy.pjt.service;
 
-import com.ssafy.pjt.dto.ReviewDto;
-import com.ssafy.pjt.dto.response.ReviewResponseDto;
+import com.ssafy.pjt.dto.review.ReviewRequest;
+import com.ssafy.pjt.dto.review.ReviewResponse;
+import com.ssafy.pjt.dto.review.ReviewUpdateRequest;
 
 import java.util.List;
 
 public interface ReviewService {
     void deleteReview(Long reviewId);
 
-    void updateReview(Long reviewId, ReviewDto reviewDto);
+    void updateReview(Long reviewId, ReviewUpdateRequest request);
 
-    List<ReviewResponseDto> readReviewsByBookId(Long bookId);
+    List<ReviewResponse> readReviewsByBookId(Long bookId);
 
-    void insertReview(ReviewDto reviewDto);
+    void insertReview(ReviewRequest reviewRequest);
 }

@@ -1,7 +1,8 @@
 package com.ssafy.pjt.controller;
 
-import com.ssafy.pjt.dto.ShoppingCartDto;
-import com.ssafy.pjt.dto.response.ShoppingCartResponseDto;
+import com.ssafy.pjt.dto.shoppingcart.QuantityUpdateRequest;
+import com.ssafy.pjt.dto.shoppingcart.ShoppingCartRequest;
+import com.ssafy.pjt.dto.shoppingcart.ShoppingCartResponseDto;
 import com.ssafy.pjt.service.ShoppingCartService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,7 +27,7 @@ public class ShoppingCartController {
     // [CREATE] 장바구니 추가
     @Operation(summary = "장바구니 담기", description = "userId, bookId, quantity 담아서 보내면 됨")
     @PostMapping
-    public ResponseEntity<Void> insertShoppingCart(@RequestBody ShoppingCartDto cartDto) {
+    public ResponseEntity<Void> insertShoppingCart(@RequestBody ShoppingCartRequest cartDto) {
         shoppingCartService.insertShoppingCart(cartDto);
         return ResponseEntity.ok().build();
     }
@@ -43,8 +44,8 @@ public class ShoppingCartController {
     @Operation(summary = "장바구니 수량 수정", description = "+,- 누를 때 quantity만 dto에 담아서 보내면 됨")
     @PutMapping("/{cartId}")
     public ResponseEntity<Void> updateShoppingCartById(@PathVariable("cartId") Long cartId,
-                                                                  @RequestBody ShoppingCartDto cartDto) {
-        shoppingCartService.updateShoppingCartById(cartId, cartDto);
+                                                       @RequestBody QuantityUpdateRequest request) {
+        shoppingCartService.updateShoppingCartById(cartId, request);
         return ResponseEntity.ok().build();
     }
 

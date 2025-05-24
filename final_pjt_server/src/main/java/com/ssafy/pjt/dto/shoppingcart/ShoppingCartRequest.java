@@ -1,4 +1,4 @@
-package com.ssafy.pjt.dto;
+package com.ssafy.pjt.dto.shoppingcart;
 
 import com.ssafy.pjt.entity.BookEntity;
 import com.ssafy.pjt.entity.ShoppingCartEntity;
@@ -14,29 +14,18 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ShoppingCartDto {
-    private Long id;
+public class ShoppingCartRequest {
     private Long userId;
     private Long bookId;
     private int quantity;
 
-    public static ShoppingCartEntity toEntity(ShoppingCartDto dto,
+    public static ShoppingCartEntity toEntity(ShoppingCartRequest dto,
                                               UserEntity user,
                                               BookEntity book) {
         return ShoppingCartEntity.builder()
-                .id(dto.getId())
                 .user(user)
                 .book(book)
                 .quantity(dto.getQuantity())
-                .build();
-    }
-
-    public static ShoppingCartDto toDto(ShoppingCartEntity entity) {
-        return ShoppingCartDto.builder()
-                .id(entity.getId())
-                .userId(entity.getUser().getId())
-                .bookId(entity.getBook().getId())
-                .quantity(entity.getQuantity())
                 .build();
     }
 }

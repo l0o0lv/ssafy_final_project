@@ -1,11 +1,10 @@
 package com.ssafy.pjt.service.impl;
 
-import com.ssafy.pjt.dto.OrderDetailDto;
-import com.ssafy.pjt.dto.OrderDto;
-import com.ssafy.pjt.dto.StampDto;
-import com.ssafy.pjt.dto.request.OrderRequestDto;
-import com.ssafy.pjt.dto.response.RecentOrderDetailResponseDto;
-import com.ssafy.pjt.dto.response.RecentOrderResponseDto;
+import com.ssafy.pjt.dto.order.OrderDetailDto;
+import com.ssafy.pjt.dto.user.StampDto;
+import com.ssafy.pjt.dto.order.OrderRequest;
+import com.ssafy.pjt.dto.order.RecentOrderDetailResponse;
+import com.ssafy.pjt.dto.order.RecentOrderResponse;
 import com.ssafy.pjt.entity.*;
 import com.ssafy.pjt.enums.ErrorCode;
 import com.ssafy.pjt.exception.CustomException;
@@ -42,11 +41,11 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
-    public void insertOrder(OrderRequestDto dto) {
+    public void insertOrder(OrderRequest dto) {
         UserEntity user = userRepository.findById(dto.getUserId())
                 .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.USER_NOT_FOUND));
 
-        OrderEntity order = OrderDto.toEntity(user);
+        OrderEntity order = OrderRequest.toEntity(user);
         order = orderRepository.save(order);
 
         int totalQuantity = 0;
@@ -67,19 +66,19 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public List<RecentOrderResponseDto> readRecentOrdersByUserId(Long userId) {
+    public List<RecentOrderResponse> readRecentOrdersByUserId(Long userId) {
         List<OrderEntity> orders = orderRepository.findTop5ByUserIdOrderByOrderDateDesc(userId);
 
         return orders.stream()
                 .map(order -> {
                     List<OrderDetailEntity> details = orderDetailRepository.findAllByOrderId(order.getId());
-                    return RecentOrderResponseDto.toDto(order, details);
+                    return RecentOrderResponse.toDto(order, details);
                 })
                 .toList();
     }
 
     @Override
-    public RecentOrderDetailResponseDto readRecentOrderDetailByOrderId(Long orderId) {
+    public RecentOrderDetailResponse readRecentOrderDetailByOrderId(Long orderId) {
         // 1. 주문 엔티티 조회
         OrderEntity order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new CustomException(HttpStatus.NOT_FOUND, ErrorCode.ORDER_NOT_FOUND));
@@ -88,7 +87,7 @@ public class OrderServiceImpl implements OrderService {
         List<OrderDetailEntity> details = orderDetailRepository.findAllByOrderIdWithBook(orderId);
 
         // 3. DTO 변환
-        return RecentOrderDetailResponseDto.toDto(order, details);
+        return RecentOrderDetailResponse.toDto(order, details);
     }
 
     @Override

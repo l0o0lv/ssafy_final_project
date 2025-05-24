@@ -1,7 +1,8 @@
 package com.ssafy.pjt.controller;
 
-import com.ssafy.pjt.dto.ReviewDto;
-import com.ssafy.pjt.dto.response.ReviewResponseDto;
+import com.ssafy.pjt.dto.review.ReviewRequest;
+import com.ssafy.pjt.dto.review.ReviewResponse;
+import com.ssafy.pjt.dto.review.ReviewUpdateRequest;
 import com.ssafy.pjt.service.ReviewService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -27,23 +28,23 @@ public class ReviewController {
     // [CREATE] 리뷰 작성
     @Operation(summary = "리뷰 작성", description = "bookId, userId, content, rating 담아서 보내면 됨")
     @PostMapping
-    public ResponseEntity<Void> insertReview(@RequestBody ReviewDto reviewDto) {
-        reviewService.insertReview(reviewDto);
+    public ResponseEntity<Void> insertReview(@RequestBody ReviewRequest reviewRequest) {
+        reviewService.insertReview(reviewRequest);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     // [READ] 특정 도서의 리뷰 목록
     @Operation(summary = "특정 도서의 리뷰 전체 조회", description = "bookId로 전체 리뷰 조회")
     @GetMapping("/{bookId}")
-    public ResponseEntity<List<ReviewResponseDto>> readReviewsByBookId(@PathVariable Long bookId) {
+    public ResponseEntity<List<ReviewResponse>> readReviewsByBookId(@PathVariable Long bookId) {
         return ResponseEntity.ok(reviewService.readReviewsByBookId(bookId));
     }
 
     // [UPDATE] 리뷰 수정
     @Operation(summary = "리뷰 수정", description = "reviewId로 리뷰 수정. content, rating 수정 가능")
     @PutMapping("/{reviewId}")
-    public ResponseEntity<Void> updateReview(@PathVariable Long reviewId, @RequestBody ReviewDto reviewDto) {
-        reviewService.updateReview(reviewId, reviewDto);
+    public ResponseEntity<Void> updateReview(@PathVariable Long reviewId, @RequestBody ReviewUpdateRequest request) {
+        reviewService.updateReview(reviewId, request);
         return ResponseEntity.ok().build();
     }
 

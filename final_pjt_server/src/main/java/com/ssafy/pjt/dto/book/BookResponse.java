@@ -1,7 +1,6 @@
-package com.ssafy.pjt.dto.response;
+package com.ssafy.pjt.dto.book;
 
 import com.ssafy.pjt.entity.BookEntity;
-import com.ssafy.pjt.entity.BookLikeEntity;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -11,25 +10,19 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class BookLikeResponseDto {
-    private Long bookLikeId;
+public class BookResponse {
     private Long bookId;
     private String title;
     private String author;
-    private int price;
-    private int salePrice;
     private double averageRating;
+    private int salePrice;
     private String imgUrl;
 
-    public static BookLikeResponseDto toDto(BookLikeEntity like,
-                                            BookEntity book,
-                                            double avgRating) {
-        return BookLikeResponseDto.builder()
-                .bookLikeId(like.getId())
+    public static BookResponse toDto(BookEntity book, double avgRating) {
+        return BookResponse.builder()
                 .bookId(book.getId())
                 .title(book.getTitle())
                 .author(book.getAuthor())
-                .price(book.getPrice())
                 .salePrice(book.getSalePrice())
                 .averageRating(avgRating)
                 .imgUrl(book.getImage())

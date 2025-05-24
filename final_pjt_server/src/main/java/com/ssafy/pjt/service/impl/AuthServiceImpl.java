@@ -1,13 +1,14 @@
 package com.ssafy.pjt.service.impl;
 
-import com.ssafy.pjt.dto.UserDto;
+import com.ssafy.pjt.dto.login.LoginRequest;
+import com.ssafy.pjt.dto.login.LoginResponse;
+import com.ssafy.pjt.dto.register.RegisterRequest;
 import com.ssafy.pjt.entity.UserEntity;
 import com.ssafy.pjt.enums.ErrorCode;
 import com.ssafy.pjt.exception.CustomException;
 import com.ssafy.pjt.repository.StampRepository;
 import com.ssafy.pjt.repository.UserRepository;
 import com.ssafy.pjt.service.AuthService;
-import com.ssafy.pjt.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,27 +32,27 @@ public class AuthServiceImpl implements AuthService {
 
     //TODO: JWT 토큰
     @Override
-    public void signUp(UserDto userDto) {
-        if (userRepository.existsByEmail(userDto.getEmail())) {
+    public void signUp(RegisterRequest registerRequest) {
+        if (userRepository.existsByEmail(registerRequest.getEmail())) {
             throw new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.DUPLICATE_EMAIL);
         }
 
-        UserEntity userEntity = UserDto.toEntity(userDto, passwordEncoder);
+        UserEntity userEntity = RegisterRequest.toEntity(registerRequest, passwordEncoder);
         userRepository.save(userEntity);
     }
 
     @Override
-    public UserDto login(UserDto userDto) {
-        UserEntity userEntity = userRepository.findByEmail(userDto.getEmail())
+    public LoginResponse login(LoginRequest loginRequest) {
+        UserEntity userEntity = userRepository.findByEmail(loginRequest.getEmail())
                 .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.EMAIL_NOT_FOUND));
 
-        if (!passwordEncoder.matches(userDto.getPassword(), userEntity.getPassword())) {
+        if (!passwordEncoder.matches(loginRequest.getPassword(), userEntity.getPassword())) {
             throw new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.INVALID_PASSWORD);
         }
         // 로그인 성공 처리 (예: 토큰 발급은 이후 단계에서 추가)
 
         int stampQuantity = stampRepository.sumStampQuantityByUserId(userEntity.getId());
-        return UserDto.toDto(userEntity,stampQuantity);
+        return LoginResponse.toDto(userEntity,stampQuantity);
     }
 
 }

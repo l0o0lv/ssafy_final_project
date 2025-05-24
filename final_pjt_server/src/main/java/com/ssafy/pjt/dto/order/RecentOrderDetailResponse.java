@@ -1,4 +1,4 @@
-package com.ssafy.pjt.dto.response;
+package com.ssafy.pjt.dto.order;
 
 import com.ssafy.pjt.entity.BookEntity;
 import com.ssafy.pjt.entity.OrderDetailEntity;
@@ -15,11 +15,11 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class RecentOrderDetailResponseDto {
+public class RecentOrderDetailResponse {
     private Long orderId;
     private String orderDate;
 
-    private List<OrderedBookDto> books;
+    private List<OrderedBook> books;
 
     private int totalPrice;       // 총 상품 금액 (정가 합)
     private int discountAmount;   // 할인 총액
@@ -29,13 +29,13 @@ public class RecentOrderDetailResponseDto {
     private String buyerPhoneNum;
     private String buyerAddress;
 
-    public static RecentOrderDetailResponseDto toDto(OrderEntity order, List<OrderDetailEntity> details) {
+    public static RecentOrderDetailResponse toDto(OrderEntity order, List<OrderDetailEntity> details) {
         UserEntity buyer = order.getUser();
 
-        List<OrderedBookDto> books = details.stream().map(detail -> {
+        List<OrderedBook> books = details.stream().map(detail -> {
             BookEntity book = detail.getBook();
             int quantity = detail.getQuantity();
-            return OrderedBookDto.builder()
+            return OrderedBook.builder()
                     .title(book.getTitle())
                     .author(book.getAuthor())
                     .publisher(book.getPublisher())
@@ -48,11 +48,11 @@ public class RecentOrderDetailResponseDto {
                     .build();
         }).toList();
 
-        int totalPrice = books.stream().mapToInt(OrderedBookDto::getTotalPrice).sum();
-        int totalSalePrice = books.stream().mapToInt(OrderedBookDto::getTotalSalePrice).sum();
+        int totalPrice = books.stream().mapToInt(OrderedBook::getTotalPrice).sum();
+        int totalSalePrice = books.stream().mapToInt(OrderedBook::getTotalSalePrice).sum();
         int discountAmount = totalPrice - totalSalePrice;
 
-        return RecentOrderDetailResponseDto.builder()
+        return RecentOrderDetailResponse.builder()
                 .orderId(order.getId())
                 .orderDate(order.getOrderDate().toString())
                 .books(books)

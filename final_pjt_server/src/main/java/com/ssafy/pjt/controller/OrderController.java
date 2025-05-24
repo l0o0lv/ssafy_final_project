@@ -1,9 +1,8 @@
 package com.ssafy.pjt.controller;
 
-import com.ssafy.pjt.dto.OrderDto;
-import com.ssafy.pjt.dto.request.OrderRequestDto;
-import com.ssafy.pjt.dto.response.RecentOrderDetailResponseDto;
-import com.ssafy.pjt.dto.response.RecentOrderResponseDto;
+import com.ssafy.pjt.dto.order.OrderRequest;
+import com.ssafy.pjt.dto.order.RecentOrderDetailResponse;
+import com.ssafy.pjt.dto.order.RecentOrderResponse;
 import com.ssafy.pjt.service.OrderService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,22 +27,22 @@ public class OrderController {
     // [CREATE] 주문 생성 (주문 + 상세 + 스탬프)
     @Operation(summary = "주문 생성", description = "주문할 때 userId랑 장바구니에 있는 것들 details에 리스트(bookId, quantity만)로 담아 보내면 됨.")
     @PostMapping
-    public ResponseEntity<Void> insertOrder(@RequestBody OrderRequestDto orderRequestDto) {
-        orderService.insertOrder(orderRequestDto);
+    public ResponseEntity<Void> insertOrder(@RequestBody OrderRequest orderRequest) {
+        orderService.insertOrder(orderRequest);
         return ResponseEntity.ok().build();
     }
 
     // [READ] 유저 ID로 최근 주문 목록 조회
     @Operation(summary = "userId로 최근 주문 목록 조회", description = "")
     @GetMapping("/{userId}")
-    public ResponseEntity<List<RecentOrderResponseDto>> readRecentOrdersByUserId(@PathVariable Long userId) {
+    public ResponseEntity<List<RecentOrderResponse>> readRecentOrdersByUserId(@PathVariable Long userId) {
         return ResponseEntity.ok(orderService.readRecentOrdersByUserId(userId));
     }
 
     // 주문 상세조회(단건조회)
     @Operation(summary = "orderId로 주문 상세 단건 조회", description = "")
     @GetMapping("/detail/{orderId}")
-    public ResponseEntity<RecentOrderDetailResponseDto> readRecentOrderDetailByOrderId(@PathVariable Long orderId) {
+    public ResponseEntity<RecentOrderDetailResponse> readRecentOrderDetailByOrderId(@PathVariable Long orderId) {
         return ResponseEntity.ok(orderService.readRecentOrderDetailByOrderId(orderId));
     }
 

@@ -1,6 +1,7 @@
 package com.ssafy.pjt.service.impl;
 
-import com.ssafy.pjt.dto.UserDto;
+import com.ssafy.pjt.dto.user.UserDto;
+import com.ssafy.pjt.dto.user.UserUpdateRequest;
 import com.ssafy.pjt.entity.UserEntity;
 import com.ssafy.pjt.enums.ErrorCode;
 import com.ssafy.pjt.exception.CustomException;
@@ -34,11 +35,11 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void updateUser(Long userId, UserDto userDto) {
+    public void updateUser(Long userId, UserUpdateRequest request) {
         UserEntity userEntity = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.USER_NOT_FOUND));
 
-        userEntity.updateUser(userDto);
+        userEntity.updateUser(request);
     }
 
     @Override

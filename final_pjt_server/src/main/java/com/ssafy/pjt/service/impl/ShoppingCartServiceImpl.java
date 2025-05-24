@@ -1,7 +1,8 @@
 package com.ssafy.pjt.service.impl;
 
-import com.ssafy.pjt.dto.ShoppingCartDto;
-import com.ssafy.pjt.dto.response.ShoppingCartResponseDto;
+import com.ssafy.pjt.dto.shoppingcart.QuantityUpdateRequest;
+import com.ssafy.pjt.dto.shoppingcart.ShoppingCartRequest;
+import com.ssafy.pjt.dto.shoppingcart.ShoppingCartResponseDto;
 import com.ssafy.pjt.entity.BookEntity;
 import com.ssafy.pjt.entity.ShoppingCartEntity;
 import com.ssafy.pjt.entity.UserEntity;
@@ -35,20 +36,20 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
     }
 
     @Override
-    public void insertShoppingCart(ShoppingCartDto shoppingCartDto) {
-        UserEntity user = userRepository.findById(shoppingCartDto.getUserId())
+    public void insertShoppingCart(ShoppingCartRequest shoppingCartRequest) {
+        UserEntity user = userRepository.findById(shoppingCartRequest.getUserId())
                 .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.USER_NOT_FOUND));
-        BookEntity book = bookRepository.findById(shoppingCartDto.getBookId())
+        BookEntity book = bookRepository.findById(shoppingCartRequest.getBookId())
                 .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.BOOK_NOT_FOUND));
 
         Optional<ShoppingCartEntity> existing = shoppingCartRepsitory.findByUserIdAndBookId(user.getId(), book.getId());
 
         if (existing.isPresent()) {
             ShoppingCartEntity cart = existing.get();
-            cart.handlerDuplicateInsert(shoppingCartDto.getQuantity());
+            cart.handlerDuplicateInsert(shoppingCartRequest.getQuantity());
             shoppingCartRepsitory.save(cart);
         } else {
-            ShoppingCartEntity entity = ShoppingCartDto.toEntity(shoppingCartDto, user, book);
+            ShoppingCartEntity entity = ShoppingCartRequest.toEntity(shoppingCartRequest, user, book);
             shoppingCartRepsitory.save(entity);
         }
 
@@ -64,11 +65,11 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
     }
 
     @Override
-    public void updateShoppingCartById(Long cartId, ShoppingCartDto dto) {
+    public void updateShoppingCartById(Long cartId, QuantityUpdateRequest request) {
         ShoppingCartEntity cart = shoppingCartRepsitory.findById(cartId)
                 .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.SHOPPING_CART_NOT_FOUND));
 
-        cart.updateQuantity(dto.getQuantity());
+        cart.updateQuantity(request.getQuantity());
         shoppingCartRepsitory.save(cart);
     }
 

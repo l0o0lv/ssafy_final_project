@@ -1,8 +1,8 @@
 package com.ssafy.pjt.service;
 
-import com.ssafy.pjt.dto.request.OrderRequestDto;
-import com.ssafy.pjt.dto.response.RecentOrderDetailResponseDto;
-import com.ssafy.pjt.dto.response.RecentOrderResponseDto;
+import com.ssafy.pjt.dto.order.OrderRequest;
+import com.ssafy.pjt.dto.order.RecentOrderDetailResponse;
+import com.ssafy.pjt.dto.order.RecentOrderResponse;
 
 import java.util.List;
 
@@ -11,9 +11,9 @@ public interface OrderService {
 
     void deleteOrder(Long orderId);
 
-    void insertOrder(OrderRequestDto orderRequestDto);
+    void insertOrder(OrderRequest orderRequest);
 
-    List<RecentOrderResponseDto> readRecentOrdersByUserId(Long userId);
+    List<RecentOrderResponse> readRecentOrdersByUserId(Long userId);
 
-    RecentOrderDetailResponseDto readRecentOrderDetailByOrderId(Long orderId);
+    RecentOrderDetailResponse readRecentOrderDetailByOrderId(Long orderId);
 }

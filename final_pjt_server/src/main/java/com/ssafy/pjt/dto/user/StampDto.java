@@ -1,4 +1,4 @@
-package com.ssafy.pjt.dto;
+package com.ssafy.pjt.dto.user;
 
 import com.ssafy.pjt.entity.OrderEntity;
 import com.ssafy.pjt.entity.StampEntity;

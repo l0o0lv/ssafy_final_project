@@ -1,4 +1,4 @@
-package com.ssafy.pjt.dto.response;
+package com.ssafy.pjt.dto.review;
 
 import com.ssafy.pjt.entity.ReviewEntity;
 import lombok.AllArgsConstructor;
@@ -12,7 +12,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ReviewResponseDto {
+public class ReviewResponse {
     private Long reviewId;
     private Long userId;
     private String writer;      // 작성자 이름 (UserEntity.name)
@@ -20,8 +20,8 @@ public class ReviewResponseDto {
     private String content;     // 내용
     private LocalDate createdAt; // 작성일자
 
-    public static ReviewResponseDto fromEntity(ReviewEntity entity) {
-        return ReviewResponseDto.builder()
+    public static ReviewResponse fromEntity(ReviewEntity entity) {
+        return ReviewResponse.builder()
                 .reviewId(entity.getId())
                 .userId(entity.getUser().getId())
                 .writer(entity.getUser().getName())

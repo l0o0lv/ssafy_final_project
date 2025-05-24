@@ -1,7 +1,7 @@
 package com.ssafy.pjt.controller;
 
-import com.ssafy.pjt.dto.BookLikeDto;
-import com.ssafy.pjt.dto.response.BookLikeResponseDto;
+import com.ssafy.pjt.dto.bookLike.BookLikeRequest;
+import com.ssafy.pjt.dto.bookLike.BookLikeListResponse;
 import com.ssafy.pjt.service.BookLikeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,15 +28,15 @@ public class BookLikeController {
     // 도서 찜 CRD
     @Operation(summary = "찜 등록", description = "userId, bookId 담아 넘겨야 함")
     @PostMapping("")
-    public ResponseEntity<Void> insertBookLike(@RequestBody BookLikeDto bookLikeDto) {
-        bookLikeService.insertBookLike(bookLikeDto);
+    public ResponseEntity<Void> insertBookLike(@RequestBody BookLikeRequest bookLikeRequest) {
+        bookLikeService.insertBookLike(bookLikeRequest);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @Operation(summary = "userId로 찜 목록 조회", description = "")
     @GetMapping("/{userId}")
-    public ResponseEntity<List<BookLikeResponseDto>> readBookLikeByUserId(@PathVariable("userId") Long userId) {
-        List<BookLikeResponseDto> result = bookLikeService.readBookLikeByUserId(userId);
+    public ResponseEntity<List<BookLikeListResponse>> readBookLikeByUserId(@PathVariable("userId") Long userId) {
+        List<BookLikeListResponse> result = bookLikeService.readBookLikeByUserId(userId);
         return ResponseEntity.ok().body(result);
     }
 

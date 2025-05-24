@@ -1,4 +1,4 @@
-package com.ssafy.pjt.dto;
+package com.ssafy.pjt.dto.order;
 
 import com.ssafy.pjt.entity.BookEntity;
 import com.ssafy.pjt.entity.OrderDetailEntity;

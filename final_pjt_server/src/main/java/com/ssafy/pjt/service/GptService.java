@@ -1,9 +1,10 @@
 package com.ssafy.pjt.service;
 
-import com.ssafy.pjt.dto.gpt.GptChatRequest;
-import com.ssafy.pjt.dto.gpt.GptChatResponse;
+import com.ssafy.pjt.dto.gpt.GptChatAsk;
+import com.ssafy.pjt.dto.gpt.GptChatStartRequest;
+import com.ssafy.pjt.dto.gpt.GptChatStartResponse;
 
 public interface GptService {
-    GptChatResponse startChat(GptChatRequest request);
-    GptChatResponse continueChat(GptChatRequest request);
+    GptChatStartResponse startChat(GptChatStartRequest request);
+    GptChatStartResponse continueChat(GptChatAsk request);
 }

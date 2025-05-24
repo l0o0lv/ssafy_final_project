@@ -1,6 +1,7 @@
 package com.ssafy.pjt.entity;
 
-import com.ssafy.pjt.dto.UserDto;
+import com.ssafy.pjt.dto.user.UserDto;
+import com.ssafy.pjt.dto.user.UserUpdateRequest;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,9 +23,9 @@ public class UserEntity {
     private String phoneNum;
     private String address;
 
-    public void updateUser(UserDto userDto){
-        if(userDto.getPassword() != null) this.password = userDto.getPassword();
-        if(userDto.getName() != null) this.name = userDto.getName();
-        if(userDto.getAddress() != null) this.address = userDto.getAddress();
+    public void updateUser(UserUpdateRequest request){
+        if(request.getPassword() != null) this.password = request.getPassword();
+        if(request.getName() != null) this.name = request.getName();
+        if(request.getAddress() != null) this.address = request.getAddress();
     }
 }

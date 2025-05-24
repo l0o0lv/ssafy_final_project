@@ -1,4 +1,4 @@
-package com.ssafy.pjt.dto;
+package com.ssafy.pjt.dto.bookLike;
 
 import com.ssafy.pjt.entity.BookEntity;
 import com.ssafy.pjt.entity.BookLikeEntity;
@@ -14,24 +14,21 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class BookLikeDto {
-    private Long id;
+public class BookLikeRequest {
     private Long userId;
     private Long bookId;
 
-    public static BookLikeEntity toEntity(BookLikeDto dto,
+    public static BookLikeEntity toEntity(BookLikeRequest dto,
                                           UserEntity user,
                                           BookEntity book) {
         return BookLikeEntity.builder()
-                .id(dto.getId())
                 .user(user)
                 .book(book)
                 .build();
     }
 
-    public static BookLikeDto toDto(BookLikeEntity entity) {
-        return BookLikeDto.builder()
-                .id(entity.getId())
+    public static BookLikeRequest toDto(BookLikeEntity entity) {
+        return BookLikeRequest.builder()
                 .userId(entity.getUser().getId())
                 .bookId(entity.getBook().getId())
                 .build();

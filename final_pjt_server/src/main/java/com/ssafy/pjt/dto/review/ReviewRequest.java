@@ -1,4 +1,4 @@
-package com.ssafy.pjt.dto;
+package com.ssafy.pjt.dto.review;
 
 import com.ssafy.pjt.entity.BookEntity;
 import com.ssafy.pjt.entity.ReviewEntity;
@@ -16,35 +16,21 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ReviewDto {
-    private Long id;
+public class ReviewRequest {
     private Long bookId;
     private Long userId;
     private String content;
     private int rating;
-    private LocalDate createdAt;
 
-    public static ReviewEntity toEntity(ReviewDto dto,
+    public static ReviewEntity toEntity(ReviewRequest dto,
                                         UserEntity user,
                                         BookEntity book) {
         return ReviewEntity.builder()
-                .id(dto.getId())
                 .user(user)
                 .book(book)
                 .content(dto.getContent())
                 .rating(dto.getRating())
                 .createdAt(LocalDate.now())
-                .build();
-    }
-
-    public static ReviewDto toDto(ReviewEntity entity) {
-        return ReviewDto.builder()
-                .id(entity.getId())
-                .bookId(entity.getBook().getId())
-                .userId(entity.getUser().getId())
-                .content(entity.getContent())
-                .rating(entity.getRating())
-                .createdAt(entity.getCreatedAt())
                 .build();
     }
 }

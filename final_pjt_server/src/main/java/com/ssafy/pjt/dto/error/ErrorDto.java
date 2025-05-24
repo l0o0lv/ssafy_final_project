@@ -1,4 +1,4 @@
-package com.ssafy.pjt.dto;
+package com.ssafy.pjt.dto.error;
 
 import com.ssafy.pjt.enums.ErrorCode;
 import com.ssafy.pjt.exception.CustomException;

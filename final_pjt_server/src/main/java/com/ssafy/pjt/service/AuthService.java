@@ -1,9 +1,11 @@
 package com.ssafy.pjt.service;
 
-import com.ssafy.pjt.dto.UserDto;
+import com.ssafy.pjt.dto.login.LoginRequest;
+import com.ssafy.pjt.dto.login.LoginResponse;
+import com.ssafy.pjt.dto.register.RegisterRequest;
 
 public interface AuthService {
-    void signUp(UserDto userDto);
+    void signUp(RegisterRequest registerRequest);
 
-    UserDto login(UserDto userDto);
+    LoginResponse login(LoginRequest loginRequest);
 }

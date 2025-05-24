@@ -3,9 +3,9 @@ package com.ssafy.pjt.service.impl;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ssafy.pjt.dto.BookDocument;
-import com.ssafy.pjt.dto.response.BookDetailResponseDto;
-import com.ssafy.pjt.dto.response.BookResponseDto;
+import com.ssafy.pjt.dto.kakao.BookDocument;
+import com.ssafy.pjt.dto.book.BookDetailResponse;
+import com.ssafy.pjt.dto.book.BookResponse;
 import com.ssafy.pjt.entity.BookEntity;
 import com.ssafy.pjt.enums.BookCategory;
 import com.ssafy.pjt.enums.BookSort;
@@ -16,15 +16,12 @@ import com.ssafy.pjt.repository.BookRepository;
 import com.ssafy.pjt.repository.ReviewRepository;
 import com.ssafy.pjt.service.BookService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -45,7 +42,7 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
-    public List<BookResponseDto> readAllBooksByCategoryAndSort(BookCategory category, BookSort sort) {
+    public List<BookResponse> readAllBooksByCategoryAndSort(BookCategory category, BookSort sort) {
         List<BookEntity> books;
 
         switch (sort) {
@@ -57,7 +54,7 @@ public class BookServiceImpl implements BookService {
                 return books.stream()
                         .map(book -> {
                             double avg = reviewRepository.findAverageRatingByBookId(book.getId());
-                            return BookResponseDto.toDto(book, avg);
+                            return BookResponse.toDto(book, avg);
                         })
                         .sorted((a, b) -> Double.compare(b.getAverageRating(), a.getAverageRating()))
                         .toList();
@@ -68,24 +65,24 @@ public class BookServiceImpl implements BookService {
         return books.stream()
                 .map(book -> {
                     double avg = reviewRepository.findAverageRatingByBookId(book.getId());
-                    return BookResponseDto.toDto(book, avg);
+                    return BookResponse.toDto(book, avg);
                 })
                 .toList();
     }
 
     @Override
-    public BookDetailResponseDto readBookById(Long bookId, Long userId ) {
+    public BookDetailResponse readBookById(Long bookId, Long userId ) {
         BookEntity book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.BOOK_NOT_FOUND));
 
         boolean isLike = bookLikeRepository.existsByUserIdAndBookId(bookId,userId);
         double avg = reviewRepository.findAverageRatingByBookId(bookId);
 
-        return BookDetailResponseDto.toDto(book, avg, isLike);
+        return BookDetailResponse.toDto(book, avg, isLike);
     }
 
     @Override
-    public BookDetailResponseDto recommendBook(Long userId) {
+    public BookDetailResponse recommendBook(Long userId) {
         long count = bookRepository.countBooks();
         int offset = new Random().nextInt((int) count);
         Page<BookEntity> page = bookRepository.findWithPage(PageRequest.of(offset, 1));
@@ -93,17 +90,17 @@ public class BookServiceImpl implements BookService {
         boolean isLike = bookLikeRepository.existsByUserIdAndBookId(book.getId(),userId);
         double avg = reviewRepository.findAverageRatingByBookId(book.getId());
 
-        return BookDetailResponseDto.toDto(book, avg,isLike);
+        return BookDetailResponse.toDto(book, avg,isLike);
     }
 
     @Override
-    public List<BookResponseDto> bestSeller() {
+    public List<BookResponse> bestSeller() {
         List<BookEntity> books = bookRepository.findAll(); // 모든 책 조회
 
         return books.stream()
                 .map(book -> {
                     double avg = reviewRepository.findAverageRatingByBookId(book.getId());
-                    return BookResponseDto.toDto(book, avg);
+                    return BookResponse.toDto(book, avg);
                 })
                 .sorted((a, b) -> Double.compare(b.getAverageRating(), a.getAverageRating())) // 내림차순 정렬
                 .limit(10)

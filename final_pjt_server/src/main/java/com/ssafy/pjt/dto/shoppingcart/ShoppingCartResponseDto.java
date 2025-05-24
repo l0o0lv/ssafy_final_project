@@ -1,4 +1,4 @@
-package com.ssafy.pjt.dto.response;
+package com.ssafy.pjt.dto.shoppingcart;
 
 import com.ssafy.pjt.entity.BookEntity;
 import com.ssafy.pjt.entity.ShoppingCartEntity;
