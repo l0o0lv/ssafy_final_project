@@ -1,5 +1,7 @@
 package com.ssafy.readme.data.dto
 import com.google.gson.annotations.SerializedName
+import com.ssafy.readme.viewmodel.BookDetail
+
 // 카테고리별 책 조회 응답 DTO (베스트셀러와 동일한 구조)
 data class CategoryBookDto(
     @SerializedName("bookId")
@@ -115,6 +117,74 @@ data class RecommendBookDto(
     @SerializedName("like")
     val like: Boolean
 )
+
+// 책 상세 응답 DTO (API 응답 구조에 맞춤)
+data class BookDetailResponseDto(
+    @SerializedName("id")
+    val id: Long,
+
+    @SerializedName("title")
+    val title: String,
+
+    @SerializedName("author")
+    val author: String,
+
+    @SerializedName("publisher")
+    val publisher: String,
+
+    @SerializedName("publishedDate")
+    val publishedDate: String,
+
+    @SerializedName("price")
+    val price: Int,
+
+    @SerializedName("salePrice")
+    val salePrice: Int,
+
+    @SerializedName("description")
+    val description: String,
+
+    @SerializedName("avgRating")
+    val avgRating: Float,
+
+    @SerializedName("imgUrl")
+    val imgUrl: String,
+
+    @SerializedName("like")
+    val like: Boolean
+) {
+    fun toDomainModel(): BookDetail? {
+// 날짜 포맷 변환 (2025-05-24 -> 2025년 05월 24일)
+        val formattedDate = try {
+            val parts = this.publishedDate.split("-")
+            if (parts.size == 3) {
+                "${parts[0]}년 ${parts[1]}월 ${parts[2]}일"
+            } else {
+                this.publishedDate
+            }
+        } catch (e: Exception) {
+            this.publishedDate
+        }
+
+        return BookDetail(
+            id = this.id,
+            title = this.title,
+            author = this.author,
+            rating = this.avgRating,
+            price = "${this.salePrice}원", // 할인가를 메인 가격으로
+            originalPrice = if (this.price != this.salePrice) "${this.price}원" else null, // 원가가 다르면 표시
+            description = this.description,
+            imageUrl = this.imgUrl,
+            totalRating = this.avgRating,
+            ratingBreakdown = mapOf(), // API에서 제공하지 않으므로 빈 맵
+            isLiked = this.like,
+            category = "", // API에서 제공하지 않으므로 빈 문자열
+            isAvailable = true, // 기본값
+            publisher = this.publisher, // 추가 필드
+            publishDate = formattedDate // 추가 필드
+        )
+    }
+}
 
 // 책 상세 응답 DTO
 data class BookDetailDto(

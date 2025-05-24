@@ -179,13 +179,17 @@ fun ReadmeApp(navController: NavHostController) {
                 route = Screen.BookDetailScreen.route,
                 arguments = listOf(navArgument("bookId") { type = NavType.StringType })
             ) { backStackEntry ->
-                val bookId = backStackEntry.arguments?.getString("bookId")?.toInt() ?: 0
-                val bookDetailViewModel: BookDetailViewModel = viewModel()
+                val bookId = backStackEntry.arguments?.getString("bookId")?.toLongOrNull() ?: 0L
+                // Context를 전달하여 ViewModel 생성
+                val bookDetailViewModel: BookDetailViewModel = remember {
+                    BookDetailViewModel(context = context.applicationContext)
+                }
                 val likeViewModel: LikeViewModel = viewModel()
                 val cartViewModel: CartViewModel = viewModel()
+                val reviewViewModel: ReviewViewModel = viewModel()
 
                 BookDetailScreen(
-                    bookId = bookId,
+                    bookId = bookId, // Long 타입으로 전달
                     onBackClick = {
                         navController.popBackStack()
                     },
@@ -197,7 +201,8 @@ fun ReadmeApp(navController: NavHostController) {
                     },
                     bookDetailViewModel = bookDetailViewModel,
                     likeViewModel = likeViewModel,
-                    cartViewModel = cartViewModel
+                    cartViewModel = cartViewModel,
+                    reviewViewModel = reviewViewModel // ReviewViewModel 전달
                 )
             }
 

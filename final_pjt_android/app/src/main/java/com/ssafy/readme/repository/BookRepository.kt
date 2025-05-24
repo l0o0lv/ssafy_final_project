@@ -2,7 +2,6 @@ package com.ssafy.readme.repository
 
 import com.ssafy.readme.data.api.NetworkModule
 import com.ssafy.readme.data.api.NetworkResult
-import com.ssafy.readme.data.api.safeApiCall
 import com.ssafy.readme.data.dto.*
 import com.ssafy.readme.viewmodel.Book
 import com.ssafy.readme.viewmodel.BookDetail
@@ -30,10 +29,6 @@ fun CategoryBookDto.toBookModel(): Book {
 class BookRepository {
 
     private val apiService = NetworkModule.apiService
-
-
-
-
 
     // 베스트셀러 조회
     suspend fun getBestSellers(): NetworkResult<List<BestSellerDto>> {
@@ -131,6 +126,31 @@ class BookRepository {
             NetworkResult.Error(e.message ?: "리뷰 조회 중 오류가 발생했습니다")
         }
     }
+
+    // 책 상세 정보 조회
+    suspend fun getBookDetail(bookId: Long, userId: Long): NetworkResult<BookDetailResponseDto> {
+        return try {
+            val response = apiService.getBookDetail(bookId, userId)
+
+            if (response.isSuccessful) {
+                val body = response.body()
+                if (body != null) {
+                    NetworkResult.Success(body)
+                } else {
+                    NetworkResult.Error("책 상세 데이터가 비어있습니다")
+                }
+            } else {
+                NetworkResult.Error(
+                    "HTTP ${response.code()}: ${response.message()}",
+                    response.code()
+                )
+            }
+        } catch (e: Exception) {
+            NetworkResult.Error(e.message ?: "책 상세 조회 중 오류가 발생했습니다")
+        }
+    }
+
+
 
     // DTO를 도메인 모델로 변환하는 확장 함수들
     fun BookDetailDto.toDomainModel(): BookDetail {

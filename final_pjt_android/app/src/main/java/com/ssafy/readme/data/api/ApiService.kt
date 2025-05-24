@@ -45,12 +45,13 @@ interface ApiService {
 //        @Query("sort") sort: String? = null
 //    ): Response<ApiResponse<PagedResponse<BookDto>>>
 //
-//    // 책 상세 조회
-//    @GET("books/{id}")
-//    suspend fun getBookDetail(
-//        @Path("id") bookId: Int
-//    ): Response<ApiResponse<BookDetailDto>>
-//
+    // 책 상세 조회
+    @GET("book/detail/{bookId}/{userId}")
+    suspend fun getBookDetail(
+        @Path("bookId") bookId: Long,
+        @Path("userId") userId: Long
+    ): Response<BookDetailResponseDto>
+
     // 베스트셀러 조회
     @GET("book/bestseller")
     suspend fun getBestSellers(): Response<List<BestSellerDto>> // 수정된 응답 타입

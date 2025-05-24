@@ -183,24 +183,6 @@ class HomeViewModel(
                 backgroundColor = Color(0xFFE3F2FD)
             ),
             Category(
-                id = 4,
-                name = "경제/경영",
-                iconRes = R.drawable.economy,
-                backgroundColor = Color(0xFFE8F5E8)
-            ),
-            Category(
-                id = 5,
-                name = "자기계발",
-                iconRes = R.drawable.self_development,
-                backgroundColor = Color(0xFFFFF3E0)
-            ),
-            Category(
-                id = 9,
-                name = "컴퓨터/IT",
-                iconRes = R.drawable.it,
-                backgroundColor = Color(0xFFF3E5F5)
-            ),
-            Category(
                 id = 2,
                 name = "인문",
                 iconRes = R.drawable.humanities,
@@ -212,6 +194,20 @@ class HomeViewModel(
                 iconRes = R.drawable.health,
                 backgroundColor = Color(0xFFE8F5E8)
             ),
+            Category(
+                id = 4,
+                name = "경제/경영",
+                iconRes = R.drawable.economy,
+                backgroundColor = Color(0xFFE8F5E8)
+            ),
+            Category(
+                id = 5,
+                name = "자기계발",
+                iconRes = R.drawable.self_development,
+                backgroundColor = Color(0xFFFFF3E0)
+            ),
+
+
             Category(
                 id = 6,
                 name = "역사/문화",
@@ -229,6 +225,12 @@ class HomeViewModel(
                 name = "여행",
                 iconRes = R.drawable.travel,
                 backgroundColor = Color(0xFFFCE4EC)
+            ),
+            Category(
+                id = 9,
+                name = "컴퓨터/IT",
+                iconRes = R.drawable.it,
+                backgroundColor = Color(0xFFF3E5F5)
             )
 
         )

@@ -34,40 +34,44 @@ import com.ssafy.readme.ui.theme.MainColor
 import com.ssafy.readme.viewmodel.BookDetailViewModel
 import com.ssafy.readme.viewmodel.LikeViewModel
 import com.ssafy.readme.viewmodel.CartViewModel
+import com.ssafy.readme.viewmodel.ReviewViewModel
 import com.ssafy.readme.viewmodel.BookDetail
 import com.ssafy.readme.viewmodel.ReviewDetail
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BookDetailScreen(
-    bookId: Int = 1,
+    bookId: Long = 1,
     onBackClick: () -> Unit = {},
     onWishlistClick: () -> Unit = {},
     onPurchaseClick: () -> Unit = {},
     bookDetailViewModel: BookDetailViewModel = viewModel(),
     likeViewModel: LikeViewModel = viewModel(),
-    cartViewModel: CartViewModel = viewModel()
+    cartViewModel: CartViewModel = viewModel(),
+    reviewViewModel: ReviewViewModel = viewModel() // ReviewViewModel 추가
 ) {
-    val uiState by bookDetailViewModel.uiState.collectAsState()
+    val bookUiState by bookDetailViewModel.uiState.collectAsState()
+    val reviewUiState by reviewViewModel.uiState.collectAsState()
 
-    // 화면 진입 시 책 정보 로드
+    // 화면 진입 시 책 정보 및 리뷰 로드
     LaunchedEffect(bookId) {
         bookDetailViewModel.loadBookDetail(bookId)
+        reviewViewModel.loadBookReviews(bookId)
     }
 
     // 성공/에러 메시지 표시
-    LaunchedEffect(uiState.successMessage, uiState.errorMessage) {
-        uiState.successMessage?.let {
+    LaunchedEffect(bookUiState.successMessage, bookUiState.errorMessage) {
+        bookUiState.successMessage?.let {
             // TODO: 스낵바 또는 토스트 메시지 표시
             bookDetailViewModel.clearMessage()
         }
-        uiState.errorMessage?.let {
+        bookUiState.errorMessage?.let {
             // TODO: 에러 메시지 표시
             bookDetailViewModel.clearMessage()
         }
     }
 
-    if (uiState.isLoading) {
+    if (bookUiState.isLoading && reviewUiState.isLoading) {
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -77,7 +81,7 @@ fun BookDetailScreen(
         return
     }
 
-    uiState.book?.let { book ->
+    bookUiState.book?.let { book ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -130,7 +134,7 @@ fun BookDetailScreen(
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
                 item {
-                    // 책 이미지와 기본 정보
+                    // 책 이미지와 기본 정보 (출판사, 출간일 정보 추가)
                     BookInfoSection(book = book)
                 }
 
@@ -148,7 +152,7 @@ fun BookDetailScreen(
                             color = Color.Black
                         )
                         QuantitySelector(
-                            quantity = uiState.quantity,
+                            quantity = bookUiState.quantity,
                             onQuantityChange = bookDetailViewModel::updateQuantity
                         )
                     }
@@ -188,11 +192,17 @@ fun BookDetailScreen(
                 }
 
                 item {
-                    // 리뷰 섹션
+                    // 리뷰 섹션 (ReviewViewModel의 데이터 사용)
                     ReviewSection(
                         book = book,
-                        reviews = uiState.reviews,
-                        onSubmitReview = bookDetailViewModel::submitReview
+                        reviews = reviewUiState.reviews,
+                        isReviewLoading = reviewUiState.isLoading,
+                        reviewErrorMessage = reviewUiState.errorMessage,
+                        onRefreshReviews = { reviewViewModel.refreshReviews(bookId) },
+                        onSubmitReview = { rating, reviewText ->
+                            // TODO: 실제 리뷰 작성 API 구현 후 추가
+                            // reviewViewModel.submitReview(bookId, rating, reviewText)
+                        }
                     )
                 }
             }
@@ -200,7 +210,7 @@ fun BookDetailScreen(
             // 하단 구매 버튼
             BottomPurchaseSection(
                 totalPrice = "${
-                    (book.price.replace(",", "").replace("원", "").toInt() * uiState.quantity)
+                    (book.price.replace(",", "").replace("원", "").toInt() * bookUiState.quantity)
                 }원",
                 onPurchaseClick = {
                     bookDetailViewModel.addToCart()
@@ -209,6 +219,28 @@ fun BookDetailScreen(
                 }
             )
         }
+    }
+
+    // 에러 메시지 다이얼로그
+    if (bookUiState.errorMessage != null) {
+        AlertDialog(
+            onDismissRequest = { bookDetailViewModel.clearMessage() },
+            title = { Text("알림") },
+            text = { Text(bookUiState.errorMessage!!) },
+            confirmButton = {
+                TextButton(onClick = { bookDetailViewModel.clearMessage() }) {
+                    Text("확인")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    bookDetailViewModel.refreshBookDetail()
+                    reviewViewModel.refreshReviews(bookId)
+                }) {
+                    Text("다시 시도")
+                }
+            }
+        )
     }
 }
 
@@ -249,6 +281,26 @@ fun BookInfoSection(book: BookDetail) {
                 color = Color.Gray
             )
 
+            // 출판사 정보 (API에서 제공)
+            if (book.publisher.isNotBlank()) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = book.publisher,
+                    fontSize = 12.sp,
+                    color = Color.Gray
+                )
+            }
+
+            // 출간일 정보 (API에서 제공)
+            if (book.publishDate.isNotBlank()) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = book.publishDate,
+                    fontSize = 12.sp,
+                    color = Color.Gray
+                )
+            }
+
             Spacer(modifier = Modifier.height(12.dp))
 
             // 별점
@@ -257,7 +309,7 @@ fun BookInfoSection(book: BookDetail) {
             ) {
                 repeat(5) { index ->
                     Icon(
-                        imageVector = if (index < book.rating) Icons.Default.Star else Icons.Default.StarBorder,
+                        imageVector = if (index < book.rating.toInt()) Icons.Default.Star else Icons.Default.StarBorder,
                         contentDescription = null,
                         tint = Color(0xFFFFD700),
                         modifier = Modifier.size(16.dp)
@@ -265,7 +317,7 @@ fun BookInfoSection(book: BookDetail) {
                 }
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = book.rating.toString(),
+                    text = String.format("%.1f", book.rating),
                     fontSize = 14.sp,
                     color = Color.Gray
                 )
@@ -302,6 +354,9 @@ fun BookInfoSection(book: BookDetail) {
 fun ReviewSection(
     book: BookDetail,
     reviews: List<ReviewDetail>,
+    isReviewLoading: Boolean,
+    reviewErrorMessage: String?,
+    onRefreshReviews: () -> Unit,
     onSubmitReview: (Int, String) -> Unit
 ) {
     Column {
@@ -331,7 +386,7 @@ fun ReviewSection(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = book.totalRating.toString(),
+                text = String.format("%.1f", book.totalRating),
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.Black
@@ -355,40 +410,42 @@ fun ReviewSection(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                // 평점 분포
-                val ratingData = book.ratingBreakdown.toList().sortedByDescending { it.first }
+                // 평점 분포 (API에서 제공하지 않으므로 조건부 표시)
+                if (book.ratingBreakdown.isNotEmpty()) {
+                    val ratingData = book.ratingBreakdown.toList().sortedByDescending { it.first }
 
-                ratingData.forEach { (rating, percentage) ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = rating.toString(),
-                            fontSize = 12.sp,
-                            color = Color.Gray,
-                            modifier = Modifier.width(12.dp)
-                        )
+                    ratingData.forEach { (rating, percentage) ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = rating.toString(),
+                                fontSize = 12.sp,
+                                color = Color.Gray,
+                                modifier = Modifier.width(12.dp)
+                            )
 
-                        Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
 
-                        LinearProgressIndicator(
-                            progress = percentage / 100f,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(4.dp),
-                            color = MainColor,
-                            trackColor = Color.Gray.copy(alpha = 0.2f)
-                        )
+                            LinearProgressIndicator(
+                                progress = percentage / 100f,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(4.dp),
+                                color = MainColor,
+                                trackColor = Color.Gray.copy(alpha = 0.2f)
+                            )
 
-                        Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
 
-                        Text(
-                            text = "${percentage}%",
-                            fontSize = 12.sp,
-                            color = Color.Gray,
-                            modifier = Modifier.width(30.dp)
-                        )
+                            Text(
+                                text = "${percentage}%",
+                                fontSize = 12.sp,
+                                color = Color.Gray,
+                                modifier = Modifier.width(30.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -403,10 +460,65 @@ fun ReviewSection(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // 개별 리뷰들
-        reviews.take(3).forEach { review ->
-            ReviewItem(review = review)
-            Spacer(modifier = Modifier.height(16.dp))
+        // 리뷰 로딩 상태
+        when {
+            isReviewLoading -> {
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(
+                        color = MainColor,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+            reviewErrorMessage != null -> {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "리뷰를 불러올 수 없습니다",
+                        fontSize = 14.sp,
+                        color = Color.Gray
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    TextButton(onClick = onRefreshReviews) {
+                        Text(
+                            text = "다시 시도",
+                            color = MainColor
+                        )
+                    }
+                }
+            }
+            reviews.isEmpty() -> {
+                Text(
+                    text = "아직 리뷰가 없습니다. 첫 번째 리뷰를 작성해보세요!",
+                    fontSize = 14.sp,
+                    color = Color.Gray,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            else -> {
+                // 개별 리뷰들 (최대 3개만 표시)
+                reviews.take(3).forEach { review ->
+                    ReviewItem(review = review)
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+
+                if (reviews.size > 3) {
+                    Text(
+                        text = "리뷰 ${reviews.size - 3}개 더 보기",
+                        fontSize = 14.sp,
+                        color = MainColor,
+                        modifier = Modifier.clickable {
+                            // TODO: 전체 리뷰 페이지로 이동
+                        }
+                    )
+                }
+            }
         }
     }
 }
