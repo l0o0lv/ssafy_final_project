@@ -25,6 +25,7 @@ public class BookDetailResponseDto {
     private String description; // 상세정보
     private double avgRating; // 평균 별점
     private boolean isLike;
+    private String imgUrl;
 
     public static BookEntity toEntity(BookDetailResponseDto dto) {
         return BookEntity.builder()
@@ -51,6 +52,7 @@ public class BookDetailResponseDto {
                 .description(entity.getDescription())
                 .avgRating(avgRating)
                 .isLike(isLike)
+                .imgUrl(entity.getImage())
                 .build();
     }
 }

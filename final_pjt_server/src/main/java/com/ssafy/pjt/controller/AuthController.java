@@ -35,8 +35,8 @@ public class AuthController {
 
     @Operation(summary = "로그인", description = "HTTP 반환값 200일 시 로그인 성공")
     @PostMapping("/login")
-    public ResponseEntity<Void> login(@RequestBody UserDto userDto){
-        authService.login(userDto);
-        return ResponseEntity.ok().build();
+    public ResponseEntity<UserDto> login(@RequestBody UserDto userDto){
+        UserDto login = authService.login(userDto);
+        return ResponseEntity.ok(login);
     }
 }
