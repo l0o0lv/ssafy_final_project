@@ -43,7 +43,7 @@ public class BookController {
     }
 
     @Operation(summary = "책 단건 조회", description = "bookId, userId로 책 단건 조회(찜 여부)")
-    @GetMapping("/{bookId}/{userId}")
+    @GetMapping("detail/{bookId}/{userId}")
     public ResponseEntity<BookDetailResponseDto> readBookById(@PathVariable("bookId") Long bookId,
                                                               @PathVariable("userId") Long userId) {
         return ResponseEntity.ok(bookService.readBookById(bookId, userId));
