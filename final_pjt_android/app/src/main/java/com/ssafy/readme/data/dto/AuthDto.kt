@@ -13,13 +13,15 @@ data class RegisterRequest(
     @SerializedName("name")
     val name: String,
 
-    @SerializedName("phoneNum")
+    @SerializedName("phoneNum") // phoneNumber -> phoneNum으로 수정
     val phoneNum: String,
 
     @SerializedName("address")
     val address: String,
 
-    )
+    @SerializedName("isCompanyUser")
+    val isCompanyUser: Int = 0  // 0: 일반사용자, 1: 기업사용자 (예상)
+)
 
 // 로그인 요청 DTO
 data class LoginRequest(
@@ -30,18 +32,28 @@ data class LoginRequest(
     val password: String
 )
 
-
-
-// 로그인 응답 DTO
+// 로그인 응답 DTO - 사용자 정보 직접 반환
 data class LoginResponse(
-    @SerializedName("message")
-    val message: String,
+    @SerializedName("id")
+    val id: Int,
 
-    @SerializedName("userId")
-    val userId: Int? = null,
+    @SerializedName("email")
+    val email: String,
 
-    @SerializedName("userInfo")
-    val userInfo: UserInfo? = null
+    @SerializedName("password")
+    val password: String?, // null로 올 수 있음
+
+    @SerializedName("name")
+    val name: String,
+
+    @SerializedName("phoneNum")
+    val phoneNum: String,
+
+    @SerializedName("address")
+    val address: String,
+
+    @SerializedName("stampQuantity")
+    val stampQuantity: Int
 )
 
 // 사용자 정보 DTO

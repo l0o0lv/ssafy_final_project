@@ -17,7 +17,7 @@ interface ApiService {
     @POST("auth/login")
     suspend fun login(
         @Body request: LoginRequest
-    ): Response<ResponseBody>
+    ): Response<LoginResponse>
 
 //    // ================================
 //    // 책 관련 API

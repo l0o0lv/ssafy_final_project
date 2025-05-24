@@ -1,6 +1,7 @@
 package com.ssafy.readme
 
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -27,178 +28,197 @@ import com.ssafy.readme.viewmodel.LikeViewModel
 
 @Composable
 fun ReadmeApp(navController: NavHostController) {
-    // AuthViewModel은 네비게이션 그래프 레벨에서 공유
-    val authViewModel: AuthViewModel = viewModel()
+    val context = LocalContext.current
+
+    // AuthViewModel을 LaunchedEffect 내에서 초기화하여 확실히 Context 전달
+    var authViewModel by remember { mutableStateOf<AuthViewModel?>(null) }
+
+    LaunchedEffect(context) {
+        authViewModel = AuthViewModel(context = context.applicationContext)
+    }
+
     val homeViewModel: HomeViewModel = viewModel()
 
-    NavHost(
-        navController = navController,
-        startDestination = Screen.SplashScreen.route
-    ) {
+    // AuthViewModel이 초기화될 때까지 대기
+    authViewModel?.let { authVM ->
+        NavHost(
+            navController = navController,
+            startDestination = Screen.SplashScreen.route
+        ) {
 
-        // 인증 관련 화면들 (바텀 네비게이션 없음)
-        composable(Screen.SplashScreen.route) {
-            SplashScreen(
-                onSplashFinished = {
-                    navController.navigate(Screen.LoginScreen.route) {
-                        popUpTo(Screen.SplashScreen.route) { inclusive = true }
+            // 인증 관련 화면들 (바텀 네비게이션 없음)
+            composable(Screen.SplashScreen.route) {
+                SplashScreen(
+                    onSplashFinished = { isLoggedIn ->
+                        if (isLoggedIn) {
+                            // 로그인되어 있으면 메인 화면으로
+                            navController.navigate(Screen.MainScreen.route) {
+                                popUpTo(Screen.SplashScreen.route) { inclusive = true }
+                            }
+                        } else {
+                            // 로그인되어 있지 않으면 로그인 화면으로
+                            navController.navigate(Screen.LoginScreen.route) {
+                                popUpTo(Screen.SplashScreen.route) { inclusive = true }
+                            }
+                        }
+                    },
+                    authViewModel = authVM // 확실히 초기화된 ViewModel 전달
+                )
+            }
+
+            composable(Screen.LoginScreen.route) {
+                val loginUiState by authVM.loginUiState.collectAsState()
+
+                LoginScreen(
+                    uiState = loginUiState,
+                    onEmailChange = authVM::updateLoginEmail,
+                    onPasswordChange = authVM::updateLoginPassword,
+                    onPasswordVisibilityToggle = authVM::toggleLoginPasswordVisibility,
+                    onLoginClick = authVM::login,
+                    onSignUpClick = {
+                        // 로그인 에러 메시지 클리어
+                        authVM.clearLoginError()
+                        navController.navigate(Screen.SignUpScreen.route)
+                    },
+                    onLoginSuccess = {
+                        navController.navigate(Screen.MainScreen.route) {
+                            popUpTo(Screen.LoginScreen.route) { inclusive = true }
+                        }
+                    },
+                    onErrorDismiss = authVM::clearLoginError
+                )
+            }
+
+            composable(Screen.SignUpScreen.route) {
+                val signupUiState by authVM.signupUiState.collectAsState()
+
+                SignupScreen(
+                    uiState = signupUiState,
+                    onEmailChange = authVM::updateSignupEmail,
+                    onPasswordChange = authVM::updateSignupPassword,
+                    onConfirmPasswordChange = authVM::updateConfirmPassword,
+                    onNameChange = authVM::updateName,
+                    onPhoneNumberChange = authVM::updatePhoneNumber,
+                    onAddressChange = authVM::updateAddress,
+                    onPasswordVisibilityToggle = authVM::toggleSignupPasswordVisibility,
+                    onConfirmPasswordVisibilityToggle = authVM::toggleConfirmPasswordVisibility,
+                    onSignupClick = authVM::signup,
+                    onSignupSuccess = {
+                        navController.navigate(Screen.LoginScreen.route) {
+                            popUpTo(Screen.SignUpScreen.route) { inclusive = true }
+                        }
+                    },
+                    onBackClick = {
+                        // 회원가입 에러 메시지 클리어
+                        authVM.clearSignupError()
+                        navController.popBackStack()
+                    },
+                    onErrorDismiss = authVM::clearSignupError
+                )
+            }
+
+            // 메인 화면 (바텀 네비게이션 포함)
+            composable(Screen.MainScreen.route) {
+                MainScreenWithBottomNav(navController = navController)
+            }
+
+            // 오늘의 추천 화면 (바텀 네비게이션 없음)
+            composable(Screen.TodayRecommendScreen.route) {
+                TodayRecommendScreen(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onWishlistClick = {
+                        // 찜하기 로직
+                    },
+                    onPurchaseClick = {
+                        // 구매하기 로직
+                    },
+                    homeViewModel = homeViewModel, // 동일한 HomeViewModel 사용
+                )
+            }
+
+            // 베스트셀러 화면 (바텀 네비게이션 없음)
+            composable(Screen.BestSellerScreen.route) {
+                BestSellerScreen(
+                    onBookClick = { bookId ->
+                        navController.navigate("book_detail/$bookId")
+                    },
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    navController = navController,
+                    homeViewModel = homeViewModel // 동일한 HomeViewModel 사용
+                )
+            }
+
+            // 책 리스트 화면(바텀 네비게이션 없음)
+            composable(
+                route = Screen.BookListScreen.route,
+                arguments = listOf(navArgument("categoryName") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val categoryName = backStackEntry.arguments?.getString("categoryName") ?: "소설"
+                val bookListViewModel: BookListViewModel = viewModel()
+
+                BookListScreen(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    navController = navController,
+                    categoryName = categoryName,
+                    bookListViewModel = bookListViewModel
+                )
+            }
+
+            // 책 상세 화면 (바텀 네비게이션 없음)
+            composable(
+                route = Screen.BookDetailScreen.route,
+                arguments = listOf(navArgument("bookId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val bookId = backStackEntry.arguments?.getString("bookId")?.toInt() ?: 0
+                val bookDetailViewModel: BookDetailViewModel = viewModel()
+                val likeViewModel: LikeViewModel = viewModel()
+                val cartViewModel: CartViewModel = viewModel()
+
+                BookDetailScreen(
+                    bookId = bookId,
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    onWishlistClick = {
+                        // 찜하기 처리는 ViewModel 내부에서 처리됨
+                    },
+                    onPurchaseClick = {
+                        // 장바구니 추가 처리는 ViewModel 내부에서 처리됨
+                    },
+                    bookDetailViewModel = bookDetailViewModel,
+                    likeViewModel = likeViewModel,
+                    cartViewModel = cartViewModel
+                )
+            }
+
+            // 주문 상세 화면 (바텀 네비게이션 없음)
+            composable(
+                route = Screen.OrderDetailScreen.route,
+                arguments = listOf(navArgument("orderId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val orderId = backStackEntry.arguments?.getString("orderId")
+                OrderDetailScreen(
+                    orderId = orderId ?: "",
+                    onBackClick = {
+                        navController.popBackStack()
                     }
-                }
-            )
-        }
+                )
+            }
 
-        composable(Screen.LoginScreen.route) {
-            val loginUiState by authViewModel.loginUiState.collectAsState()
-
-            LoginScreen(
-                uiState = loginUiState,
-                onEmailChange = authViewModel::updateLoginEmail,
-                onPasswordChange = authViewModel::updateLoginPassword,
-                onPasswordVisibilityToggle = authViewModel::toggleLoginPasswordVisibility,
-                onLoginClick = authViewModel::login,
-                onSignUpClick = {
-                    // 로그인 에러 메시지 클리어
-                    authViewModel.clearLoginError()
-                    navController.navigate(Screen.SignUpScreen.route)
-                },
-                onLoginSuccess = {
-                    navController.navigate(Screen.MainScreen.route) {
-                        popUpTo(Screen.LoginScreen.route) { inclusive = true }
+            // 캐릭터 채팅 화면 (바텀 네비게이션 없음)
+            composable(Screen.CharacterChatScreen.route) {
+                CharacterChatScreen(
+                    onBackClick = {
+                        navController.popBackStack()
                     }
-                },
-                onErrorDismiss = authViewModel::clearLoginError
-            )
-        }
-
-        composable(Screen.SignUpScreen.route) {
-            val signupUiState by authViewModel.signupUiState.collectAsState()
-
-            SignupScreen(
-                uiState = signupUiState,
-                onEmailChange = authViewModel::updateSignupEmail,
-                onPasswordChange = authViewModel::updateSignupPassword,
-                onConfirmPasswordChange = authViewModel::updateConfirmPassword,
-                onNameChange = authViewModel::updateName,
-                onPhoneNumberChange = authViewModel::updatePhoneNumber,
-                onAddressChange = authViewModel::updateAddress,
-                onPasswordVisibilityToggle = authViewModel::toggleSignupPasswordVisibility,
-                onConfirmPasswordVisibilityToggle = authViewModel::toggleConfirmPasswordVisibility,
-                onSignupClick = authViewModel::signup,
-                onSignupSuccess = {
-                    navController.navigate(Screen.LoginScreen.route) {
-                        popUpTo(Screen.SignUpScreen.route) { inclusive = true }
-                    }
-                },
-                onBackClick = {
-                    // 회원가입 에러 메시지 클리어
-                    authViewModel.clearSignupError()
-                    navController.popBackStack()
-                },
-                onErrorDismiss = authViewModel::clearSignupError
-            )
-        }
-
-        // 메인 화면 (바텀 네비게이션 포함)
-        composable(Screen.MainScreen.route) {
-            MainScreenWithBottomNav(navController = navController)
-        }
-
-        // 오늘의 추천 화면 (바텀 네비게이션 없음)
-        composable(Screen.TodayRecommendScreen.route) {
-            TodayRecommendScreen(
-                onBackClick = {
-                    navController.popBackStack()
-                },
-                onWishlistClick = {
-                    // 찜하기 로직
-                },
-                onPurchaseClick = {
-                    // 구매하기 로직
-                },
-                homeViewModel = homeViewModel, // 동일한 HomeViewModel 사용
-            )
-        }
-
-        // 베스트셀러 화면 (바텀 네비게이션 없음)
-        composable(Screen.BestSellerScreen.route) {
-            BestSellerScreen(
-                onBookClick = { bookId ->
-                    navController.navigate("book_detail/$bookId")
-                },
-                onBackClick = {
-                    navController.popBackStack()
-                },
-                navController = navController,
-                homeViewModel = homeViewModel // 동일한 HomeViewModel 사용
-            )
-        }
-
-        // 책 리스트 화면(바텀 네비게이션 없음)
-        composable(
-            route = Screen.BookListScreen.route,
-            arguments = listOf(navArgument("categoryName") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val categoryName = backStackEntry.arguments?.getString("categoryName") ?: "소설"
-            val bookListViewModel: BookListViewModel = viewModel()
-
-            BookListScreen(
-                onBackClick = {
-                    navController.popBackStack()
-                },
-                navController = navController,
-                categoryName = categoryName,
-                bookListViewModel = bookListViewModel
-            )
-        }
-
-        // 책 상세 화면 (바텀 네비게이션 없음)
-        composable(
-            route = Screen.BookDetailScreen.route,
-            arguments = listOf(navArgument("bookId") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val bookId = backStackEntry.arguments?.getString("bookId")?.toInt() ?: 0
-            val bookDetailViewModel: BookDetailViewModel = viewModel()
-            val likeViewModel: LikeViewModel = viewModel()
-            val cartViewModel: CartViewModel = viewModel()
-
-            BookDetailScreen(
-                bookId = bookId,
-                onBackClick = {
-                    navController.popBackStack()
-                },
-                onWishlistClick = {
-                    // 찜하기 처리는 ViewModel 내부에서 처리됨
-                },
-                onPurchaseClick = {
-                    // 장바구니 추가 처리는 ViewModel 내부에서 처리됨
-                },
-                bookDetailViewModel = bookDetailViewModel,
-                likeViewModel = likeViewModel,
-                cartViewModel = cartViewModel
-            )
-        }
-
-        // 주문 상세 화면 (바텀 네비게이션 없음)
-        composable(
-            route = Screen.OrderDetailScreen.route,
-            arguments = listOf(navArgument("orderId") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val orderId = backStackEntry.arguments?.getString("orderId")
-            OrderDetailScreen(
-                orderId = orderId ?: "",
-                onBackClick = {
-                    navController.popBackStack()
-                }
-            )
-        }
-
-        // 캐릭터 채팅 화면 (바텀 네비게이션 없음)
-        composable(Screen.CharacterChatScreen.route) {
-            CharacterChatScreen(
-                onBackClick = {
-                    navController.popBackStack()
-                }
-            )
+                )
+            }
         }
     }
 }

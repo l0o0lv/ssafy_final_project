@@ -24,11 +24,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ssafy.readme.ui.theme.Gradient
+import com.ssafy.readme.viewmodel.AuthViewModel
 import kotlinx.coroutines.delay
 
 @Composable
 fun SplashScreen(
-    onSplashFinished: () -> Unit
+    onSplashFinished: (Boolean) -> Unit,
+    authViewModel: AuthViewModel? = null
 ) {
     var startAnimation by remember { mutableStateOf(false) }
 
@@ -55,7 +57,9 @@ fun SplashScreen(
     LaunchedEffect(key1 = true) {
         startAnimation = true
         delay(2500) // 2.5초 후 다음 화면으로 이동
-        onSplashFinished()
+        // 로그인 상태 확인
+        val isLoggedIn = authViewModel?.isLoggedIn() ?: false
+        onSplashFinished(isLoggedIn)
     }
 
     Box(

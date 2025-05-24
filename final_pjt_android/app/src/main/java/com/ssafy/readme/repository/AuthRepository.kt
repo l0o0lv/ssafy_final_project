@@ -84,7 +84,7 @@ class AuthRepository {
     suspend fun login(
         email: String,
         password: String
-    ): NetworkResult<String> { // LoginResponse -> String으로 변경
+    ): NetworkResult<LoginResponse> { // 다시 LoginResponse로 변경
         return try {
             val request = LoginRequest(
                 email = email,
@@ -103,26 +103,11 @@ class AuthRepository {
 
                 val body = response.body()
                 if (body != null) {
-                    try {
-                        val responseString = body.string()
-                        Log.d(TAG, "login: 응답 내용 = '$responseString'")
-
-                        // 응답이 있으면 그대로, 없으면 기본 메시지
-                        val resultMessage = if (responseString.isNotEmpty()) {
-                            responseString
-                        } else {
-                            "로그인 성공"
-                        }
-
-                        NetworkResult.Success(resultMessage)
-                    } catch (e: Exception) {
-                        Log.d(TAG, "login: ResponseBody 읽기 에러 = ${e.message}")
-                        // ResponseBody 읽기 실패해도 HTTP가 성공이면 성공으로 처리
-                        NetworkResult.Success("로그인 성공")
-                    }
+                    Log.d(TAG, "login: 로그인 성공 - 사용자 정보: $body")
+                    NetworkResult.Success(body)
                 } else {
-                    Log.d(TAG, "login: body==null but HTTP success")
-                    NetworkResult.Success("로그인 성공")
+                    Log.d(TAG, "login: body==null")
+                    NetworkResult.Error("로그인 응답이 비어있습니다")
                 }
             } else {
                 Log.d(TAG, "login: HTTP 실패, code=${response.code()}")

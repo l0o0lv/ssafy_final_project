@@ -1,14 +1,19 @@
 package com.ssafy.readme.viewmodel
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ssafy.readme.data.api.NetworkResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import com.ssafy.readme.repository.AuthRepository
+import com.ssafy.readme.data.api.NetworkResult
+
+import android.util.Log
+import com.ssafy.readme.data.local.UserManager
+import android.content.Context
+
+private const val TAG = "AuthViewModel_Debug"
 
 // 로그인 UI 상태
 data class LoginUiState(
@@ -35,11 +40,21 @@ data class SignupUiState(
     val errorMessage: String? = null
 )
 
-private const val TAG = "AuthViewModel_tmdgnsle"
-
 class AuthViewModel(
-    private val authRepository: AuthRepository = AuthRepository()
+    private val authRepository: AuthRepository = AuthRepository(),
+    private val context: Context? = null // Context를 받아서 UserManager 사용
 ) : ViewModel() {
+
+    private val userManager = context?.let {
+        Log.d(TAG, "UserManager 생성됨 with context: $it")
+        UserManager(it)
+    }
+
+    init {
+        Log.d(TAG, "AuthViewModel 초기화됨")
+        Log.d(TAG, "context: $context")
+        Log.d(TAG, "userManager: $userManager")
+    }
 
     private val _loginUiState = MutableStateFlow(LoginUiState())
     val loginUiState: StateFlow<LoginUiState> = _loginUiState.asStateFlow()
@@ -89,8 +104,18 @@ class AuthViewModel(
 
             when (result) {
                 is NetworkResult.Success -> {
-                    // result.data는 이제 String (로그인 성공 메시지)
-                    Log.d(TAG, "login success: ${result.data}")
+                    // result.data는 이제 LoginResponse (사용자 정보)
+                    val userInfo = result.data
+                    Log.d(TAG, "login success: 사용자 ID=${userInfo.id}, 이름=${userInfo.name}")
+
+                    // 사용자 ID만 SharedPreferences에 저장
+                    if (userManager != null) {
+                        Log.d(TAG, "UserManager로 사용자 ID 저장 시도: ${userInfo.id}")
+                        userManager.saveUserId(userInfo.id)
+                    } else {
+                        Log.e(TAG, "UserManager가 null입니다!")
+                    }
+
                     _loginUiState.value = currentState.copy(
                         isLoading = false,
                         isLoginSuccess = true
@@ -220,5 +245,27 @@ class AuthViewModel(
     // 이메일 유효성 검사
     private fun isValidEmail(email: String): Boolean {
         return android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()
+    }
+
+    // 로그아웃
+    fun logout() {
+        userManager?.logout()
+        _loginUiState.value = LoginUiState() // 로그인 상태 초기화
+    }
+
+    // 현재 로그인된 사용자 ID 가져오기
+    fun getCurrentUserId(): Int? {
+        Log.d(TAG, "getCurrentUserId 호출됨")
+        val userId = userManager?.getUserId()
+        Log.d(TAG, "getCurrentUserId 결과: $userId")
+        return userId
+    }
+
+    // 로그인 상태 확인
+    fun isLoggedIn(): Boolean {
+        Log.d(TAG, "isLoggedIn 호출됨")
+        val isLoggedIn = userManager?.isLoggedIn() ?: false
+        Log.d(TAG, "isLoggedIn 결과: $isLoggedIn")
+        return isLoggedIn
     }
 }
