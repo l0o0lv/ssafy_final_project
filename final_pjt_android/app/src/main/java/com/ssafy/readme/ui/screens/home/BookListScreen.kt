@@ -44,16 +44,12 @@ fun BookListScreen(
 ) {
     val uiState by bookListViewModel.uiState.collectAsState()
 
+    // categoryName을 Int로 변환 (categoryId)
+    val categoryId = categoryName.toIntOrNull() ?: 1
+
     // 카테고리 변경 시 데이터 로드
     LaunchedEffect(categoryName) {
-        bookListViewModel.loadBooksByCategory(categoryName)
-    }
-
-    // 에러 메시지 표시
-    LaunchedEffect(uiState.errorMessage) {
-        if (uiState.errorMessage != null) {
-            // 스낵바나 다이얼로그로 에러 표시 (선택사항)
-        }
+        bookListViewModel.loadBooksByCategoryId(categoryId)
     }
 
     Column(
@@ -111,29 +107,56 @@ fun BookListScreen(
                 }
 
                 // 책 목록
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    items(uiState.books.chunked(2)) { bookPair ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                if (uiState.books.isEmpty() && !uiState.isLoading) {
+                    // 빈 상태
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            BookCard(
-                                book = bookPair[0],
-                                modifier = Modifier.weight(1f),
-                                navController = navController,
+                            Text(
+                                text = "해당 카테고리에 책이 없습니다",
+                                fontSize = 16.sp,
+                                color = Color.Gray
                             )
-                            if (bookPair.size > 1) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            TextButton(
+                                onClick = { bookListViewModel.refreshBooks() }
+                            ) {
+                                Text(
+                                    text = "새로고침",
+                                    color = MainColor
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        items(uiState.books.chunked(2)) { bookPair ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
                                 BookCard(
-                                    book = bookPair[1],
+                                    book = bookPair[0],
                                     modifier = Modifier.weight(1f),
                                     navController = navController,
                                 )
-                            } else {
-                                Spacer(modifier = Modifier.weight(1f))
+                                if (bookPair.size > 1) {
+                                    BookCard(
+                                        book = bookPair[1],
+                                        modifier = Modifier.weight(1f),
+                                        navController = navController,
+                                    )
+                                } else {
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
                             }
                         }
                     }
@@ -193,6 +216,7 @@ fun BookCard(
     Card(
         modifier = modifier
             .clickable {
+                // Long ID를 String으로 변환
                 navController.navigate(Screen.BookDetailScreen.createRoute(book.id.toString()))
             },
         shape = RoundedCornerShape(12.dp),
@@ -240,16 +264,17 @@ fun BookCard(
                 overflow = TextOverflow.Ellipsis
             )
 
-            Spacer(modifier = Modifier.height(4.dp))
-
-            // 출판사
-            Text(
-                text = book.publisher,
-                fontSize = 12.sp,
-                color = Color.Gray,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            // 출판사 (빈 값이면 표시 안 함)
+            if (book.publisher.isNotBlank()) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = book.publisher,
+                    fontSize = 12.sp,
+                    color = Color.Gray,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -267,7 +292,7 @@ fun BookCard(
                 }
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = book.rating.toString(),
+                    text = String.format("%.1f", book.rating),
                     fontSize = 12.sp,
                     color = Color.Gray
                 )

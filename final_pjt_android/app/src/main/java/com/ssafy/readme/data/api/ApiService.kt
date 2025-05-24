@@ -62,14 +62,13 @@ interface ApiService {
         @Path("userId") userId: Long
     ): Response<RecommendBookDto>
 
-    //
-//    // 카테고리별 책 조회
-//    @GET("books/category/{categoryName}")
-//    suspend fun getBooksByCategory(
-//        @Path("categoryName") categoryName: String,
-//        @Query("page") page: Int = 0,
-//        @Query("size") size: Int = 20
-//    ): Response<ApiResponse<PagedResponse<BookDto>>>
+
+    // 카테고리별 책 조회
+    @GET("book/{category}/{sort}")
+    suspend fun getBooksByCategory(
+        @Path("category") category: String,
+        @Path("sort") sort: String
+    ): Response<List<CategoryBookDto>>
 //
 //    // ================================
 //    // 장바구니 관련 API

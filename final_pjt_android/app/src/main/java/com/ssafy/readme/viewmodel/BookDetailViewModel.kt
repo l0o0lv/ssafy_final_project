@@ -12,7 +12,7 @@ import kotlinx.coroutines.delay
 
 // 책 상세 정보 데이터 클래스
 data class BookDetail(
-    val id: Int,
+    val id: Long,
     val title: String,
     val author: String,
     val rating: Float,

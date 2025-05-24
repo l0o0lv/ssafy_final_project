@@ -367,7 +367,7 @@ fun CategoryItem(category: Category, navController: NavHostController) {
         modifier = Modifier
             .width(100.dp)
             .clickable {
-                navController.navigate(Screen.BookListScreen.createRoute(category.name))
+                navController.navigate(Screen.BookListScreen.createRoute(category.id.toString()))
             },
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),

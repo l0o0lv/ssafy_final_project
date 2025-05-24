@@ -10,7 +10,7 @@ import kotlinx.coroutines.delay
 
 // 찜한 책 데이터 클래스 (네트워크 이미지 포함)
 data class LikedBook(
-    val id: Int,
+    val id: Long,
     val title: String,
     val author: String,
     val price: String,
@@ -89,7 +89,7 @@ class LikeViewModel : ViewModel() {
     }
 
     // 찜하기 토글
-    fun toggleLike(bookId: Int) {
+    fun toggleLike(bookId: Long) {
         viewModelScope.launch {
             try {
                 // TODO: 실제 API 호출
@@ -118,7 +118,7 @@ class LikeViewModel : ViewModel() {
     }
 
     // 장바구니에 추가
-    fun addToCart(bookId: Int) {
+    fun addToCart(bookId: Long) {
         viewModelScope.launch {
             try {
                 // TODO: 실제 API 호출

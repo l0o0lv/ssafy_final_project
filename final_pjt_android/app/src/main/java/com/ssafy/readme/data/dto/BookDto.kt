@@ -1,6 +1,27 @@
 package com.ssafy.readme.data.dto
-
 import com.google.gson.annotations.SerializedName
+// 카테고리별 책 조회 응답 DTO (베스트셀러와 동일한 구조)
+data class CategoryBookDto(
+    @SerializedName("bookId")
+    val bookId: Long,
+
+    @SerializedName("title")
+    val title: String,
+
+    @SerializedName("author")
+    val author: String,
+
+    @SerializedName("averageRating")
+    val averageRating: Float,
+
+    @SerializedName("salePrice")
+    val salePrice: Int,
+
+    @SerializedName("imgUrl")
+    val imgUrl: String
+)
+
+
 
 // 책 목록 응답 DTO
 data class BookDto(

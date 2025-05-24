@@ -8,9 +8,31 @@ import com.ssafy.readme.viewmodel.Book
 import com.ssafy.readme.viewmodel.BookDetail
 import com.ssafy.readme.viewmodel.ReviewDetail
 
+// 카테고리별 책 DTO를 Book 도메인 모델로 변환
+fun CategoryBookDto.toBookModel(): Book {
+    return Book(
+        id = this.bookId,
+        title = this.title,
+        author = this.author,
+        price = "${this.salePrice}원",
+        imageUrl = this.imgUrl,
+        category = "", // API에서 제공하지 않음
+        rating = this.averageRating,
+        reviewCount = 0, // API에서 제공하지 않음
+        description = "", // API에서 제공하지 않음
+        isWishlisted = false, // 기본값
+        publisher = "", // API에서 제공하지 않음
+        publishDate = "", // API에서 제공하지 않음
+        pageCount = 0 // API에서 제공하지 않음
+    )
+}
+
 class BookRepository {
 
     private val apiService = NetworkModule.apiService
+
+
+
 
 
     // 베스트셀러 조회
@@ -59,6 +81,33 @@ class BookRepository {
         }
     }
 
+    // 카테고리별 책 조회
+    suspend fun getBooksByCategory(
+        category: String,
+        sort: String
+    ): NetworkResult<List<CategoryBookDto>> {
+        return try {
+            val response = apiService.getBooksByCategory(category, sort)
+
+            if (response.isSuccessful) {
+                val body = response.body()
+                if (body != null) {
+                    NetworkResult.Success(body)
+                } else {
+                    NetworkResult.Error("카테고리 도서 데이터가 비어있습니다")
+                }
+            } else {
+                NetworkResult.Error(
+                    "HTTP ${response.code()}: ${response.message()}",
+                    response.code()
+                )
+            }
+        } catch (e: Exception) {
+            NetworkResult.Error(e.message ?: "카테고리 도서 조회 중 오류가 발생했습니다")
+        }
+    }
+
+
 
     // 책의 리뷰 목록 조회
     suspend fun getBookReviews(bookId: Long): NetworkResult<List<ReviewDto>> {
@@ -83,6 +132,24 @@ class BookRepository {
         }
     }
 
+    // DTO를 도메인 모델로 변환하는 확장 함수들
+    fun BookDetailDto.toDomainModel(): BookDetail {
+        return BookDetail(
+            id = this.id,
+            title = this.title,
+            author = this.author,
+            rating = this.rating,
+            price = "${this.price}원",
+            originalPrice = this.originalPrice?.let { "${it}원" },
+            description = this.description,
+            imageUrl = this.imageUrl,
+            totalRating = this.totalRating,
+            ratingBreakdown = this.ratingBreakdown.mapKeys { it.key.toInt() },
+            isLiked = this.isLiked,
+            category = this.category,
+            isAvailable = this.isAvailable
+        )
+    }
 
     // 리뷰 DTO를 도메인 모델로 변환
     fun ReviewDto.toDomainModel(): ReviewDetail {

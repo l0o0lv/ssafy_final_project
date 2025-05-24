@@ -201,8 +201,8 @@ fun LikeScreen(
 @Composable
 fun LikedBooksGrid(
     books: List<LikedBook>,
-    onLikeToggle: (Int) -> Unit,
-    onAddToCart: (Int) -> Unit,
+    onLikeToggle: (Long) -> Unit,
+    onAddToCart: (Long) -> Unit,
     navController: NavHostController
 ) {
     LazyVerticalGrid(
@@ -234,8 +234,8 @@ fun LikedBooksGrid(
 @Composable
 fun LikedBooksList(
     books: List<LikedBook>,
-    onLikeToggle: (Int) -> Unit,
-    onAddToCart: (Int) -> Unit,
+    onLikeToggle: (Long) -> Unit,
+    onAddToCart: (Long) -> Unit,
     navController: NavHostController
 ) {
     LazyColumn(

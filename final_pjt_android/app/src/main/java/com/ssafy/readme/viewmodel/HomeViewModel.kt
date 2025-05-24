@@ -34,7 +34,7 @@ data class Book(
 
 // Category 데이터 클래스
 data class Category(
-    val id: Long, // Int -> Long
+    val id: Int, // ID 필드 추가
     val name: String,
     val iconRes: Int,
     val backgroundColor: Color
@@ -117,10 +117,12 @@ class HomeViewModel(
                     val bestSellers = result.data.map { it.toBookModel() }
                     _uiState.value = _uiState.value.copy(bestSellers = bestSellers)
                 }
+
                 is NetworkResult.Error -> {
                     Log.e(TAG, "베스트셀러 API 실패: ${result.message}")
 
                 }
+
                 is NetworkResult.Loading -> {
                     Log.d(TAG, "베스트셀러 API 로딩 중")
                 }
@@ -130,7 +132,6 @@ class HomeViewModel(
             Log.e(TAG, "베스트셀러 로드 실패 - 목 데이터로 폴백: ${e.message}")
         }
     }
-
 
 
     private suspend fun loadTodayRecommendedBook() {
@@ -150,11 +151,13 @@ class HomeViewModel(
                         val todayBook = result.data.toBookModel()
                         _uiState.value = _uiState.value.copy(todayRecommendedBook = todayBook)
                     }
+
                     is NetworkResult.Error -> {
                         Log.e(TAG, "오늘의 추천 API 실패: ${result.message}")
 
 
                     }
+
                     is NetworkResult.Loading -> {
                         Log.d(TAG, "오늘의 추천 API 로딩 중")
                     }
@@ -171,67 +174,67 @@ class HomeViewModel(
     }
 
 
-
     private fun loadCategories() {
-        val mockCategories = listOf(
+        val categories = listOf(
             Category(
-                1L,
-                "소설",
-                R.drawable.novel,
-                Color(0xFFEFF6FF)
+                id = 1,
+                name = "소설",
+                iconRes = R.drawable.novel,
+                backgroundColor = Color(0xFFE3F2FD)
             ),
             Category(
-                2L,
-                "인문",
-                R.drawable.humanities,
-                Color(0xFFFAF5FF)
+                id = 4,
+                name = "경제/경영",
+                iconRes = R.drawable.economy,
+                backgroundColor = Color(0xFFE8F5E8)
             ),
             Category(
-                3L,
-                "건강",
-                R.drawable.health,
-                Color(0xFFF0FDF4)
+                id = 5,
+                name = "자기계발",
+                iconRes = R.drawable.self_development,
+                backgroundColor = Color(0xFFFFF3E0)
             ),
             Category(
-                4L,
-                "경제/경영",
-                R.drawable.economy,
-                Color(0xFFFFFBEB)
+                id = 9,
+                name = "컴퓨터/IT",
+                iconRes = R.drawable.it,
+                backgroundColor = Color(0xFFF3E5F5)
             ),
             Category(
-                5L,
-                "자기계발",
-                R.drawable.self_development,
-                Color(0xFFFEF2F2)
+                id = 2,
+                name = "인문",
+                iconRes = R.drawable.humanities,
+                backgroundColor = Color(0xFFE0F2F1)
             ),
             Category(
-                6L,
-                "역사/문화",
-                R.drawable.history,
-                Color(0xFFFFF7ED)
+                id = 3,
+                name = "건강",
+                iconRes = R.drawable.health,
+                backgroundColor = Color(0xFFE8F5E8)
             ),
             Category(
-                7L,
-                "과학",
-                R.drawable.science,
-                Color(0xFFECFEFF)
+                id = 6,
+                name = "역사/문화",
+                iconRes = R.drawable.history,
+                backgroundColor = Color(0xFFFFF8E1)
             ),
             Category(
-                8L,
-                "여행",
-                R.drawable.travel,
-                Color(0xFFECFDF5)
+                id = 7,
+                name = "과학",
+                iconRes = R.drawable.science,
+                backgroundColor = Color(0xFFE1F5FE)
             ),
             Category(
-                9L,
-                "컴퓨터/IT",
-                R.drawable.it,
-                Color(0xFFECFDF5)
+                id = 8,
+                name = "여행",
+                iconRes = R.drawable.travel,
+                backgroundColor = Color(0xFFFCE4EC)
             )
+
         )
 
         _uiState.value = _uiState.value.copy(
-            categories = mockCategories
+            categories = categories
         )
     }
 
