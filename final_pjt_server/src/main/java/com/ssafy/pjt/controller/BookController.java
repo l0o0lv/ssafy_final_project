@@ -42,6 +42,7 @@ public class BookController {
         return ResponseEntity.ok(bookService.readAllBooksByCategoryAndSort(category, sort));
     }
 
+    //TODO: 찜 한 책인지 여부도 반환
     @Operation(summary = "책 단건 조회", description = "bookId로 책 단건 조회")
     @GetMapping("/{bookId}")
     public ResponseEntity<BookDetailResponseDto> readBookById(@PathVariable("bookId") Long bookId) {

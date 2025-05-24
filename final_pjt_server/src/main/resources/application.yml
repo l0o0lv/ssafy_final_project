@@ -9,3 +9,6 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
+gpt:
+  api:
+    key: ${GPT_API_KEY}
