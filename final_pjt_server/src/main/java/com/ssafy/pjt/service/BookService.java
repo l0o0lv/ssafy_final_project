@@ -13,9 +13,9 @@ public interface BookService {
 
     void searchAndSave(String query) throws JsonProcessingException;
 
-    BookDetailResponseDto readBookById(Long bookId);
+    BookDetailResponseDto readBookById(Long bookId, Long userId);
 
-    BookDetailResponseDto recommendBook();
+    BookDetailResponseDto recommendBook(Long userId);
 
     List<BookResponseDto> bestSeller();
 }

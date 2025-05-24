@@ -42,17 +42,17 @@ public class BookController {
         return ResponseEntity.ok(bookService.readAllBooksByCategoryAndSort(category, sort));
     }
 
-    //TODO: 찜 한 책인지 여부도 반환
-    @Operation(summary = "책 단건 조회", description = "bookId로 책 단건 조회")
-    @GetMapping("/{bookId}")
-    public ResponseEntity<BookDetailResponseDto> readBookById(@PathVariable("bookId") Long bookId) {
-        return ResponseEntity.ok(bookService.readBookById(bookId));
+    @Operation(summary = "책 단건 조회", description = "bookId, userId로 책 단건 조회(찜 여부)")
+    @GetMapping("/{bookId}/{userId}")
+    public ResponseEntity<BookDetailResponseDto> readBookById(@PathVariable("bookId") Long bookId,
+                                                              @PathVariable("userId") Long userId) {
+        return ResponseEntity.ok(bookService.readBookById(bookId, userId));
     }
 
-    @Operation(summary = "오늘의 추천", description = "랜덤으로 책 추천")
-    @GetMapping("/recommend")
-    public ResponseEntity<BookDetailResponseDto> recommendBook() {
-        return ResponseEntity.ok(bookService.recommendBook());
+    @Operation(summary = "오늘의 추천", description = "랜덤으로 책 추천. userId 받아서 찜 여부 조회")
+    @GetMapping("/recommend/{userId}")
+    public ResponseEntity<BookDetailResponseDto> recommendBook(@PathVariable Long userId) {
+        return ResponseEntity.ok(bookService.recommendBook(userId));
     }
 
     @Operation(summary = "베스트셀러", description = "평점 순으로 10개 반환")

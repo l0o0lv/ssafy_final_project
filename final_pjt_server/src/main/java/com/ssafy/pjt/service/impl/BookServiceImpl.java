@@ -9,6 +9,7 @@ import com.ssafy.pjt.dto.response.BookResponseDto;
 import com.ssafy.pjt.entity.BookEntity;
 import com.ssafy.pjt.enums.BookCategory;
 import com.ssafy.pjt.enums.BookSort;
+import com.ssafy.pjt.repository.BookLikeRepository;
 import com.ssafy.pjt.repository.BookRepository;
 import com.ssafy.pjt.repository.ReviewRepository;
 import com.ssafy.pjt.service.BookService;
@@ -32,13 +33,16 @@ import java.util.Random;
 public class BookServiceImpl implements BookService {
 
     private final BookRepository bookRepository;
+    private final BookLikeRepository bookLikeRepository;
     private final ReviewRepository reviewRepository;
 
     @Autowired
     public BookServiceImpl(BookRepository bookRepository,
-                           ReviewRepository reviewRepository) {
+                           ReviewRepository reviewRepository,
+                           BookLikeRepository bookLikeRepository) {
         this.bookRepository = bookRepository;
         this.reviewRepository = reviewRepository;
+        this.bookLikeRepository = bookLikeRepository;
     }
 
     @Override
@@ -71,25 +75,26 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
-    public BookDetailResponseDto readBookById(Long bookId) {
+    public BookDetailResponseDto readBookById(Long bookId, Long userId ) {
         BookEntity book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new IllegalArgumentException("도서 없음"));
 
+        boolean isLike = bookLikeRepository.existsByUserIdAndBookId(bookId,userId);
         double avg = reviewRepository.findAverageRatingByBookId(bookId);
 
-        return BookDetailResponseDto.toDto(book, avg);
+        return BookDetailResponseDto.toDto(book, avg, isLike);
     }
 
     @Override
-    public BookDetailResponseDto recommendBook() {
+    public BookDetailResponseDto recommendBook(Long userId) {
         long count = bookRepository.countBooks();
         int offset = new Random().nextInt((int) count);
         Page<BookEntity> page = bookRepository.findWithPage(PageRequest.of(offset, 1));
         BookEntity book = page.getContent().get(0);
-
+        boolean isLike = bookLikeRepository.existsByUserIdAndBookId(book.getId(),userId);
         double avg = reviewRepository.findAverageRatingByBookId(book.getId());
 
-        return BookDetailResponseDto.toDto(book, avg);
+        return BookDetailResponseDto.toDto(book, avg,isLike);
     }
 
     @Override

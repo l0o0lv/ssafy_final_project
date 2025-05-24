@@ -24,6 +24,7 @@ public class BookDetailResponseDto {
     private int salePrice; // 판매가
     private String description; // 상세정보
     private double avgRating; // 평균 별점
+    private boolean isLike;
 
     public static BookEntity toEntity(BookDetailResponseDto dto) {
         return BookEntity.builder()
@@ -38,7 +39,7 @@ public class BookDetailResponseDto {
                 .build();
     }
 
-    public static BookDetailResponseDto toDto(BookEntity entity, double avgRating) {
+    public static BookDetailResponseDto toDto(BookEntity entity, double avgRating, boolean isLike) {
         return BookDetailResponseDto.builder()
                 .id(entity.getId())
                 .title(entity.getTitle())
@@ -49,6 +50,7 @@ public class BookDetailResponseDto {
                 .salePrice(entity.getSalePrice())
                 .description(entity.getDescription())
                 .avgRating(avgRating)
+                .isLike(isLike)
                 .build();
     }
 }
