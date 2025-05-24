@@ -1,5 +1,6 @@
 package com.ssafy.readme.navigation
 
+
 sealed class Screen(val route: String) {
     object SplashScreen : Screen("splashscreen")
     object LoginScreen : Screen("loginscreen")
@@ -10,7 +11,13 @@ sealed class Screen(val route: String) {
 
     object BestSellerScreen : Screen("bestsellerscreen")
 
-    object BookListScreen : Screen("booklistscreen")
+    object BookListScreen {
+        const val route = "book_list/{categoryName}"
+
+        fun createRoute(categoryName: String): String {
+            return "book_list/$categoryName"
+        }
+    }
 
     object BookDetailScreen : Screen("bookdetailscreen/{bookId}") {
         fun createRoute(bookId: String) = "bookdetailscreen/$bookId"

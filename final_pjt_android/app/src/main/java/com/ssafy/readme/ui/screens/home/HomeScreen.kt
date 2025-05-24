@@ -363,17 +363,19 @@ fun CategorySection(
 @Composable
 fun CategoryItem(category: Category, navController: NavHostController) {
     Card(
-        modifier = Modifier.width(100.dp),
+        modifier = Modifier
+            .width(100.dp)
+            .clickable {
+                navController.navigate(Screen.BookListScreen.createRoute(category.name))
+            },
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .clickable {
-                    navController.navigate(Screen.BookListScreen.route)
-                },
+                .fillMaxWidth(),
+
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Card(

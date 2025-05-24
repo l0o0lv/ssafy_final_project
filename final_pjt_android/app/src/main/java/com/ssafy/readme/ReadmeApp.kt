@@ -18,6 +18,7 @@ import com.ssafy.readme.ui.screens.home.CharacterChatScreen
 import com.ssafy.readme.ui.screens.home.TodayRecommendScreen
 import com.ssafy.readme.ui.screens.my.OrderDetailScreen
 import com.ssafy.readme.viewmodel.AuthViewModel
+import com.ssafy.readme.viewmodel.BookListViewModel
 import com.ssafy.readme.viewmodel.HomeViewModel
 
 
@@ -130,15 +131,20 @@ fun ReadmeApp(navController: NavHostController) {
         }
 
         // 책 리스트 화면(바텀 네비게이션 없음)
-        composable(Screen.BookListScreen.route) {
+        composable(
+            route = Screen.BookListScreen.route,
+            arguments = listOf(navArgument("categoryName") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val categoryName = backStackEntry.arguments?.getString("categoryName") ?: "소설"
+            val bookListViewModel: BookListViewModel = viewModel()
+
             BookListScreen(
                 onBackClick = {
                     navController.popBackStack()
                 },
                 navController = navController,
-//                onBookClick = { book ->
-//                    navController.navigate("book_detail/${book.id}")
-//                }
+                categoryName = categoryName,
+                bookListViewModel = bookListViewModel
             )
         }
 
