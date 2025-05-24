@@ -1,7 +1,6 @@
 package com.ssafy.readme.ui.screens.like
 
 import android.annotation.SuppressLint
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -20,42 +19,45 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import com.ssafy.readme.navigation.BottomNavItem
 
 import com.ssafy.readme.navigation.Screen
 import com.ssafy.readme.ui.theme.GrayColor
 import com.ssafy.readme.ui.theme.MainColor
+import com.ssafy.readme.viewmodel.LikeSortType
+import com.ssafy.readme.viewmodel.LikeViewModel
+import com.ssafy.readme.viewmodel.LikedBook
 import com.ssafy.readme.viewmodel.NavigationViewModel
-
-// 찜한 책 데이터 클래스
-data class LikedBook(
-    val id: Int,
-    val title: String,
-    val author: String,
-    val price: String,
-    val originalPrice: String? = null,
-    val rating: Float,
-    val reviewCount: Int,
-    val imageRes: Int? = null,
-    val isLiked: Boolean = true
-)
+import com.ssafy.readme.viewmodel.ViewMode
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LikeScreen(
     onBackClick: () -> Unit = {},
-    navController: NavHostController, navigationViewModel: NavigationViewModel
+    navController: NavHostController,
+    navigationViewModel: NavigationViewModel,
+    likeViewModel: LikeViewModel = viewModel()
 ) {
-    var viewMode by remember { mutableStateOf(ViewMode.GRID) } // GRID or LIST
-    var likedBooks by remember { mutableStateOf(getSampleLikedBooks()) }
+    val uiState by likeViewModel.uiState.collectAsState()
+
+    // 에러 메시지 표시
+    LaunchedEffect(uiState.errorMessage) {
+        if (uiState.errorMessage != null) {
+            // 스낵바나 다이얼로그로 에러 표시 (선택사항)
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -73,15 +75,61 @@ fun LikeScreen(
                 )
             },
             actions = {
+                // 보기 모드 변경 버튼
                 IconButton(
-                    onClick = {
-                        viewMode = if (viewMode == ViewMode.GRID) ViewMode.LIST else ViewMode.GRID
-                    }
+                    onClick = { likeViewModel.toggleViewMode() }
                 ) {
                     Icon(
-                        imageVector = if (viewMode == ViewMode.GRID) Icons.Default.ViewList else Icons.Default.GridView,
+                        imageVector = if (uiState.viewMode == ViewMode.GRID) Icons.Default.ViewList else Icons.Default.GridView,
                         contentDescription = "보기 모드 변경",
                         tint = Color.Black
+                    )
+                }
+
+                // 더보기 메뉴 (정렬, 필터 등)
+                var showMenu by remember { mutableStateOf(false) }
+
+                IconButton(onClick = { showMenu = true }) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = "더보기",
+                        tint = Color.Black
+                    )
+                }
+
+                DropdownMenu(
+                    expanded = showMenu,
+                    onDismissRequest = { showMenu = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("새로고침") },
+                        onClick = {
+                            showMenu = false
+                            likeViewModel.refreshLikedBooks()
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Default.Refresh, contentDescription = null)
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("평점순 정렬") },
+                        onClick = {
+                            showMenu = false
+                            likeViewModel.sortBooks(LikeSortType.RATING)
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Default.Star, contentDescription = null)
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("가격순 정렬") },
+                        onClick = {
+                            showMenu = false
+                            likeViewModel.sortBooks(LikeSortType.PRICE_LOW_TO_HIGH)
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Default.AttachMoney, contentDescription = null)
+                        }
                     )
                 }
             },
@@ -90,48 +138,71 @@ fun LikeScreen(
             )
         )
 
-        if (likedBooks.isEmpty()) {
-            // 찜한 책이 없을 때
-            EmptyLikeState()
-        } else {
-            // 찜한 책 목록
-            when (viewMode) {
-                ViewMode.GRID -> {
-                    LikedBooksGrid(
-                        books = likedBooks,
-                        onLikeToggle = { book ->
-                            likedBooks = likedBooks.map {
-                                if (it.id == book.id) it.copy(isLiked = !it.isLiked) else it
-                            }.filter { it.isLiked }
-                        },
-                        navController = navController
-                    )
+        // 메인 컨텐츠
+        when {
+            uiState.isLoading -> {
+                // 로딩 상태
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = MainColor)
                 }
+            }
 
-                ViewMode.LIST -> {
-                    LikedBooksList(
-                        books = likedBooks,
-                        onLikeToggle = { book ->
-                            likedBooks = likedBooks.map {
-                                if (it.id == book.id) it.copy(isLiked = !it.isLiked) else it
-                            }.filter { it.isLiked }
-                        },
-                        navController = navController
-                    )
+            uiState.isEmpty -> {
+                // 찜한 책이 없을 때
+                EmptyLikeState(onExploreClick = {
+                    // 홈 탭으로 이동
+                    navigationViewModel.selectTab(BottomNavItem.Home.route)
+                })
+            }
+
+            else -> {
+                // 찜한 책 목록
+                when (uiState.viewMode) {
+                    ViewMode.GRID -> {
+                        LikedBooksGrid(
+                            books = uiState.likedBooks,
+                            onLikeToggle = likeViewModel::toggleLike,
+                            onAddToCart = likeViewModel::addToCart,
+                            navController = navController
+                        )
+                    }
+
+                    ViewMode.LIST -> {
+                        LikedBooksList(
+                            books = uiState.likedBooks,
+                            onLikeToggle = likeViewModel::toggleLike,
+                            onAddToCart = likeViewModel::addToCart,
+                            navController = navController
+                        )
+                    }
                 }
             }
         }
     }
-}
 
-enum class ViewMode {
-    GRID, LIST
+    // 에러 메시지 다이얼로그
+    if (uiState.errorMessage != null) {
+        AlertDialog(
+            onDismissRequest = { likeViewModel.clearErrorMessage() },
+            title = { Text("오류") },
+            text = { Text(uiState.errorMessage!!) },
+            confirmButton = {
+                TextButton(onClick = { likeViewModel.clearErrorMessage() }) {
+                    Text("확인")
+                }
+            }
+        )
+    }
 }
 
 @Composable
 fun LikedBooksGrid(
     books: List<LikedBook>,
-    onLikeToggle: (LikedBook) -> Unit,
+    onLikeToggle: (Int) -> Unit,
+    onAddToCart: (Int) -> Unit,
     navController: NavHostController
 ) {
     LazyVerticalGrid(
@@ -144,7 +215,8 @@ fun LikedBooksGrid(
         items(books) { book ->
             LikedBookGridItem(
                 book = book,
-                onLikeToggle = { onLikeToggle(book) },
+                onLikeToggle = { onLikeToggle(book.id) },
+                onAddToCart = { onAddToCart(book.id) },
                 navController = navController
             )
         }
@@ -162,7 +234,8 @@ fun LikedBooksGrid(
 @Composable
 fun LikedBooksList(
     books: List<LikedBook>,
-    onLikeToggle: (LikedBook) -> Unit,
+    onLikeToggle: (Int) -> Unit,
+    onAddToCart: (Int) -> Unit,
     navController: NavHostController
 ) {
     LazyColumn(
@@ -173,7 +246,8 @@ fun LikedBooksList(
         items(books) { book ->
             LikedBookListItem(
                 book = book,
-                onLikeToggle = { onLikeToggle(book) },
+                onLikeToggle = { onLikeToggle(book.id) },
+                onAddToCart = { onAddToCart(book.id) },
                 navController = navController
             )
         }
@@ -189,6 +263,7 @@ fun LikedBooksList(
 fun LikedBookGridItem(
     book: LikedBook,
     onLikeToggle: () -> Unit,
+    onAddToCart: () -> Unit,
     navController: NavHostController
 ) {
     Card(
@@ -205,36 +280,29 @@ fun LikedBookGridItem(
             modifier = Modifier.padding(12.dp)
         ) {
             Box {
-                // 책 이미지
-                Box(
+                // 네트워크 이미지
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(book.imageUrl)
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = book.title,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(180.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color.Gray.copy(alpha = 0.1f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (book.imageRes != null) {
-                        Image(
-                            painter = painterResource(id = book.imageRes),
-                            contentDescription = book.title,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Default.MenuBook,
-                            contentDescription = "책 이미지",
-                            tint = Color.Gray,
-                            modifier = Modifier.size(40.dp)
-                        )
-                    }
-                }
+                        .clip(RoundedCornerShape(8.dp)),
+                    contentScale = ContentScale.Crop
+                )
 
                 // 하트 아이콘
                 IconButton(
                     onClick = onLikeToggle,
-                    modifier = Modifier.align(Alignment.TopEnd)
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .background(
+                            Color.White.copy(alpha = 0.8f),
+                            RoundedCornerShape(50)
+                        )
                 ) {
                     Icon(
                         imageVector = if (book.isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
@@ -289,7 +357,13 @@ fun LikedBookGridItem(
                     color = Color.Gray
                 )
 
+                Spacer(modifier = Modifier.width(4.dp))
 
+                Text(
+                    text = "(${book.reviewCount})",
+                    fontSize = 11.sp,
+                    color = Color.Gray
+                )
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -307,7 +381,7 @@ fun LikedBookGridItem(
                     )
 
                     if (book.originalPrice != null) {
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = book.originalPrice,
                             fontSize = 12.sp,
@@ -315,13 +389,13 @@ fun LikedBookGridItem(
                             textDecoration = TextDecoration.LineThrough
                         )
                     } else {
-                        Spacer(modifier = Modifier.height(24.dp))
+                        Spacer(modifier = Modifier.height(16.dp))
                     }
                 }
-                Spacer(modifier = Modifier.weight(1f))
-                // 장바구니 아이콘 버튼
 
-                // 동그라미로 감싸기
+                Spacer(modifier = Modifier.weight(1f))
+
+                // 장바구니 아이콘 버튼
                 Box(
                     modifier = Modifier
                         .size(32.dp)
@@ -330,17 +404,17 @@ fun LikedBookGridItem(
                     contentAlignment = Alignment.Center
                 ) {
                     IconButton(
-                        onClick = { /* 장바구니 추가 */ },
+                        onClick = onAddToCart,
                         modifier = Modifier.size(20.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.ShoppingCart,
                             contentDescription = "장바구니",
-                            tint = MainColor
+                            tint = MainColor,
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                 }
-
             }
         }
     }
@@ -350,6 +424,7 @@ fun LikedBookGridItem(
 fun LikedBookListItem(
     book: LikedBook,
     onLikeToggle: () -> Unit,
+    onAddToCart: () -> Unit,
     navController: NavHostController
 ) {
     Card(
@@ -366,30 +441,18 @@ fun LikedBookListItem(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // 책 이미지
-            Box(
+            // 네트워크 이미지
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(book.imageUrl)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = book.title,
                 modifier = Modifier
                     .size(80.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Color.Gray.copy(alpha = 0.1f)),
-                contentAlignment = Alignment.Center
-            ) {
-                if (book.imageRes != null) {
-                    Image(
-                        painter = painterResource(id = book.imageRes),
-                        contentDescription = book.title,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.MenuBook,
-                        contentDescription = "책 이미지",
-                        tint = Color.Gray,
-                        modifier = Modifier.size(32.dp)
-                    )
-                }
-            }
+                    .clip(RoundedCornerShape(8.dp)),
+                contentScale = ContentScale.Crop
+            )
 
             Spacer(modifier = Modifier.width(16.dp))
 
@@ -434,60 +497,54 @@ fun LikedBookListItem(
                         color = Color.Gray
                     )
 
+                    Spacer(modifier = Modifier.width(4.dp))
 
+                    Text(
+                        text = "(${book.reviewCount})",
+                        fontSize = 11.sp,
+                        color = Color.Gray
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // 가격
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    horizontalAlignment = Alignment.Start,
                 ) {
-                    Column(
-                        horizontalAlignment = Alignment.Start,
-                    ) {
+                    Text(
+                        text = book.price,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MainColor
+                    )
+
+                    if (book.originalPrice != null) {
                         Text(
-                            text = book.price,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MainColor
+                            text = book.originalPrice,
+                            fontSize = 12.sp,
+                            color = Color.Gray,
+                            textDecoration = TextDecoration.LineThrough
                         )
-
-                        if (book.originalPrice != null) {
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = book.originalPrice,
-                                fontSize = 12.sp,
-                                color = Color.Gray
-                            )
-                        } else {
-                            Spacer(modifier = Modifier.height(24.dp))
-                        }
                     }
-
-
                 }
             }
 
-            // 하트 아이콘
+            // 하트 아이콘과 장바구니 버튼
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .padding(start = 8.dp, end = 4.dp)
+                modifier = Modifier.padding(start = 8.dp)
             ) {
-
                 IconButton(onClick = onLikeToggle) {
                     Icon(
                         imageVector = if (book.isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                         contentDescription = "찜하기",
                         tint = if (book.isLiked) MainColor else GrayColor,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
 
-                Spacer(modifier = Modifier.fillMaxHeight())
+                Spacer(modifier = Modifier.height(8.dp))
 
                 Box(
                     modifier = Modifier
@@ -497,24 +554,24 @@ fun LikedBookListItem(
                     contentAlignment = Alignment.Center
                 ) {
                     IconButton(
-                        onClick = { /* 장바구니 추가 */ },
+                        onClick = onAddToCart,
                         modifier = Modifier.size(20.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.ShoppingCart,
                             contentDescription = "장바구니",
-                            tint = MainColor
+                            tint = MainColor,
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                 }
             }
-
         }
     }
 }
 
 @Composable
-fun EmptyLikeState() {
+fun EmptyLikeState(onExploreClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -549,9 +606,9 @@ fun EmptyLikeState() {
         Spacer(modifier = Modifier.height(24.dp))
 
         Button(
-            onClick = { /* 홈으로 이동 */ },
+            onClick = onExploreClick,
             colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFF4C6EF5)
+                containerColor = MainColor
             ),
             shape = RoundedCornerShape(12.dp)
         ) {
@@ -565,64 +622,12 @@ fun EmptyLikeState() {
     }
 }
 
-// 샘플 데이터
-fun getSampleLikedBooks(): List<LikedBook> {
-    return listOf(
-        LikedBook(
-            id = 1,
-            title = "그린지의 숲",
-            author = "김미영",
-            price = "18,000원",
-            rating = 4.5f,
-            reviewCount = 120,
-            originalPrice = "20,000원",
-        ),
-        LikedBook(
-            id = 2,
-            title = "상업의 가르침",
-            author = "박지은",
-            price = "16,500원",
-            rating = 4.8f,
-            reviewCount = 98
-        ),
-        LikedBook(
-            id = 3,
-            title = "경제의 미래",
-            author = "이성호",
-            price = "22,000원",
-            rating = 4.2f,
-            reviewCount = 156
-        ),
-        LikedBook(
-            id = 4,
-            title = "한국의 역사",
-            author = "오현정",
-            price = "25,000원",
-            rating = 4.7f,
-            reviewCount = 87
-        ),
-        LikedBook(
-            id = 5,
-            title = "우주의 비밀",
-            author = "최우진",
-            price = "19,800원",
-            rating = 4.4f,
-            reviewCount = 112
-        ),
-        LikedBook(
-            id = 6,
-            title = "제주도의 사계절",
-            author = "한송희",
-            price = "17,500원",
-            rating = 4.6f,
-            reviewCount = 75
-        )
-    )
-}
-
 @SuppressLint("ViewModelConstructorInComposable")
 @Preview(showBackground = true)
 @Composable
 fun LikeScreenPreview() {
-    LikeScreen(navController = rememberNavController(), navigationViewModel = NavigationViewModel())
+    LikeScreen(
+        navController = rememberNavController(),
+        navigationViewModel = NavigationViewModel()
+    )
 }

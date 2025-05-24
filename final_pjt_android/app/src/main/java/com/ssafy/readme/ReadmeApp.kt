@@ -18,12 +18,14 @@ import com.ssafy.readme.ui.screens.home.CharacterChatScreen
 import com.ssafy.readme.ui.screens.home.TodayRecommendScreen
 import com.ssafy.readme.ui.screens.my.OrderDetailScreen
 import com.ssafy.readme.viewmodel.AuthViewModel
+import com.ssafy.readme.viewmodel.HomeViewModel
 
 
 @Composable
 fun ReadmeApp(navController: NavHostController) {
     // AuthViewModel은 네비게이션 그래프 레벨에서 공유
     val authViewModel: AuthViewModel = viewModel()
+    val homeViewModel: HomeViewModel = viewModel()
 
     NavHost(
         navController = navController,
@@ -120,7 +122,9 @@ fun ReadmeApp(navController: NavHostController) {
                 },
                 onBackClick = {
                     navController.popBackStack()
-                }
+                },
+                navController = navController,
+                homeViewModel = homeViewModel // 동일한 HomeViewModel 사용
             )
         }
 

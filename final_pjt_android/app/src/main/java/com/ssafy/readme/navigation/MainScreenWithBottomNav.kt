@@ -14,6 +14,7 @@ import com.ssafy.readme.ui.screens.my.MyScreen
 import com.ssafy.readme.ui.screens.search.SearchScreen
 import com.ssafy.readme.ui.screens.shop.ShoppingCartScreen
 import com.ssafy.readme.viewmodel.HomeViewModel
+import com.ssafy.readme.viewmodel.LikeViewModel
 import com.ssafy.readme.viewmodel.NavigationViewModel
 import com.ssafy.readme.viewmodel.SearchViewModel
 
@@ -35,6 +36,7 @@ fun MainScreenWithBottomNav(
 
     val homeViewModel: HomeViewModel = viewModel()
     val searchViewModel: SearchViewModel = viewModel()
+    val likeViewModel: LikeViewModel = viewModel()
 
     Scaffold(
         bottomBar = {
@@ -63,7 +65,8 @@ fun MainScreenWithBottomNav(
 
                 BottomNavItem.Like.route -> LikeScreen(
                     navController = navController,
-                    navigationViewModel = navigationViewModel
+                    navigationViewModel = navigationViewModel,
+                    likeViewModel = likeViewModel // ViewModel 전달
                 )
 
                 BottomNavItem.ShoppingCart.route -> ShoppingCartScreen(

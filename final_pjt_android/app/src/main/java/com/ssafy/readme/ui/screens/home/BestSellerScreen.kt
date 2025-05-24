@@ -1,6 +1,5 @@
 package com.ssafy.readme.ui.screens.home
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +25,7 @@ import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,33 +33,37 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ssafy.readme.ui.screens.like.LikedBook
-import com.ssafy.readme.ui.screens.like.getSampleLikedBooks
-import com.ssafy.readme.ui.theme.GrayColor
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import com.ssafy.readme.data.dto.Book
+import com.ssafy.readme.navigation.Screen
 import com.ssafy.readme.ui.theme.MainColor
+import com.ssafy.readme.viewmodel.HomeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BestSellerScreen(
     onBookClick: (String) -> Unit,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    navController: NavHostController = rememberNavController(),
+    homeViewModel: HomeViewModel
 ) {
-    var likedBooks by remember { mutableStateOf(getSampleLikedBooks()) }
+    val uiState by homeViewModel.uiState.collectAsState()
 
     Column(
         modifier = Modifier
@@ -89,16 +93,33 @@ fun BestSellerScreen(
                 containerColor = Color.White
             )
         )
-        BooksGrid(
-            books = likedBooks,
-        )
 
+        // 메인 컨텐츠
+        when {
+            uiState.isLoading -> {
+                // 로딩 상태
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = MainColor)
+                }
+            }
+
+            else -> {
+                BooksGrid(
+                    books = uiState.bestSellers,
+                    navController = navController
+                )
+            }
+        }
     }
 }
 
 @Composable
 fun BooksGrid(
-    books: List<LikedBook>,
+    books: List<Book>,
+    navController: NavHostController
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
@@ -110,11 +131,14 @@ fun BooksGrid(
         items(books) { book ->
             BookGridItem(
                 book = book,
-
+                navController = navController
             )
         }
 
         // 바텀 네비게이션 공간
+        item {
+            Spacer(modifier = Modifier.height(100.dp))
+        }
         item {
             Spacer(modifier = Modifier.height(100.dp))
         }
@@ -123,12 +147,15 @@ fun BooksGrid(
 
 @Composable
 fun BookGridItem(
-    book: LikedBook,
+    book: Book,
+    navController: NavHostController
 ) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { /* 책 상세 보기 */ },
+            .clickable {
+                navController.navigate(Screen.BookDetailScreen.createRoute(book.id.toString()))
+            },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -137,23 +164,30 @@ fun BookGridItem(
             modifier = Modifier.padding(12.dp)
         ) {
             Box {
-                // 책 이미지
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(180.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color.Gray.copy(alpha = 0.1f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (book.imageRes != null) {
-                        Image(
-                            painter = painterResource(id = book.imageRes),
-                            contentDescription = book.title,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
-                    } else {
+                // 네트워크 이미지 (빈 URL이면 기본 아이콘 표시)
+                if (book.imageUrl.isNotBlank()) {
+                    AsyncImage(
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data(book.imageUrl)
+                            .crossfade(true)
+                            .build(),
+                        contentDescription = book.title,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(180.dp)
+                            .clip(RoundedCornerShape(8.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    // 기본 아이콘 표시
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(180.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(Color.Gray.copy(alpha = 0.1f)),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Icon(
                             imageVector = Icons.Default.MenuBook,
                             contentDescription = "책 이미지",
@@ -162,7 +196,6 @@ fun BookGridItem(
                         )
                     }
                 }
-
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -208,40 +241,24 @@ fun BookGridItem(
                     fontSize = 12.sp,
                     color = Color.Gray
                 )
-
-
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // 가격
+            // 가격과 장바구니 버튼
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
-                    Text(
-                        text = book.price,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MainColor
-                    )
+                Text(
+                    text = book.price,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MainColor
+                )
 
-                    if (book.originalPrice != null) {
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = book.originalPrice,
-                            fontSize = 12.sp,
-                            color = GrayColor,
-                            textDecoration = TextDecoration.LineThrough
-                        )
-                    } else {
-                        Spacer(modifier = Modifier.height(24.dp))
-                    }
-                }
                 Spacer(modifier = Modifier.weight(1f))
-                // 장바구니 아이콘 버튼
 
-                // 동그라미로 감싸기
+                // 장바구니 아이콘 버튼
                 Box(
                     modifier = Modifier
                         .size(32.dp)
@@ -256,12 +273,18 @@ fun BookGridItem(
                         Icon(
                             imageVector = Icons.Default.ShoppingCart,
                             contentDescription = "장바구니",
-                            tint = MainColor
+                            tint = MainColor,
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                 }
-
             }
         }
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun BestSellerScreenPreview() {
+    // Preview는 단순하게 유지
 }
