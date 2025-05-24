@@ -19,6 +19,8 @@ public class RecentOrderResponseDto {
     private String orderDate;
     private String title;       // 첫 번째 책 제목
     private String summary;     // '단품' 또는 '외 N권'
+    private String imgUrl;
+    private boolean isDelivered;
     private int totalSalePrice;
 
     public static RecentOrderResponseDto toDto(OrderEntity order, List<OrderDetailEntity> details) {
@@ -39,6 +41,8 @@ public class RecentOrderResponseDto {
                 .orderDate(order.getOrderDate().toString())
                 .title(title)
                 .summary(summary)
+                .imgUrl(details.get(0).getBook().getImage())
+                .isDelivered(order.getIsDelivered())
                 .totalSalePrice(totalPrice)
                 .build();
     }

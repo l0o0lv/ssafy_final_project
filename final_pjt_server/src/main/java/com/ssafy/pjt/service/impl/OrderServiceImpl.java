@@ -95,6 +95,13 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public void deleteOrder(Long orderId) {
+        OrderEntity order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.ORDER_NOT_FOUND));
+
+        if(order.getIsDelivered()){
+            throw new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.ORDER_CANCEL_NOT_ALLOWED);
+        }
+
         orderRepository.deleteById(orderId);
     }
 

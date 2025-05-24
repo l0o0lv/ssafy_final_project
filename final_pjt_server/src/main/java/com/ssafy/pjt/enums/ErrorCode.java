@@ -15,7 +15,9 @@ public enum ErrorCode {
     BOOK_NOT_FOUND("006_BOOK_NOT_FOUND", "도서가 존재하지 않습니다."),
     ORDER_NOT_FOUND("007_ORDER_NOT_FOUND", "주문이 존재하지 않습니다."),
     REVIEW_NOT_FOUND("008_REVIEW_NOT_FOUND", "리뷰가 존재하지 않습니다."),
-    SHOPPING_CART_NOT_FOUND("009_SHOPPING_CART_NOT_FOUND", "장바구니에 항목이 존재하지 않습니다.");
+    SHOPPING_CART_NOT_FOUND("009_SHOPPING_CART_NOT_FOUND", "장바구니에 항목이 존재하지 않습니다."),
+    INVALID_REVIEW_RATING("010_INVALID_REVIEW_RATING","리뷰는 1점부터 5점까지 가능합니다."),
+    ORDER_CANCEL_NOT_ALLOWED("011_ORDER_CANCEL_NOT_ALLOWED", "배송 완료된 주문은 환불만 가능합니다.");
 
     private final String code;
     private final String msg;

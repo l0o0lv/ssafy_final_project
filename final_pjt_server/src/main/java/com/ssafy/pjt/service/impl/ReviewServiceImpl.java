@@ -39,7 +39,9 @@ public class ReviewServiceImpl implements ReviewService {
                 .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.BOOK_NOT_FOUND));
         UserEntity user = userRepository.findById(reviewDto.getUserId())
                 .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.USER_NOT_FOUND));
-
+        if(reviewDto.getRating() <1 || reviewDto.getRating() > 5){
+            throw new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.INVALID_REVIEW_RATING);
+        }
         ReviewEntity entity = ReviewDto.toEntity(reviewDto, user, book);
         reviewRepository.save(entity);
     }
