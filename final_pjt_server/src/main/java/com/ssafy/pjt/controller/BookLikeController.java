@@ -20,7 +20,6 @@ public class BookLikeController {
     private final BookLikeService bookLikeService;
 
     @Autowired
-
     public BookLikeController(BookLikeService bookLikeService) {
         this.bookLikeService = bookLikeService;
     }

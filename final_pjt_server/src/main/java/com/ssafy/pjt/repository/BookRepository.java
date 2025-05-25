@@ -27,9 +27,9 @@ public interface BookRepository extends JpaRepository<BookEntity, Long> {
     @Query("SELECT b FROM BookEntity b")
     Page<BookEntity> findWithPage(Pageable pageable);
 
-    List<BookEntity> findByTitleContainingIgnoreCase(String keyword);
-
-    List<BookEntity> findByAuthorContainingIgnoreCase(String keyword);
+    // 카테고리 기반 책 랜덤 추천. 구현 X
+    @Query("SELECT b FROM BookEntity b WHERE b.category = :category")
+    Page<BookEntity> findByCategoryWithPage(@Param("category") BookCategory category, Pageable pageable);
 
     @Query("SELECT b FROM BookEntity b " +
             "WHERE REPLACE(LOWER(b.title), ' ', '') LIKE LOWER(CONCAT('%', :keyword, '%'))")
