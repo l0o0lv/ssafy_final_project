@@ -44,7 +44,9 @@ fun MainScreenWithBottomNav(
     val selectedItem by navigationViewModel.selectedTab
 
     val homeViewModel: HomeViewModel = remember { HomeViewModel(context = context) }
-    val searchViewModel: SearchViewModel = viewModel()
+    val searchViewModel: SearchViewModel = remember {
+        SearchViewModel(context = context)
+    }
     val likeViewModel: LikeViewModel = remember {
         LikeViewModel(
             context = context,

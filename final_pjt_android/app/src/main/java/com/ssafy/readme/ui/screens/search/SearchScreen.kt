@@ -39,6 +39,7 @@ import com.ssafy.readme.viewmodel.NavigationViewModel
 import com.ssafy.readme.viewmodel.SearchResult
 import com.ssafy.readme.viewmodel.SearchUiState
 import com.ssafy.readme.viewmodel.SearchViewModel
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,10 +52,11 @@ fun SearchScreen(
     val uiState by searchViewModel.uiState.collectAsState()
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    // 에러 메시지 표시
-    LaunchedEffect(uiState.errorMessage) {
-        if (uiState.errorMessage != null) {
-            // 스낵바나 다이얼로그로 에러 표시 (선택사항)
+    // 성공 메시지 자동 사라짐
+    LaunchedEffect(uiState.successMessage) {
+        if (uiState.successMessage != null) {
+            delay(2000)
+            searchViewModel.clearMessage()
         }
     }
 
@@ -98,7 +100,7 @@ fun SearchScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(color = Color(0xFF4C6EF5))
+                    CircularProgressIndicator(color = MainColor)
                 }
             }
 
@@ -128,8 +130,7 @@ fun SearchScreen(
                 // 검색 결과 표시
                 SearchResultList(
                     results = uiState.searchResults,
-                    navController = navController,
-                    onWishlistToggle = searchViewModel::toggleWishlist
+                    navController = navController
                 )
             }
         }
@@ -138,11 +139,11 @@ fun SearchScreen(
     // 에러 메시지 다이얼로그
     if (uiState.errorMessage != null) {
         AlertDialog(
-            onDismissRequest = { searchViewModel.clearErrorMessage() },
-            title = { Text("오류") },
+            onDismissRequest = { searchViewModel.clearMessage() },
+            title = { Text("알림") },
             text = { Text(uiState.errorMessage!!) },
             confirmButton = {
-                TextButton(onClick = { searchViewModel.clearErrorMessage() }) {
+                TextButton(onClick = { searchViewModel.clearMessage() }) {
                     Text("확인")
                 }
             }
@@ -193,7 +194,7 @@ fun SearchBar(
         singleLine = true,
         shape = RoundedCornerShape(12.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Color(0xFF4C6EF5),
+            focusedBorderColor = MainColor,
             unfocusedBorderColor = Color.Gray.copy(alpha = 0.3f),
             focusedContainerColor = Color.White,
             unfocusedContainerColor = Color.White
@@ -404,8 +405,7 @@ fun NoSearchResults(query: String) {
 @Composable
 fun SearchResultList(
     results: List<SearchResult>,
-    navController: NavHostController,
-    onWishlistToggle: (Int) -> Unit
+    navController: NavHostController
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -424,8 +424,7 @@ fun SearchResultList(
         items(results) { result ->
             SearchResultItem(
                 result = result,
-                navController = navController,
-                onWishlistToggle = { onWishlistToggle(result.id) }
+                navController = navController
             )
         }
 
@@ -439,8 +438,7 @@ fun SearchResultList(
 @Composable
 fun SearchResultItem(
     result: SearchResult,
-    navController: NavHostController,
-    onWishlistToggle: () -> Unit
+    navController: NavHostController
 ) {
     Card(
         modifier = Modifier
@@ -464,7 +462,7 @@ fun SearchResultItem(
                     .build(),
                 contentDescription = result.title,
                 modifier = Modifier
-                    .size(60.dp)
+                    .size(80.dp)
                     .clip(RoundedCornerShape(8.dp)),
                 contentScale = ContentScale.Crop
             )
@@ -473,7 +471,7 @@ fun SearchResultItem(
 
             // 책 정보
             Column(
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
                     text = result.title,
@@ -508,23 +506,41 @@ fun SearchResultItem(
                         Spacer(modifier = Modifier.width(4.dp))
 
                         Text(
-                            text = result.rating.toString(),
+                            text = String.format("%.1f", result.rating),
                             fontSize = 12.sp,
                             color = Color.Gray
                         )
 
-                        Spacer(modifier = Modifier.width(4.dp))
-
-                        Text(
-                            text = "(${result.reviewCount})",
-                            fontSize = 12.sp,
-                            color = Color.Gray
-                        )
-
-                        Spacer(modifier = Modifier.width(8.dp))
+                        if (result.reviewCount > 0) {
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "(${result.reviewCount})",
+                                fontSize = 12.sp,
+                                color = Color.Gray
+                            )
+                        }
                     }
                 }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = result.price,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MainColor
+                )
             }
         }
     }
+}
+
+@SuppressLint("ViewModelConstructorInComposable")
+@Preview(showBackground = true)
+@Composable
+fun SearchScreenPreview() {
+    SearchScreen(
+        navController = rememberNavController(),
+        navigationViewModel = NavigationViewModel()
+    )
 }

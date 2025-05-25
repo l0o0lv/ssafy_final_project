@@ -1,5 +1,7 @@
 package com.ssafy.readme.viewmodel
 
+import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -7,10 +9,18 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
+import com.ssafy.readme.data.api.NetworkResult
+import com.ssafy.readme.data.dto.CategoryBookDto
+import com.ssafy.readme.data.local.UserManager
+import com.ssafy.readme.repository.BookLikeRepository
+import com.ssafy.readme.repository.BookRepository
+import com.ssafy.readme.repository.toBookModel // BookRepository의 확장 함수 import
 
-// 검색 결과 데이터 클래스 (네트워크 이미지 포함)
+private const val TAG = "SearchViewModel_Debug"
+
+// 검색 결과 데이터 클래스 (API 응답에 맞게 수정)
 data class SearchResult(
-    val id: Int,
+    val id: Long, // Int -> Long으로 변경
     val title: String,
     val author: String,
     val price: String,
@@ -30,10 +40,17 @@ data class SearchUiState(
     val popularSearches: List<String> = emptyList(),
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
+    val successMessage: String? = null,
     val hasSearched: Boolean = false
 )
 
-class SearchViewModel : ViewModel() {
+class SearchViewModel(
+    private val context: Context? = null
+) : ViewModel() {
+
+    private val bookRepository = BookRepository() // BookRepository 사용
+    private val bookLikeRepository = BookLikeRepository()
+    private val userManager = context?.let { UserManager(it) }
 
     private val _uiState = MutableStateFlow(SearchUiState())
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
@@ -49,6 +66,7 @@ class SearchViewModel : ViewModel() {
                 loadPopularSearches()
                 loadRecentSearches()
             } catch (e: Exception) {
+                Log.e(TAG, "초기 데이터 로드 실패: ${e.message}")
                 _uiState.value = _uiState.value.copy(
                     errorMessage = "초기 데이터 로드 실패: ${e.message}"
                 )
@@ -57,11 +75,11 @@ class SearchViewModel : ViewModel() {
     }
 
     private suspend fun loadPopularSearches() {
-        // TODO: 실제 API 호출
-        // val popularSearches = searchRepository.getPopularSearches()
+        // TODO: 실제 인기 검색어 API 호출
+        // val popularSearches = bookRepository.getPopularSearches()
 
         val mockPopularSearches = listOf(
-            "해리포터", "무라카미 하루키", "미스터리", "자기계발", "경제경영"
+            "소설", "자기계발", "경제경영", "과학", "역사", "심리학"
         )
 
         _uiState.value = _uiState.value.copy(
@@ -71,10 +89,9 @@ class SearchViewModel : ViewModel() {
 
     private suspend fun loadRecentSearches() {
         // TODO: 로컬 저장소에서 최근 검색어 로드
-        // val recentSearches = localRepository.getRecentSearches()
-
+        // SharedPreferences나 Room DB 사용
         val mockRecentSearches = listOf(
-            "소설", "심리학", "데이터분석"
+            "해리포터", "무라카미", "데이터분석"
         )
 
         _uiState.value = _uiState.value.copy(
@@ -90,7 +107,7 @@ class SearchViewModel : ViewModel() {
         )
     }
 
-    // 검색 실행
+    // 검색 실행 (BookRepository 사용)
     fun search(query: String = _uiState.value.searchQuery) {
         if (query.isBlank()) {
             _uiState.value = _uiState.value.copy(
@@ -108,28 +125,43 @@ class SearchViewModel : ViewModel() {
             )
 
             try {
-                // TODO: 실제 검색 API 호출
-                // val results = searchRepository.searchBooks(query)
+                Log.d(TAG, "검색 API 호출 시작: keyword=$query")
 
-                // 검색 지연 시뮬레이션
-                delay(1000)
+                val result = bookRepository.searchBooks(query) // BookRepository의 검색 메서드 사용
 
-                // 임시 검색 결과
-                val mockResults = getMockSearchResults().filter {
-                    it.title.contains(query, ignoreCase = true) ||
-                            it.author.contains(query, ignoreCase = true) ||
-                            it.category.contains(query, ignoreCase = true)
+                when (result) {
+                    is NetworkResult.Success -> {
+                        Log.d(TAG, "검색 API 성공: ${result.data.size}개 결과")
+
+                        // BookRepository의 확장 함수 사용
+                        val searchResults = result.data.map { categoryDto ->
+                            val book = categoryDto.toBookModel() // BookRepository의 확장 함수 사용
+                            book.toSearchResult() // SearchResult로 변환
+                        }
+
+                        _uiState.value = _uiState.value.copy(
+                            isLoading = false,
+                            searchResults = searchResults
+                        )
+
+                        // 검색어를 최근 검색어에 추가
+                        addToRecentSearches(query)
+                    }
+                    is NetworkResult.Error -> {
+                        Log.e(TAG, "검색 API 실패: ${result.message}")
+                        _uiState.value = _uiState.value.copy(
+                            isLoading = false,
+                            searchResults = emptyList(),
+                            errorMessage = result.message
+                        )
+                    }
+                    is NetworkResult.Loading -> {
+                        Log.d(TAG, "검색 API 로딩 중")
+                    }
                 }
 
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    searchResults = mockResults
-                )
-
-                // 검색어를 최근 검색어에 추가
-                addToRecentSearches(query)
-
             } catch (e: Exception) {
+                Log.e(TAG, "검색 실행 중 오류: ${e.message}")
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
                     errorMessage = "검색 중 오류가 발생했습니다: ${e.message}"
@@ -166,7 +198,7 @@ class SearchViewModel : ViewModel() {
         )
 
         // TODO: 로컬 저장소에 저장
-        // localRepository.saveRecentSearches(currentRecent)
+        // SharedPreferences에 저장하는 로직 추가
     }
 
     // 최근 검색어 삭제
@@ -177,7 +209,6 @@ class SearchViewModel : ViewModel() {
         )
 
         // TODO: 로컬 저장소 업데이트
-        // localRepository.saveRecentSearches(updatedRecent)
     }
 
     // 최근 검색어 전체 삭제
@@ -187,29 +218,66 @@ class SearchViewModel : ViewModel() {
         )
 
         // TODO: 로컬 저장소 클리어
-        // localRepository.clearRecentSearches()
     }
 
-    // 찜하기 토글
-    fun toggleWishlist(bookId: Int) {
+    // 찜하기 토글 (실제 API 호출)
+    fun toggleWishlist(bookId: Long) {
         viewModelScope.launch {
             try {
-                // TODO: 실제 API 호출
-                // wishlistRepository.toggleWishlist(bookId)
+                val userId = userManager?.getUserId()
+                if (userId == null) {
+                    Log.e(TAG, "사용자 ID를 찾을 수 없습니다")
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = "로그인이 필요합니다"
+                    )
+                    return@launch
+                }
 
-                val updatedResults = _uiState.value.searchResults.map { result ->
-                    if (result.id == bookId) {
-                        result.copy(isWishlisted = !result.isWishlisted)
-                    } else {
-                        result
+                Log.d(TAG, "찜하기 토글 API 호출: bookId=$bookId, userId=$userId")
+
+                // 현재 찜하기 상태 확인
+                val currentResult = _uiState.value.searchResults.find { it.id == bookId }
+                val isCurrentlyWishlisted = currentResult?.isWishlisted ?: false
+
+                val result = if (isCurrentlyWishlisted) {
+                    // 찜 해제
+                    bookLikeRepository.removeBookLike(bookId, userId)
+                } else {
+                    // 찜 추가
+                    bookLikeRepository.addBookLike(userId, bookId)
+                }
+
+                when (result) {
+                    is NetworkResult.Success -> {
+                        Log.d(TAG, "찜하기 토글 성공: ${result.data}")
+
+                        // UI 상태 업데이트
+                        val updatedResults = _uiState.value.searchResults.map { searchResult ->
+                            if (searchResult.id == bookId) {
+                                searchResult.copy(isWishlisted = !isCurrentlyWishlisted)
+                            } else {
+                                searchResult
+                            }
+                        }
+
+                        _uiState.value = _uiState.value.copy(
+                            searchResults = updatedResults,
+                            successMessage = result.data
+                        )
+                    }
+                    is NetworkResult.Error -> {
+                        Log.e(TAG, "찜하기 토글 실패: ${result.message}")
+                        _uiState.value = _uiState.value.copy(
+                            errorMessage = result.message
+                        )
+                    }
+                    is NetworkResult.Loading -> {
+                        Log.d(TAG, "찜하기 토글 중...")
                     }
                 }
 
-                _uiState.value = _uiState.value.copy(
-                    searchResults = updatedResults
-                )
-
             } catch (e: Exception) {
+                Log.e(TAG, "찜하기 처리 중 오류: ${e.message}")
                 _uiState.value = _uiState.value.copy(
                     errorMessage = "찜하기 처리 중 오류가 발생했습니다: ${e.message}"
                 )
@@ -217,7 +285,15 @@ class SearchViewModel : ViewModel() {
         }
     }
 
-    // 에러 메시지 클리어
+    // 메시지 클리어
+    fun clearMessage() {
+        _uiState.value = _uiState.value.copy(
+            errorMessage = null,
+            successMessage = null
+        )
+    }
+
+    // 에러 메시지만 클리어 (기존 메서드 유지)
     fun clearErrorMessage() {
         _uiState.value = _uiState.value.copy(errorMessage = null)
     }
@@ -249,86 +325,19 @@ class SearchViewModel : ViewModel() {
         )
     }
 
-    // 임시 검색 결과 데이터
-    private fun getMockSearchResults(): List<SearchResult> {
-        return listOf(
-            SearchResult(
-                id = 1,
-                title = "해리 포터와 마법사의 돌",
-                author = "J.K. 롤링",
-                price = "15,000원",
-                imageUrl = "https://image.yes24.com/goods/65656395/XL",
-                rating = 4.8f,
-                reviewCount = 1250,
-                category = "소설",
-                description = "마법사 해리 포터의 모험이 시작되는 첫 번째 이야기"
-            ),
-            SearchResult(
-                id = 2,
-                title = "해리 포터와 비밀의 방",
-                author = "J.K. 롤링",
-                price = "15,000원",
-                imageUrl = "https://image.yes24.com/goods/65656396/XL",
-                rating = 4.7f,
-                reviewCount = 980,
-                category = "소설",
-                description = "호그와트에 숨겨진 비밀의 방을 둘러싼 모험"
-            ),
-            SearchResult(
-                id = 3,
-                title = "해변의 카프카",
-                author = "무라카미 하루키",
-                price = "16,500원",
-                imageUrl = "https://image.yes24.com/goods/90604616/XL",
-                rating = 4.5f,
-                reviewCount = 756,
-                category = "소설",
-                description = "현실과 환상이 교차하는 신비로운 이야기"
-            ),
-            SearchResult(
-                id = 4,
-                title = "1984",
-                author = "조지 오웰",
-                price = "14,000원",
-                imageUrl = "https://image.yes24.com/goods/90142166/XL",
-                rating = 4.9f,
-                reviewCount = 2340,
-                category = "소설",
-                description = "전체주의 사회를 그린 디스토피아 소설의 걸작"
-            ),
-            SearchResult(
-                id = 5,
-                title = "데미안",
-                author = "헤르만 헤세",
-                price = "13,500원",
-                imageUrl = "https://image.yes24.com/goods/86932943/XL",
-                rating = 4.6f,
-                reviewCount = 1890,
-                category = "소설",
-                description = "성장과 자아 발견의 과정을 그린 성장소설"
-            ),
-            SearchResult(
-                id = 6,
-                title = "심리학 개론",
-                author = "김영호",
-                price = "25,000원",
-                imageUrl = "https://image.yes24.com/goods/102341779/XL",
-                rating = 4.3f,
-                reviewCount = 432,
-                category = "심리학",
-                description = "인간 심리의 기초부터 응용까지 다룬 교과서"
-            ),
-            SearchResult(
-                id = 7,
-                title = "데이터 분석 입문",
-                author = "박데이터",
-                price = "28,000원",
-                imageUrl = "https://image.yes24.com/goods/108947759/XL",
-                rating = 4.4f,
-                reviewCount = 567,
-                category = "컴퓨터/IT",
-                description = "파이썬을 활용한 데이터 분석 기초서"
-            )
+    // Book 도메인 모델을 SearchResult로 변환하는 확장 함수
+    private fun Book.toSearchResult(): SearchResult {
+        return SearchResult(
+            id = this.id,
+            title = this.title,
+            author = this.author,
+            price = this.price,
+            imageUrl = this.imageUrl,
+            rating = this.rating,
+            reviewCount = this.reviewCount,
+            category = this.category,
+            description = this.description,
+            isWishlisted = this.isWishlisted
         )
     }
 }

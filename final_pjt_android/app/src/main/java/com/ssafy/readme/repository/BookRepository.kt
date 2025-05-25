@@ -181,6 +181,29 @@ class BookRepository {
         }
     }
 
+    // 책 검색
+    suspend fun searchBooks(keyword: String): NetworkResult<List<CategoryBookDto>> {
+        return try {
+            val response = apiService.searchBooks(keyword)
+
+            if (response.isSuccessful) {
+                val body = response.body()
+                if (body != null) {
+                    NetworkResult.Success(body)
+                } else {
+                    NetworkResult.Error("검색 결과 데이터가 비어있습니다")
+                }
+            } else {
+                NetworkResult.Error(
+                    "HTTP ${response.code()}: ${response.message()}",
+                    response.code()
+                )
+            }
+        } catch (e: Exception) {
+            NetworkResult.Error(e.message ?: "검색 중 오류가 발생했습니다")
+        }
+    }
+
 
 
     // DTO를 도메인 모델로 변환하는 확장 함수들

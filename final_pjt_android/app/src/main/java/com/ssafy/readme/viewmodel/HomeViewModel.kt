@@ -8,6 +8,8 @@ import android.util.Log
 import com.ssafy.readme.R
 import com.ssafy.readme.repository.BookRepository
 import com.ssafy.readme.data.api.NetworkResult
+import com.ssafy.readme.data.dto.BestSellerDto
+import com.ssafy.readme.data.dto.RecommendBookDto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -370,7 +372,7 @@ class HomeViewModel(
     }
 
     // DTO를 도메인 모델로 변환하는 확장 함수들
-    private fun com.ssafy.readme.data.dto.BestSellerDto.toBookModel(): Book {
+    private fun BestSellerDto.toBookModel(): Book {
         return Book(
             id = this.bookId,
             title = this.title,
@@ -388,7 +390,7 @@ class HomeViewModel(
         )
     }
 
-    private fun com.ssafy.readme.data.dto.RecommendBookDto.toBookModel(): Book {
+    private fun RecommendBookDto.toBookModel(): Book {
         // 날짜 포맷 변환 (2025-05-24 -> 2025년 05월 24일)
         val formattedDate = try {
             val parts = this.publishedDate.split("-")

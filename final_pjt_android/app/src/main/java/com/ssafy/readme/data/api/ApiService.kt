@@ -73,6 +73,12 @@ interface ApiService {
         @Path("sort") sort: String
     ): Response<List<CategoryBookDto>>
 
+    // 책 검색
+    @GET("book/search/{keyword}")
+    suspend fun searchBooks(
+        @Path("keyword") keyword: String
+    ): Response<List<CategoryBookDto>>
+
     // ================================
     // 장바구니 관련 API
     // ================================
