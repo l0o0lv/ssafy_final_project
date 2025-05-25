@@ -12,4 +12,6 @@ public interface ShoppingCartRepsitory extends JpaRepository<ShoppingCartEntity,
     List<ShoppingCartEntity> findAllByUserId(Long userId);
 
     Optional<ShoppingCartEntity> findByUserIdAndBookId(Long id, Long id1);
+
+    void deleteAllByUserId(Long userId);
 }
