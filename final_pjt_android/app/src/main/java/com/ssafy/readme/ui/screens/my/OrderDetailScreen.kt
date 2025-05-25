@@ -10,49 +10,37 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.ssafy.readme.ui.theme.MainColor
-
-data class OrderDetail(
-    val orderNumber: String,
-    val orderDate: String,
-    val items: List<OrderItem>,
-    val subtotal: Int,
-    val discountAmount: Int,
-    val totalAmount: Int,
-    val shippingInfo: ShippingInfo
-)
-
-data class OrderItem(
-    val id: Int,
-    val title: String,
-    val author: String,
-    val publisher: String,
-    val quantity: Int,
-    val price: Int,
-    val backgroundColor: Color = Color.Gray
-)
-
-data class ShippingInfo(
-    val receiverName: String,
-    val phone: String,
-    val address: String,
-    val detailAddress: String,
-    val zipCode: String
-)
+import com.ssafy.readme.viewmodel.OrderDetailViewModel
+import com.ssafy.readme.viewmodel.OrderDetail
+import com.ssafy.readme.viewmodel.OrderItem
+import com.ssafy.readme.viewmodel.ShippingInfo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OrderDetailScreen(
-    orderId: String = "20250518123456678",
-    onBackClick: () -> Unit = {}
+    orderId: String = "1",
+    onBackClick: () -> Unit = {},
+    orderDetailViewModel: OrderDetailViewModel = viewModel()
 ) {
-    val orderDetail = getSampleOrderDetail(orderId)
+    val uiState by orderDetailViewModel.uiState.collectAsState()
+
+    // 화면 진입 시 주문 상세 정보 로드
+    LaunchedEffect(orderId) {
+        orderDetailViewModel.loadOrderDetail(orderId)
+    }
 
     Column(
         modifier = Modifier
@@ -83,32 +71,64 @@ fun OrderDetailScreen(
             )
         )
 
-        // 스크롤 가능한 콘텐츠
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(20.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
-        ) {
-            item {
-                // 주문 정보
-                OrderInfoSection(orderDetail = orderDetail)
+        when {
+            uiState.isLoading -> {
+                // 로딩 상태
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = MainColor)
+                }
             }
+            uiState.orderDetail != null -> {
+                // 스크롤 가능한 콘텐츠
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(24.dp)
+                ) {
+                    item {
+                        // 주문 정보
+                        OrderInfoSection(orderDetail = uiState.orderDetail!!)
+                    }
 
-            item {
-                // 주문 상품
-                OrderItemsSection(items = orderDetail.items)
-            }
+                    item {
+                        // 주문 상품
+                        OrderItemsSection(items = uiState.orderDetail!!.items)
+                    }
 
-            item {
-                // 결제 금액
-                PaymentAmountSection(orderDetail = orderDetail)
-            }
+                    item {
+                        // 결제 금액
+                        PaymentAmountSection(orderDetail = uiState.orderDetail!!)
+                    }
 
-            item {
-                // 배송지 정보
-                ShippingInfoSection(shippingInfo = orderDetail.shippingInfo)
+                    item {
+                        // 배송지 정보
+                        ShippingInfoSection(shippingInfo = uiState.orderDetail!!.shippingInfo)
+                    }
+                }
             }
         }
+    }
+
+    // 에러 메시지 다이얼로그
+    if (uiState.errorMessage != null) {
+        AlertDialog(
+            onDismissRequest = { orderDetailViewModel.clearErrorMessage() },
+            title = { Text("알림") },
+            text = { Text(uiState.errorMessage!!) },
+            confirmButton = {
+                TextButton(onClick = { orderDetailViewModel.clearErrorMessage() }) {
+                    Text("확인")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { orderDetailViewModel.refreshOrderDetail(orderId) }) {
+                    Text("다시 시도")
+                }
+            }
+        )
     }
 }
 
@@ -178,23 +198,38 @@ fun OrderItemCard(item: OrderItem) {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // 책 이미지
-        Box(
-            modifier = Modifier
-                .size(60.dp)
-                .background(
-                    item.backgroundColor,
-                    RoundedCornerShape(6.dp)
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = item.title.take(3),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.White,
-                textAlign = TextAlign.Center
+        // 책 이미지 (네트워크 이미지)
+        if (item.imageUrl.isNotBlank()) {
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(item.imageUrl)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = item.title,
+                modifier = Modifier
+                    .size(60.dp)
+                    .clip(RoundedCornerShape(6.dp)),
+                contentScale = ContentScale.Crop
             )
+        } else {
+            // 기본 이미지
+            Box(
+                modifier = Modifier
+                    .size(60.dp)
+                    .background(
+                        Color.Gray.copy(alpha = 0.3f),
+                        RoundedCornerShape(6.dp)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = item.title.take(2),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Gray,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
 
         // 책 정보
@@ -225,13 +260,28 @@ fun OrderItemCard(item: OrderItem) {
             )
         }
 
-        // 가격
-        Text(
-            text = "${String.format("%,d", item.price)}원",
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Medium,
-            color = Color.Black
-        )
+        // 가격 정보
+        Column(
+            horizontalAlignment = Alignment.End
+        ) {
+            // 할인된 가격 표시
+            if (item.salePrice != item.unitPrice) {
+                Text(
+                    text = "${String.format("%,d", item.unitPrice)}원",
+                    fontSize = 12.sp,
+                    color = Color.Gray,
+                    textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+            }
+
+            Text(
+                text = "${String.format("%,d", item.totalSalePrice)}원",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color.Black
+            )
+        }
     }
 }
 
@@ -342,40 +392,10 @@ fun ShippingInfoSection(shippingInfo: ShippingInfo) {
         Spacer(modifier = Modifier.height(12.dp))
 
         // 주소
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Top,
-//            crossAxisAlignment = Alignment.Top
-        ) {
-            Text(
-                text = "주소",
-                fontSize = 14.sp,
-                color = Color.Gray,
-                modifier = Modifier.width(60.dp)
-            )
-
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(
-                    text = "(${shippingInfo.zipCode}) ${shippingInfo.address}",
-                    fontSize = 14.sp,
-                    color = Color.Black,
-                    fontWeight = FontWeight.Medium,
-                    lineHeight = 18.sp
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = shippingInfo.detailAddress,
-                    fontSize = 14.sp,
-                    color = Color.Black,
-                    fontWeight = FontWeight.Medium,
-                    lineHeight = 18.sp
-                )
-            }
-        }
+        InfoRow(
+            label = "주소",
+            value = shippingInfo.address
+        )
     }
 }
 
@@ -402,53 +422,6 @@ fun InfoRow(
             modifier = Modifier.weight(1f)
         )
     }
-}
-
-// 샘플 데이터
-private fun getSampleOrderDetail(orderId: String): OrderDetail {
-    return OrderDetail(
-        orderNumber = orderId,
-        orderDate = "2025.05.18",
-        items = listOf(
-            OrderItem(
-                id = 1,
-                title = "바쁘고 힘든 사람이라니",
-                author = "마기꾸이밤",
-                publisher = "위북출판",
-                quantity = 1,
-                price = 18000,
-                backgroundColor = Color(0xFF8B5CF6)
-            ),
-            OrderItem(
-                id = 2,
-                title = "우리들을 행복한 시간",
-                author = "춤쟁이",
-                publisher = "혜문책방",
-                quantity = 1,
-                price = 15000,
-                backgroundColor = Color(0xFF06B6D4)
-            ),
-            OrderItem(
-                id = 3,
-                title = "시간의 책예",
-                author = "김명진",
-                publisher = "한명문화출판",
-                quantity = 1,
-                price = 12000,
-                backgroundColor = Color(0xFF10B981)
-            )
-        ),
-        subtotal = 45000,
-        discountAmount = 2000,
-        totalAmount = 46000,
-        shippingInfo = ShippingInfo(
-            receiverName = "김아연",
-            phone = "010-1234-5678",
-            address = "서울시 강남구 테헤란로 123",
-            detailAddress = "강남타워빌 101동 1502호",
-            zipCode = "06134"
-        )
-    )
 }
 
 @Preview(showBackground = true)

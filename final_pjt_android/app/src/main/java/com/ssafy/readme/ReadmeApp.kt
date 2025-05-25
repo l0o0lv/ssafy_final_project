@@ -24,6 +24,7 @@ import com.ssafy.readme.viewmodel.BookListViewModel
 import com.ssafy.readme.viewmodel.CartViewModel
 import com.ssafy.readme.viewmodel.HomeViewModel
 import com.ssafy.readme.viewmodel.LikeViewModel
+import com.ssafy.readme.viewmodel.OrderDetailViewModel
 import com.ssafy.readme.viewmodel.ReviewViewModel
 
 
@@ -218,11 +219,15 @@ fun ReadmeApp(navController: NavHostController) {
                 arguments = listOf(navArgument("orderId") { type = NavType.StringType })
             ) { backStackEntry ->
                 val orderId = backStackEntry.arguments?.getString("orderId")
+                val orderDetailViewModel: OrderDetailViewModel = remember {
+                    OrderDetailViewModel(context = context.applicationContext)
+                }
                 OrderDetailScreen(
                     orderId = orderId ?: "",
                     onBackClick = {
                         navController.popBackStack()
-                    }
+                    },
+                    orderDetailViewModel = orderDetailViewModel
                 )
             }
 

@@ -31,6 +31,12 @@ interface ApiService {
         @Path("userId") userId: Long
     ): Response<List<OrderResponse>>
 
+    // 주문 상세 조회
+    @GET("order/detail/{orderId}")
+    suspend fun getOrderDetail(
+        @Path("orderId") orderId: Long
+    ): Response<OrderDetailResponse>
+
     // ================================
     // 책 관련 API
     // ================================

@@ -104,6 +104,66 @@ data class OrderResponse(
     val delivered: Boolean
 )
 
+// 주문 상세 조회 응답 DTO
+data class OrderDetailResponse(
+    @SerializedName("orderId")
+    val orderId: Int,
+
+    @SerializedName("orderDate")
+    val orderDate: String,
+
+    @SerializedName("books")
+    val books: List<OrderBookDto>,
+
+    @SerializedName("totalPrice")
+    val totalPrice: Int,
+
+    @SerializedName("discountAmount")
+    val discountAmount: Int,
+
+    @SerializedName("totalSalePrice")
+    val totalSalePrice: Int,
+
+    @SerializedName("buyerName")
+    val buyerName: String,
+
+    @SerializedName("buyerPhoneNum")
+    val buyerPhoneNum: String,
+
+    @SerializedName("buyerAddress")
+    val buyerAddress: String
+)
+
+// 주문 책 정보 DTO
+data class OrderBookDto(
+    @SerializedName("title")
+    val title: String,
+
+    @SerializedName("author")
+    val author: String,
+
+    @SerializedName("publisher")
+    val publisher: String,
+
+    @SerializedName("imgUrl")
+    val imgUrl: String,
+
+    @SerializedName("quantity")
+    val quantity: Int,
+
+    @SerializedName("unitPrice")
+    val unitPrice: Int,
+
+    @SerializedName("salePrice")
+    val salePrice: Int,
+
+    @SerializedName("totalPrice")
+    val totalPrice: Int,
+
+    @SerializedName("totalSalePrice")
+    val totalSalePrice: Int
+)
+
 // 사용자 정보 DTO
 data class UserInfo(
     @SerializedName("id")

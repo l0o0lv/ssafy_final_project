@@ -2,6 +2,7 @@ package com.ssafy.readme.repository
 
 import com.ssafy.readme.data.api.NetworkModule
 import com.ssafy.readme.data.api.NetworkResult
+import com.ssafy.readme.data.dto.OrderDetailResponse
 import com.ssafy.readme.data.dto.UserInfoResponse
 import com.ssafy.readme.data.dto.OrderResponse
 import com.ssafy.readme.viewmodel.UserInfo
@@ -54,6 +55,29 @@ class UserRepository {
             }
         } catch (e: Exception) {
             NetworkResult.Error(e.message ?: "주문 내역 조회 중 오류가 발생했습니다")
+        }
+    }
+
+    // 주문 상세 조회
+    suspend fun getOrderDetail(orderId: Long): NetworkResult<OrderDetailResponse> {
+        return try {
+            val response = apiService.getOrderDetail(orderId)
+
+            if (response.isSuccessful) {
+                val body = response.body()
+                if (body != null) {
+                    NetworkResult.Success(body)
+                } else {
+                    NetworkResult.Error("주문 상세 데이터가 비어있습니다")
+                }
+            } else {
+                NetworkResult.Error(
+                    "HTTP ${response.code()}: ${response.message()}",
+                    response.code()
+                )
+            }
+        } catch (e: Exception) {
+            NetworkResult.Error(e.message ?: "주문 상세 조회 중 오류가 발생했습니다")
         }
     }
 
