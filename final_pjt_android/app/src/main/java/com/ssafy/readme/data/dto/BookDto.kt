@@ -25,6 +25,7 @@ data class CategoryBookDto(
 
 
 
+
 // 책 목록 응답 DTO
 data class BookDto(
     @SerializedName("id")
@@ -252,11 +253,14 @@ data class ReviewDto(
 // 리뷰 작성 요청 DTO
 data class CreateReviewRequest(
     @SerializedName("bookId")
-    val bookId: Long, // Int -> Long
+    val bookId: Long,
 
-    @SerializedName("rating")
-    val rating: Int,
+    @SerializedName("userId")
+    val userId: Long,
 
     @SerializedName("content")
-    val content: String
+    val content: String,
+
+    @SerializedName("rating")
+    val rating: Int
 )

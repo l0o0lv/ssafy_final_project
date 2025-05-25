@@ -150,6 +150,37 @@ class BookRepository {
         }
     }
 
+    // 리뷰 작성 (200 OK 응답만 확인)
+    suspend fun createReview(
+        bookId: Long,
+        userId: Long,
+        content: String,
+        rating: Int
+    ): NetworkResult<String> {
+        return try {
+            val request = CreateReviewRequest(
+                bookId = bookId,
+                userId = userId,
+                content = content,
+                rating = rating
+            )
+
+            val response = apiService.createReview(request)
+
+            if (response.isSuccessful) {
+                // 200 OK 응답이면 성공
+                NetworkResult.Success("리뷰가 성공적으로 등록되었습니다")
+            } else {
+                NetworkResult.Error(
+                    "HTTP ${response.code()}: ${response.message()}",
+                    response.code()
+                )
+            }
+        } catch (e: Exception) {
+            NetworkResult.Error(e.message ?: "리뷰 작성 중 오류가 발생했습니다")
+        }
+    }
+
 
 
     // DTO를 도메인 모델로 변환하는 확장 함수들
@@ -170,6 +201,8 @@ class BookRepository {
             isAvailable = this.isAvailable
         )
     }
+
+
 
     // 리뷰 DTO를 도메인 모델로 변환
     fun ReviewDto.toDomainModel(): ReviewDetail {

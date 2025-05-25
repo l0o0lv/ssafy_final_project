@@ -138,12 +138,12 @@ interface ApiService {
     suspend fun getBookReviews(
         @Path("bookId") bookId: Long
     ): Response<List<ReviewDto>>
-//
-//    // 리뷰 작성
-//    @POST("reviews")
-//    suspend fun createReview(
-//        @Body request: CreateReviewRequest
-//    ): Response<ApiResponse<ReviewDto>>
+
+    // 리뷰 작성 (응답 본문 없음, 200 OK만 반환)
+    @POST("review")
+    suspend fun createReview(
+        @Body request: CreateReviewRequest
+    ): Response<ResponseBody>
 //
 //    // 리뷰 삭제
 //    @DELETE("reviews/{reviewId}")

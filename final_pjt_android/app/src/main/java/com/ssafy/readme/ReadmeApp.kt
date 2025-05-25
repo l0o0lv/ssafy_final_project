@@ -121,7 +121,10 @@ fun ReadmeApp(navController: NavHostController) {
 
             // 메인 화면 (바텀 네비게이션 포함)
             composable(Screen.MainScreen.route) {
-                MainScreenWithBottomNav(navController = navController, context = context.applicationContext)
+                MainScreenWithBottomNav(
+                    navController = navController,
+                    context = context.applicationContext
+                )
             }
 
             // 오늘의 추천 화면 (바텀 네비게이션 없음)
@@ -186,7 +189,10 @@ fun ReadmeApp(navController: NavHostController) {
                 }
                 val likeViewModel: LikeViewModel = viewModel()
                 val cartViewModel: CartViewModel = viewModel()
-                val reviewViewModel: ReviewViewModel = viewModel()
+                val reviewViewModel: ReviewViewModel = remember {
+                    ReviewViewModel(context = context.applicationContext)
+                }
+
 
                 BookDetailScreen(
                     bookId = bookId, // Long 타입으로 전달

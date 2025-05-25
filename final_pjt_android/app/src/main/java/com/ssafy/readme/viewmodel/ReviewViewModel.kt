@@ -1,5 +1,6 @@
 package com.ssafy.readme.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -9,6 +10,8 @@ import kotlinx.coroutines.launch
 import android.util.Log
 import com.ssafy.readme.repository.BookRepository
 import com.ssafy.readme.data.api.NetworkResult
+import com.ssafy.readme.data.dto.ReviewDto
+import com.ssafy.readme.data.local.UserManager
 
 private const val TAG = "ReviewViewModel_Debug"
 
@@ -21,17 +24,21 @@ data class ReviewDetail(
     val content: String
 )
 
-// 리뷰 UI 상태
+// 리뷰 UI 상태 (리뷰 작성 상태 추가)
 data class ReviewUiState(
     val reviews: List<ReviewDetail> = emptyList(),
     val isLoading: Boolean = false,
-    val errorMessage: String? = null
+    val isSubmitting: Boolean = false, // 리뷰 작성 중 상태
+    val errorMessage: String? = null,
+    val successMessage: String? = null // 성공 메시지 추가
 )
 
 class ReviewViewModel(
+    private val context: Context? = null,
     private val bookRepository: BookRepository = BookRepository()
 ) : ViewModel() {
 
+    private val userManager = context?.let { UserManager(it) }
     private val _uiState = MutableStateFlow(ReviewUiState())
     val uiState: StateFlow<ReviewUiState> = _uiState.asStateFlow()
 
@@ -59,8 +66,7 @@ class ReviewViewModel(
                     }
                     is NetworkResult.Error -> {
                         Log.e(TAG, "리뷰 API 실패: ${result.message}")
-                        // API 실패 시 목 데이터로 폴백
-                        loadMockReviews()
+
                     }
                     is NetworkResult.Loading -> {
                         Log.d(TAG, "리뷰 API 로딩 중")
@@ -69,46 +75,82 @@ class ReviewViewModel(
 
             } catch (e: Exception) {
                 Log.e(TAG, "리뷰 로드 실패 - 목 데이터로 폴백: ${e.message}")
-                loadMockReviews()
+
             }
         }
     }
 
-    // 목 데이터 로드 (API 실패 시 사용)
-    private fun loadMockReviews() {
-        val mockReviews = listOf(
-            ReviewDetail(
-                id = 1L,
-                reviewer = "행복한독서",
-                date = "2024.03.19",
-                rating = 5,
-                content = "정말로 좋은 책입니다. 생각에 대한 깊이 있는 성찰을 할 수 있었고, 일상에서 놓치기 쉬운 부분들을 다시 한번 돌아볼 수 있는 계기가 되었습니다."
-            ),
-            ReviewDetail(
-                id = 2L,
-                reviewer = "책사랑",
-                date = "2024.03.18",
-                rating = 4,
-                content = "현대 사회에서 자신만의 사고를 가지는 일이 얼마나 중요한지 다시 한번 느끼게 해주는 책입니다. 철학적이면서도 실용적인 내용이 인상적이었습니다."
-            ),
-            ReviewDetail(
-                id = 3L,
-                reviewer = "철학탐구자",
-                date = "2024.03.17",
-                rating = 5,
-                content = "사고의 깊이와 철학적 통찰이 돋보이는 작품입니다. 생각하는 것에 대해 생각해보는 메타 인지의 중요성을 일깨워주는 좋은 책입니다."
+    // 리뷰 작성
+    fun submitReview(bookId: Long, rating: Int, content: String) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isSubmitting = true,
+                errorMessage = null,
+                successMessage = null
             )
-        )
 
-        _uiState.value = _uiState.value.copy(
-            isLoading = false,
-            reviews = mockReviews
-        )
+            try {
+                // UserManager에서 userId 가져오기
+                val userId = userManager?.getUserId()
+                if (userId == null) {
+                    Log.e(TAG, "사용자 ID를 찾을 수 없습니다")
+                    _uiState.value = _uiState.value.copy(
+                        isSubmitting = false,
+                        errorMessage = "로그인이 필요합니다"
+                    )
+                    return@launch
+                }
+
+                Log.d(TAG, "리뷰 작성 API 호출: bookId=$bookId, userId=$userId, rating=$rating")
+
+                val result = bookRepository.createReview(bookId, userId, content, rating)
+
+                when (result) {
+                    is NetworkResult.Success -> {
+                        Log.d(TAG, "리뷰 작성 성공: ${result.data}")
+
+                        _uiState.value = _uiState.value.copy(
+                            isSubmitting = false,
+                            successMessage = result.data // 성공 메시지
+                        )
+
+                        // 리뷰 작성 후 목록 새로고침
+                        loadBookReviews(bookId)
+                    }
+                    is NetworkResult.Error -> {
+                        Log.e(TAG, "리뷰 작성 실패: ${result.message}")
+                        _uiState.value = _uiState.value.copy(
+                            isSubmitting = false,
+                            errorMessage = result.message
+                        )
+                    }
+                    is NetworkResult.Loading -> {
+                        Log.d(TAG, "리뷰 작성 중...")
+                    }
+                }
+
+            } catch (e: Exception) {
+                Log.e(TAG, "리뷰 작성 중 오류: ${e.message}")
+                _uiState.value = _uiState.value.copy(
+                    isSubmitting = false,
+                    errorMessage = "리뷰 작성 중 오류가 발생했습니다: ${e.message}"
+                )
+            }
+        }
     }
+
 
     // 리뷰 새로고침
     fun refreshReviews(bookId: Long) {
         loadBookReviews(bookId)
+    }
+
+    // 메시지 클리어
+    fun clearMessage() {
+        _uiState.value = _uiState.value.copy(
+            errorMessage = null,
+            successMessage = null
+        )
     }
 
     // 에러 메시지 클리어
@@ -117,7 +159,7 @@ class ReviewViewModel(
     }
 
     // DTO를 도메인 모델로 변환하는 확장 함수
-    private fun com.ssafy.readme.data.dto.ReviewDto.toDomainModel(): ReviewDetail {
+    private fun ReviewDto.toDomainModel(): ReviewDetail {
         // 날짜 포맷 변환 (2025-05-24 -> 2025.05.24)
         val formattedDate = try {
             this.createdAt.replace("-", ".")

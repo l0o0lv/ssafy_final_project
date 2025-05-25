@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.ssafy.readme.ui.LoadingProgress
 import com.ssafy.readme.ui.screens.shop.QuantitySelector
 import com.ssafy.readme.ui.theme.MainColor
 import com.ssafy.readme.viewmodel.BookDetailViewModel
@@ -37,6 +39,7 @@ import com.ssafy.readme.viewmodel.CartViewModel
 import com.ssafy.readme.viewmodel.ReviewViewModel
 import com.ssafy.readme.viewmodel.BookDetail
 import com.ssafy.readme.viewmodel.ReviewDetail
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,7 +51,7 @@ fun BookDetailScreen(
     bookDetailViewModel: BookDetailViewModel = viewModel(),
     likeViewModel: LikeViewModel = viewModel(),
     cartViewModel: CartViewModel = viewModel(),
-    reviewViewModel: ReviewViewModel = viewModel() // ReviewViewModel 추가
+    reviewViewModel: ReviewViewModel = viewModel()
 ) {
     val bookUiState by bookDetailViewModel.uiState.collectAsState()
     val reviewUiState by reviewViewModel.uiState.collectAsState()
@@ -60,14 +63,18 @@ fun BookDetailScreen(
     }
 
     // 성공/에러 메시지 표시
-    LaunchedEffect(bookUiState.successMessage, bookUiState.errorMessage) {
+    LaunchedEffect(bookUiState.successMessage) {
         bookUiState.successMessage?.let {
-            // TODO: 스낵바 또는 토스트 메시지 표시
+            // 성공 메시지는 2초 후 자동으로 사라짐
+            delay(2000)
             bookDetailViewModel.clearMessage()
         }
+    }
+
+    LaunchedEffect(bookUiState.errorMessage) {
         bookUiState.errorMessage?.let {
-            // TODO: 에러 메시지 표시
-            bookDetailViewModel.clearMessage()
+            // 에러 메시지는 즉시 처리 (AlertDialog로 표시됨)
+            // clearMessage는 사용자가 다이얼로그 버튼을 누를 때 호출됨
         }
     }
 
@@ -76,7 +83,7 @@ fun BookDetailScreen(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
-            CircularProgressIndicator(color = MainColor)
+            LoadingProgress()
         }
         return
     }
@@ -133,8 +140,40 @@ fun BookDetailScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
+                // 성공 메시지 표시 (상단에 표시)
+                if (bookUiState.successMessage != null) {
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E8)),
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.CheckCircle,
+                                    contentDescription = "성공",
+                                    tint = Color(0xFF2E7D32),
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = bookUiState.successMessage!!,
+                                    fontSize = 14.sp,
+                                    color = Color(0xFF2E7D32),
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                }
+
                 item {
-                    // 책 이미지와 기본 정보 (출판사, 출간일 정보 추가)
+                    // 책 이미지와 기본 정보
                     BookInfoSection(book = book)
                 }
 
@@ -192,17 +231,19 @@ fun BookDetailScreen(
                 }
 
                 item {
-                    // 리뷰 섹션 (ReviewViewModel의 데이터 사용)
+                    // 리뷰 섹션
                     ReviewSection(
                         book = book,
                         reviews = reviewUiState.reviews,
                         isReviewLoading = reviewUiState.isLoading,
+                        isReviewSubmitting = reviewUiState.isSubmitting,
                         reviewErrorMessage = reviewUiState.errorMessage,
+                        reviewSuccessMessage = reviewUiState.successMessage,
                         onRefreshReviews = { reviewViewModel.refreshReviews(bookId) },
                         onSubmitReview = { rating, reviewText ->
-                            // TODO: 실제 리뷰 작성 API 구현 후 추가
-                            // reviewViewModel.submitReview(bookId, rating, reviewText)
-                        }
+                            reviewViewModel.submitReview(bookId, rating, reviewText)
+                        },
+                        onClearReviewMessage = { reviewViewModel.clearMessage() }
                     )
                 }
             }
@@ -355,10 +396,21 @@ fun ReviewSection(
     book: BookDetail,
     reviews: List<ReviewDetail>,
     isReviewLoading: Boolean,
+    isReviewSubmitting: Boolean,
     reviewErrorMessage: String?,
+    reviewSuccessMessage: String?,
     onRefreshReviews: () -> Unit,
-    onSubmitReview: (Int, String) -> Unit
+    onSubmitReview: (Int, String) -> Unit,
+    onClearReviewMessage: () -> Unit
 ) {
+    // 성공 메시지 자동 사라짐
+    LaunchedEffect(reviewSuccessMessage) {
+        if (reviewSuccessMessage != null) {
+            kotlinx.coroutines.delay(2000)
+            onClearReviewMessage()
+        }
+    }
+
     Column {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -379,6 +431,23 @@ fun ReviewSection(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
+
+        // 성공 메시지 표시
+        if (reviewSuccessMessage != null) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E8)),
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Text(
+                    text = reviewSuccessMessage,
+                    fontSize = 14.sp,
+                    color = Color(0xFF2E7D32),
+                    modifier = Modifier.padding(12.dp)
+                )
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+        }
 
         // 평점 요약
         Row(
@@ -454,7 +523,8 @@ fun ReviewSection(
 
             ReviewButton(
                 book = book,
-                onSubmitReview = onSubmitReview
+                onSubmitReview = onSubmitReview,
+                isSubmitting = isReviewSubmitting
             )
         }
 
@@ -526,23 +596,33 @@ fun ReviewSection(
 @Composable
 fun ReviewButton(
     book: BookDetail,
-    onSubmitReview: (Int, String) -> Unit
+    onSubmitReview: (Int, String) -> Unit,
+    isSubmitting: Boolean = false
 ) {
     var showDialog by remember { mutableStateOf(false) }
 
     Button(
         onClick = { showDialog = true },
+        enabled = !isSubmitting,
         colors = ButtonDefaults.buttonColors(
-            containerColor = MainColor
+            containerColor = MainColor,
+            disabledContainerColor = Color.Gray
         ),
         shape = RoundedCornerShape(8.dp),
         modifier = Modifier.height(40.dp)
     ) {
-        Text(
-            text = "리뷰 쓰기",
-            fontSize = 12.sp,
-            color = Color.White
-        )
+        if (isSubmitting) {
+            CircularProgressIndicator(
+                color = Color.White,
+                modifier = Modifier.size(16.dp)
+            )
+        } else {
+            Text(
+                text = "리뷰 쓰기",
+                fontSize = 12.sp,
+                color = Color.White
+            )
+        }
     }
 
     if (showDialog) {
@@ -552,7 +632,8 @@ fun ReviewButton(
                 onSubmitReview(rating, reviewText)
                 showDialog = false
             },
-            book = book
+            book = book,
+            isSubmitting = isSubmitting
         )
     }
 }
@@ -561,12 +642,13 @@ fun ReviewButton(
 fun ReviewDialog(
     onDismiss: () -> Unit,
     onSubmit: (Int, String) -> Unit,
-    book: BookDetail
+    book: BookDetail,
+    isSubmitting: Boolean = false
 ) {
     var rating by remember { mutableStateOf(0) }
     var reviewText by remember { mutableStateOf("") }
 
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(onDismissRequest = if (isSubmitting) { {} } else onDismiss) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -618,7 +700,7 @@ fun ReviewDialog(
                                 tint = if (starNumber <= rating) Color(0xFFFFD700) else Color.Gray,
                                 modifier = Modifier
                                     .size(24.dp)
-                                    .clickable { rating = starNumber }
+                                    .clickable(enabled = !isSubmitting) { rating = starNumber }
                             )
                         }
                     }
@@ -638,6 +720,7 @@ fun ReviewDialog(
                 OutlinedTextField(
                     value = reviewText,
                     onValueChange = { reviewText = it },
+                    enabled = !isSubmitting,
                     placeholder = {
                         Text(
                             "리뷰를 작성해주세요",
@@ -653,7 +736,8 @@ fun ReviewDialog(
                     shape = RoundedCornerShape(8.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = MainColor,
-                        unfocusedBorderColor = Color.Gray
+                        unfocusedBorderColor = Color.Gray,
+                        disabledBorderColor = Color.Gray.copy(alpha = 0.5f)
                     )
                 )
 
@@ -666,28 +750,30 @@ fun ReviewDialog(
                 ) {
                     Button(
                         onClick = onDismiss,
+                        enabled = !isSubmitting,
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFE5E7EB)
+                            containerColor = Color(0xFFE5E7EB),
+                            disabledContainerColor = Color.Gray.copy(alpha = 0.5f)
                         ),
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
                             text = "취소",
                             fontSize = 14.sp,
-                            color = Color.Black
+                            color = if (isSubmitting) Color.Gray else Color.Black
                         )
                     }
 
                     Button(
                         onClick = {
-                            if (rating > 0) {
+                            if (rating > 0 && !isSubmitting) {
                                 onSubmit(rating, reviewText)
                             }
                         },
-                        enabled = rating > 0,
+                        enabled = rating > 0 && !isSubmitting,
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp),
@@ -697,11 +783,18 @@ fun ReviewDialog(
                         ),
                         shape = RoundedCornerShape(8.dp)
                     ) {
-                        Text(
-                            text = "등록하기",
-                            fontSize = 14.sp,
-                            color = Color.White
-                        )
+                        if (isSubmitting) {
+                            CircularProgressIndicator(
+                                color = Color.White,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        } else {
+                            Text(
+                                text = "등록하기",
+                                fontSize = 14.sp,
+                                color = Color.White
+                            )
+                        }
                     }
                 }
             }
