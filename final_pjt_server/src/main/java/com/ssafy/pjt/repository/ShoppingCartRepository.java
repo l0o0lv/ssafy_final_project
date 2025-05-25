@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface ShoppingCartRepsitory extends JpaRepository<ShoppingCartEntity, Long> {
+public interface ShoppingCartRepository extends JpaRepository<ShoppingCartEntity, Long> {
     List<ShoppingCartEntity> findAllByUserId(Long userId);
 
     Optional<ShoppingCartEntity> findByUserIdAndBookId(Long id, Long id1);

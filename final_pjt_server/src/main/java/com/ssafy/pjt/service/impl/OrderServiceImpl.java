@@ -25,20 +25,20 @@ public class OrderServiceImpl implements OrderService {
     private final UserRepository userRepository;
     private final StampRepository stampRepository;
     private final BookRepository bookRepository;
-    private final ShoppingCartRepsitory shoppingCartRepsitory;
+    private final ShoppingCartRepository shoppingCartRepository;
 
     @Autowired
     public OrderServiceImpl(OrderRepository orderRepository,
                             OrderDetailRepository orderDetailRepository,
                             UserRepository userRepository,
                             StampRepository stampRepository,
-                            BookRepository bookRepository, ShoppingCartRepsitory shoppingCartRepsitory) {
+                            BookRepository bookRepository, ShoppingCartRepository shoppingCartRepository) {
         this.orderRepository = orderRepository;
         this.orderDetailRepository = orderDetailRepository;
         this.userRepository = userRepository;
         this.stampRepository = stampRepository;
         this.bookRepository = bookRepository;
-        this.shoppingCartRepsitory = shoppingCartRepsitory;
+        this.shoppingCartRepository = shoppingCartRepository;
     }
 
     @Override
@@ -66,7 +66,7 @@ public class OrderServiceImpl implements OrderService {
         StampEntity stampEntity = StampDto.toEntity(user, order, totalQuantity);
         stampRepository.save(stampEntity);
 
-        shoppingCartRepsitory.deleteAllByUserId(dto.getUserId());
+        shoppingCartRepository.deleteAllByUserId(dto.getUserId());
     }
 
     @Override
