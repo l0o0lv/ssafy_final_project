@@ -94,8 +94,14 @@ data class OrderResponse(
     @SerializedName("summary")
     val summary: String,
 
+    @SerializedName("imgUrl")
+    val imgUrl: String,
+
     @SerializedName("totalSalePrice")
-    val totalSalePrice: Int
+    val totalSalePrice: Int,
+
+    @SerializedName("delivered")
+    val delivered: Boolean
 )
 
 // 사용자 정보 DTO

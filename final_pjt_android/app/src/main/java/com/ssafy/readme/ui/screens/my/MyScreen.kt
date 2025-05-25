@@ -377,14 +377,14 @@ fun RecentOrderItem(order: RecentOrder, navController: NavHostController) {
                         overflow = TextOverflow.Ellipsis
                     )
                     //TODO 나중에 추가
-//                    Text(
-//                        text = order.summary,
-//                        fontSize = 10.sp,
-//                        fontWeight = FontWeight.Medium,
-//                        color = GrayColor,
-//                        maxLines = 1,
-//                        overflow = TextOverflow.Ellipsis
-//                    )
+                    Text(
+                        text = order.summary,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = GrayColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
 
                     Spacer(modifier = Modifier.height(4.dp))
 

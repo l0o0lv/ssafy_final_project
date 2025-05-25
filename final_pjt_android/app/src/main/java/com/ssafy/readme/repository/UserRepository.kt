@@ -74,6 +74,7 @@ class UserRepository {
             id = this.orderId,
             date = this.orderDate,
             title = this.title,
+            summary = this.summary,
             price = "${this.totalSalePrice}원",
             status = "배송완료", // API에 상태가 없으므로 기본값
             imageUrl = "https://image.yes24.com/goods/105773395/XL" // 기본 이미지 (실제로는 책 정보에서 가져와야 함)

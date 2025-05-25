@@ -30,6 +30,7 @@ data class RecentOrder(
     val id: Int,
     val date: String,
     val title: String,
+    val summary: String,
     val price: String,
     val status: String,
     val imageUrl: String // 네트워크 이미지 URL (무조건 있음)
@@ -170,8 +171,8 @@ class MyViewModel(
                     }
                     is NetworkResult.Error -> {
                         Log.e(TAG, "주문 내역 API 실패: ${result.message}")
-                        // API 실패 시 목 데이터로 폴백
-                        loadMockRecentOrders()
+                        // API 실패 시 빈 목록으로 설정 (또는 Mock 데이터)
+                        _uiState.value = _uiState.value.copy(recentOrders = emptyList())
                     }
                     is NetworkResult.Loading -> {
                         Log.d(TAG, "주문 내역 API 로딩 중")
@@ -183,42 +184,13 @@ class MyViewModel(
             }
 
         } catch (e: Exception) {
-            Log.e(TAG, "주문 내역 로드 실패 - 목 데이터로 폴백: ${e.message}")
-            loadMockRecentOrders()
+            Log.e(TAG, "주문 내역 로드 실패: ${e.message}")
+            // 에러 발생 시 빈 목록으로 설정
+            _uiState.value = _uiState.value.copy(recentOrders = emptyList())
         }
     }
 
-    // 목 데이터 로드 (API 실패 시 사용)
-    private fun loadMockRecentOrders() {
-        val mockRecentOrders = listOf(
-            RecentOrder(
-                id = 1,
-                date = "2025.05.18",
-                title = "법칙의 힘에 사로잡히다",
-                price = "52,000원",
-                status = "배송중",
-                imageUrl = "https://image.yes24.com/goods/105773395/XL"
-            ),
-            RecentOrder(
-                id = 2,
-                date = "2025.05.10",
-                title = "마음의 정원",
-                price = "16,500원",
-                status = "배송완료",
-                imageUrl = "https://image.yes24.com/goods/119304370/XL"
-            ),
-            RecentOrder(
-                id = 3,
-                date = "2025.05.05",
-                title = "데이터 과학 입문",
-                price = "28,000원",
-                status = "배송완료",
-                imageUrl = "https://image.yes24.com/goods/108947759/XL"
-            )
-        )
 
-        _uiState.value = _uiState.value.copy(recentOrders = mockRecentOrders)
-    }
 
     private suspend fun loadRecommendedBooks() {
         try {
@@ -336,13 +308,17 @@ class MyViewModel(
             this.orderDate // 변환 실패 시 원본 사용
         }
 
+        // delivered 필드로 배송 상태 결정
+        val deliveryStatus = if (this.delivered) "배송완료" else "배송중"
+
         return RecentOrder(
             id = this.orderId,
             date = formattedDate,
             title = this.title,
+            summary = this.summary,
             price = "${this.totalSalePrice}원",
-            status = if (this.summary.contains("배송")) this.summary else "배송완료", // summary에서 상태 추정
-            imageUrl = "https://image.yes24.com/goods/105773395/XL" // 기본 이미지 (실제로는 책 정보 API에서 가져와야 함)
+            status = deliveryStatus,
+            imageUrl = this.imgUrl // API에서 제공하는 실제 이미지 URL 사용
         )
     }
 }
