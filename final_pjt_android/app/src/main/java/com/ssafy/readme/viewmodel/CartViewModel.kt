@@ -12,6 +12,8 @@ import com.ssafy.readme.repository.CartRepository
 import com.ssafy.readme.data.api.NetworkResult
 import com.ssafy.readme.data.local.UserManager
 import com.ssafy.readme.data.dto.CartResponseDto
+import com.ssafy.readme.repository.OrderItem
+import com.ssafy.readme.repository.OrderRepository
 
 private const val TAG = "CartViewModel_Debug"
 
@@ -39,7 +41,8 @@ data class CartUiState(
 
 class CartViewModel(
     private val context: Context? = null,
-    private val cartRepository: CartRepository = CartRepository()
+    private val cartRepository: CartRepository = CartRepository(),
+    private val orderRepository: OrderRepository = OrderRepository() // 추가
 ) : ViewModel() {
 
     private val userManager = context?.let { UserManager(it) }
@@ -80,6 +83,7 @@ class CartViewModel(
                         val cartItems = result.data.map { it.toDomainModel() }
                         updateCartState(cartItems)
                     }
+
                     is NetworkResult.Error -> {
                         Log.e(TAG, "장바구니 API 실패: ${result.message}")
                         // API 실패 시 빈 장바구니로 설정 (또는 Mock 데이터)
@@ -88,6 +92,7 @@ class CartViewModel(
                             errorMessage = result.message
                         )
                     }
+
                     is NetworkResult.Loading -> {
                         Log.d(TAG, "장바구니 API 로딩 중")
                     }
@@ -144,12 +149,14 @@ class CartViewModel(
                             successMessage = result.data
                         )
                     }
+
                     is NetworkResult.Error -> {
                         Log.e(TAG, "수량 변경 실패: ${result.message}")
                         _uiState.value = _uiState.value.copy(
                             errorMessage = result.message
                         )
                     }
+
                     is NetworkResult.Loading -> {
                         Log.d(TAG, "수량 변경 중...")
                     }
@@ -183,12 +190,14 @@ class CartViewModel(
                             successMessage = result.data
                         )
                     }
+
                     is NetworkResult.Error -> {
                         Log.e(TAG, "아이템 삭제 실패: ${result.message}")
                         _uiState.value = _uiState.value.copy(
                             errorMessage = result.message
                         )
                     }
+
                     is NetworkResult.Loading -> {
                         Log.d(TAG, "아이템 삭제 중...")
                     }
@@ -244,25 +253,83 @@ class CartViewModel(
         }
     }
 
-    // 주문하기
+    // 주문하기 (실제 API 연동)
     fun placeOrder() {
         viewModelScope.launch {
             try {
-                // TODO: 실제 주문 API 호출
-                // val orderId = orderRepository.createOrder(_uiState.value.cartItems)
+                // 장바구니가 비어있으면 주문 불가
+                val cartItems = _uiState.value.cartItems
+                if (cartItems.isEmpty()) {
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = "장바구니가 비어있습니다"
+                    )
+                    return@launch
+                }
 
-                Log.d(TAG, "주문 처리: ${_uiState.value.cartItems.size}개 아이템")
+                // UserManager에서 userId 가져오기
+                val userId = userManager?.getUserId()
+                if (userId == null) {
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = "로그인이 필요합니다"
+                    )
+                    return@launch
+                }
 
-                // 임시로 성공 처리
+                Log.d(TAG, "주문 API 호출 시작: userId=$userId, 아이템=${cartItems.size}개")
+
+                // 로딩 상태 설정
                 _uiState.value = _uiState.value.copy(
-                    successMessage = "주문이 완료되었습니다"
+                    isLoading = true,
+                    errorMessage = null
                 )
 
-                // 주문 성공 시 장바구니 비우기는 실제 주문 API 성공 후에 처리
-                // clearCart()
+                // CartItem을 OrderItem으로 변환
+                val orderItems = cartItems.map { cartItem ->
+                    OrderItem(
+                        cartId = cartItem.cartId,
+                        bookId = cartItem.bookId,
+                        quantity = cartItem.quantity,
+                        title = cartItem.title,
+                        price = cartItem.price
+                    )
+                }
+
+                // 주문 API 호출
+                val result = orderRepository.createOrder(userId, orderItems)
+
+                when (result) {
+                    is NetworkResult.Success -> {
+                        Log.d(TAG, "주문 성공: ${result.data}")
+
+                        // 주문 성공 시 장바구니 비우기 (로컬 상태만)
+                        updateCartState(emptyList())
+
+                        _uiState.value = _uiState.value.copy(
+                            isLoading = false,
+                            successMessage = result.data // 성공 메시지
+                        )
+
+                        // 실제 장바구니도 서버에서 비우기 (선택사항)
+                        // clearCartAfterOrder(cartItems)
+                    }
+
+                    is NetworkResult.Error -> {
+                        Log.e(TAG, "주문 실패: ${result.message}")
+                        _uiState.value = _uiState.value.copy(
+                            isLoading = false,
+                            errorMessage = result.message
+                        )
+                    }
+
+                    is NetworkResult.Loading -> {
+                        Log.d(TAG, "주문 처리 중...")
+                    }
+                }
 
             } catch (e: Exception) {
+                Log.e(TAG, "주문 처리 중 오류: ${e.message}")
                 _uiState.value = _uiState.value.copy(
+                    isLoading = false,
                     errorMessage = "주문 처리 중 오류가 발생했습니다: ${e.message}"
                 )
             }

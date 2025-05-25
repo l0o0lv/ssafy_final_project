@@ -54,6 +54,14 @@ fun ShoppingCartScreen(
 ) {
     val uiState by cartViewModel.uiState.collectAsState()
 
+    // 성공 메시지 자동 사라짐
+    LaunchedEffect(uiState.successMessage) {
+        if (uiState.successMessage != null) {
+            kotlinx.coroutines.delay(3000) // 3초 후 사라짐
+            cartViewModel.clearMessage()
+        }
+    }
+
     // 에러 메시지 표시
     LaunchedEffect(uiState.errorMessage) {
         if (uiState.errorMessage != null) {
@@ -154,14 +162,26 @@ fun ShoppingCartScreen(
                     subtotal = uiState.subtotal,
                     shippingFee = uiState.shippingFee,
                     totalAmount = uiState.totalAmount,
+                    isLoading = uiState.isLoading, // 로딩 상태 전달
                     onOrderClick = { cartViewModel.placeOrder() },
                     onDrag = { dragAmount ->
-                        offsetY = (offsetY + dragAmount).coerceIn(0f, maxOffset)
+                        if(!uiState.isLoading){
+                            offsetY = (offsetY + dragAmount).coerceIn(0f, maxOffset)
+                        }
                     }
                 )
             }
         }
     }
+
+    // 성공 메시지 스낵바 (선택사항)
+    if (uiState.successMessage != null) {
+        LaunchedEffect(uiState.successMessage) {
+            // TODO: 스낵바 표시 또는 주문 완료 화면으로 이동
+            // navController.navigate(Screen.OrderSuccess.route)
+        }
+    }
+
 
     // 에러 메시지 다이얼로그
     if (uiState.errorMessage != null) {
@@ -183,6 +203,7 @@ fun BottomSheetOrderSummary(
     subtotal: Int,
     shippingFee: Int,
     totalAmount: Int,
+    isLoading: Boolean = false, // 로딩 상태 추가
     onOrderClick: () -> Unit,
     onDrag: (Float) -> Unit
 ) {
@@ -197,7 +218,9 @@ fun BottomSheetOrderSummary(
                 .fillMaxSize()
                 .pointerInput(Unit) {
                     detectDragGestures { change, dragAmount ->
-                        onDrag(dragAmount.y)
+                        if(!isLoading){
+                            onDrag(dragAmount.y)
+                        }
                     }
                 }
         ) {
@@ -299,14 +322,21 @@ fun BottomSheetOrderSummary(
                         containerColor = Color(0xFF6B7280)
                     ),
                     shape = RoundedCornerShape(12.dp),
-                    enabled = totalAmount > 0
+                    enabled = totalAmount > 0 && !isLoading // 주문 가능 조건
                 ) {
-                    Text(
-                        text = "주문하기",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            color = Color.White,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    } else {
+                        Text(
+                            text = "주문하기",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
                 }
             }
         }

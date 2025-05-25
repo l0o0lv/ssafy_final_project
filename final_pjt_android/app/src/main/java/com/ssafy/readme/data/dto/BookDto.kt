@@ -297,3 +297,27 @@ data class UpdateCartQuantityRequest(
     @SerializedName("quantity")
     val quantity: Int
 )
+
+// 주문 요청 DTO
+data class CreateOrderRequest(
+    @SerializedName("userId")
+    val userId: Long,
+
+    @SerializedName("details")
+    val details: List<OrderDetailRequest>
+)
+
+// 주문 상세 요청 DTO
+data class OrderDetailRequest(
+    @SerializedName("id")
+    val id: Long, // cartId를 사용
+
+    @SerializedName("orderId")
+    val orderId: Long, // 0으로 설정 (서버에서 생성)
+
+    @SerializedName("bookId")
+    val bookId: Long,
+
+    @SerializedName("quantity")
+    val quantity: Int
+)

@@ -37,6 +37,12 @@ interface ApiService {
         @Path("orderId") orderId: Long
     ): Response<OrderDetailResponse>
 
+    // 주문 생성 (응답 본문 없음, 200 OK만 반환)
+    @POST("order")
+    suspend fun createOrder(
+        @Body request: CreateOrderRequest
+    ): Response<ResponseBody>
+
     // ================================
     // 책 관련 API
     // ================================

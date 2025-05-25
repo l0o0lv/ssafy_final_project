@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <style name="Theme.README" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- 스플래시 스크린 테마 -->
+    <style name="Theme.README.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@android:color/transparent</item>
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="postSplashScreenTheme">@style/Theme.README</item>
+        <item name="android:windowSplashScreenBrandingImage">@null</item>
+    </style>
 </resources>
