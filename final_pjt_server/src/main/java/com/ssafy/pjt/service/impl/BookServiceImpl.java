@@ -112,12 +112,14 @@ public class BookServiceImpl implements BookService {
 
     @Override
     public List<BookResponse> searchBookByKeyword(String keyword) {
-        List<BookEntity> byTitle = bookRepository.findByTitleContainingIgnoreCase(keyword);
-        List<BookEntity> byAuthor = bookRepository.findByAuthorContainingIgnoreCase(keyword);
+        String normalized = keyword.replaceAll("\\s+", ""); // 검색어 공백 제거
+
+        List<BookEntity> byTitle = bookRepository.findByTitleIgnoringSpace(normalized);
+        List<BookEntity> byAuthor = bookRepository.findByAuthorIgnoringSpace(normalized);
 
         Set<BookEntity> merged = new HashSet<>();
         merged.addAll(byTitle);
-        merged.addAll(byAuthor); // 중복 제거
+        merged.addAll(byAuthor);
 
         return merged.stream()
                 .map(book -> {
