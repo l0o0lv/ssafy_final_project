@@ -70,8 +70,9 @@ public class BookLikeServiceImpl implements BookLikeService {
     }
 
     @Override
-    public void deleteBookLike(Long bookLikeId) {
-        bookLikeRepository.deleteById(bookLikeId);
+    public void deleteBookLike(Long bookId, Long userId) {
+        BookLikeEntity bookLikeEntity = bookLikeRepository.findByBookIdAndUserId(bookId, userId);
+        bookLikeRepository.delete(bookLikeEntity);
     }
 
 }

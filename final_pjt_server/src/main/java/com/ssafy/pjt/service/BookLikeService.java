@@ -6,7 +6,7 @@ import com.ssafy.pjt.dto.bookLike.BookLikeListResponse;
 import java.util.List;
 
 public interface BookLikeService {
-    void deleteBookLike(Long bookLikeId);
+    void deleteBookLike(Long bookId, Long userId);
 
     List<BookLikeListResponse> readBookLikeByUserId(Long userId);
 

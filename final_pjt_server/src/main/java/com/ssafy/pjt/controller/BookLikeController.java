@@ -41,9 +41,10 @@ public class BookLikeController {
     }
 
     @Operation(summary = "bookLikeId로 찜 삭제", description = "")
-    @DeleteMapping("/{bookLikeId}")
-    public ResponseEntity<Void> deleteBookLike(@PathVariable Long bookLikeId) {
-        bookLikeService.deleteBookLike(bookLikeId);
+    @DeleteMapping("/{bookId},{userId}")
+    public ResponseEntity<Void> deleteBookLike(@PathVariable("bookId") Long bookId,
+                                               @PathVariable("userId") Long userId) {
+        bookLikeService.deleteBookLike(bookId, userId);
         return ResponseEntity.ok().build();
     }
 }

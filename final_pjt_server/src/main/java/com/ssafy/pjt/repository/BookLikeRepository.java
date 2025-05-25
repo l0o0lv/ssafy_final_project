@@ -14,4 +14,6 @@ public interface BookLikeRepository extends JpaRepository<BookLikeEntity, Long> 
     List<BookLikeEntity> findAllByUserId(Long userId);
 
     boolean existsByUserIdAndBookId(Long userId, Long bookId);
+
+    BookLikeEntity findByBookIdAndUserId(Long bookId, Long userId);
 }
