@@ -22,8 +22,11 @@ import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class BookServiceImpl implements BookService {
@@ -105,6 +108,23 @@ public class BookServiceImpl implements BookService {
                 .sorted((a, b) -> Double.compare(b.getAverageRating(), a.getAverageRating())) // 내림차순 정렬
                 .limit(10)
                 .toList();
+    }
+
+    @Override
+    public List<BookResponse> searchBookByKeyword(String keyword) {
+        List<BookEntity> byTitle = bookRepository.findByTitleContainingIgnoreCase(keyword);
+        List<BookEntity> byAuthor = bookRepository.findByAuthorContainingIgnoreCase(keyword);
+
+        Set<BookEntity> merged = new HashSet<>();
+        merged.addAll(byTitle);
+        merged.addAll(byAuthor); // 중복 제거
+
+        return merged.stream()
+                .map(book -> {
+                    double avgRating = reviewRepository.findAverageRatingByBookId(book.getId());
+                    return BookResponse.toDto(book, avgRating);
+                })
+                .collect(Collectors.toList());
     }
 
     @Override

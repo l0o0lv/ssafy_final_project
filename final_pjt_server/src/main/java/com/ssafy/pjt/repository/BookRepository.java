@@ -25,4 +25,8 @@ public interface BookRepository extends JpaRepository<BookEntity, Long> {
 
     @Query("SELECT b FROM BookEntity b")
     Page<BookEntity> findWithPage(Pageable pageable);
+
+    List<BookEntity> findByTitleContainingIgnoreCase(String keyword);
+
+    List<BookEntity> findByAuthorContainingIgnoreCase(String keyword);
 }

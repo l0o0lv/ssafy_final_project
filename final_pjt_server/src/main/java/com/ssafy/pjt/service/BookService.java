@@ -18,4 +18,6 @@ public interface BookService {
     BookDetailResponse recommendBook(Long userId);
 
     List<BookResponse> bestSeller();
+
+    List<BookResponse> searchBookByKeyword(String keyword);
 }
