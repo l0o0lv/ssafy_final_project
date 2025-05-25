@@ -8,21 +8,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,17 +23,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.ssafy.readme.ui.theme.GrayColor
 import com.ssafy.readme.ui.theme.MainColor
 import com.ssafy.readme.viewmodel.HomeViewModel
+import com.ssafy.readme.viewmodel.LikeViewModel
 import com.ssafy.readme.viewmodel.ReviewViewModel
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,13 +43,26 @@ fun TodayRecommendScreen(
     onWishlistClick: () -> Unit = {},
     onPurchaseClick: () -> Unit = {},
     homeViewModel: HomeViewModel,
-    reviewViewModel: ReviewViewModel = viewModel()
+    reviewViewModel: ReviewViewModel = viewModel(),
+    likeViewModel: LikeViewModel = viewModel() // LikeViewModel 추가
 ) {
     val uiState by homeViewModel.uiState.collectAsState()
     val reviewUiState by reviewViewModel.uiState.collectAsState()
+    val likeUiState by likeViewModel.uiState.collectAsState()
 
     // 오늘의 추천 책 정보 (API에서 가져온 실제 데이터)
     val todayBook = uiState.todayRecommendedBook
+
+    // 현재 찜하기 상태를 결정하는 로직
+    val currentLikeState = remember(todayBook?.isWishlisted, likeUiState.likedBooks, todayBook?.id) {
+        val bookFromHome = todayBook?.isWishlisted ?: false
+        val bookInLikeList = todayBook?.let { book ->
+            likeUiState.likedBooks.any { it.id == book.id }
+        } ?: false
+
+        // LikeViewModel의 찜 목록에 있으면 true, 없으면 HomeViewModel의 상태 사용
+        bookInLikeList || bookFromHome
+    }
 
     // 화면 진입 시 데이터가 없으면 새로고침
     LaunchedEffect(Unit) {
@@ -70,6 +75,27 @@ fun TodayRecommendScreen(
     LaunchedEffect(todayBook?.id) {
         todayBook?.let { book ->
             reviewViewModel.loadBookReviews(book.id)
+        }
+    }
+
+    // LikeViewModel의 성공/에러 메시지 처리
+    LaunchedEffect(likeUiState.successMessage) {
+        likeUiState.successMessage?.let {
+            delay(2000)
+            likeViewModel.clearMessage()
+        }
+    }
+
+    // LikeViewModel의 찜하기 상태 변경을 감지하여 HomeViewModel 상태 동기화
+    LaunchedEffect(likeUiState.likedBooks) {
+        val currentBook = todayBook
+        if (currentBook != null) {
+            val isBookInLikeList = likeUiState.likedBooks.any { it.id == currentBook.id }
+
+            // HomeViewModel의 상태와 LikeViewModel의 상태가 다르면 동기화
+            if (currentBook.isWishlisted != isBookInLikeList) {
+                homeViewModel.updateTodayBookLikeState(isBookInLikeList)
+            }
         }
     }
 
@@ -120,6 +146,38 @@ fun TodayRecommendScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
+                    // 성공 메시지 표시 (Like 관련)
+                    if (likeUiState.successMessage != null) {
+                        item {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E8)),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.CheckCircle,
+                                        contentDescription = "성공",
+                                        tint = Color(0xFF2E7D32),
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = likeUiState.successMessage!!,
+                                        fontSize = 14.sp,
+                                        color = Color(0xFF2E7D32),
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     item {
                         // 책 이미지 (네트워크 이미지)
                         Box(
@@ -204,7 +262,7 @@ fun TodayRecommendScreen(
                             }
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "${todayBook.rating}${if (todayBook.reviewCount > 0) " (${todayBook.reviewCount}명)" else ""}",
+                                text = "${String.format("%.1f", todayBook.rating)}${if (todayBook.reviewCount > 0) " (${todayBook.reviewCount}명)" else ""}",
                                 fontSize = 14.sp,
                                 color = Color.Gray
                             )
@@ -291,27 +349,37 @@ fun TodayRecommendScreen(
                         ) {
                             OutlinedButton(
                                 onClick = {
-                                    homeViewModel.toggleTodayBookWishlist()
+                                    // 현재 상태에 따라 적절한 동작 수행
+                                    if (currentLikeState) {
+                                        // 현재 찜한 상태라면 찜 해제
+                                        likeViewModel.toggleLike(todayBook.id)
+                                    } else {
+                                        // 현재 찜하지 않은 상태라면 찜 추가
+                                        likeViewModel.addBookLike(todayBook.id)
+                                    }
+
+                                    // HomeViewModel의 로컬 상태도 업데이트 (선택사항)
+                                    // homeViewModel.toggleTodayBookWishlist()
                                     onWishlistClick()
                                 },
                                 modifier = Modifier.weight(1f),
                                 border = BorderStroke(
                                     1.dp,
-                                    if (todayBook.isWishlisted) Color.Red else Color.Gray.copy(alpha = 0.3f)
+                                    if (currentLikeState) MainColor else Color.Gray.copy(alpha = 0.3f)
                                 ),
                                 colors = ButtonDefaults.outlinedButtonColors(
-                                    contentColor = if (todayBook.isWishlisted) Color.Red else Color.Black
+                                    contentColor = if (currentLikeState) MainColor else Color.Black
                                 )
                             ) {
                                 Icon(
-                                    imageVector = if (todayBook.isWishlisted) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                    imageVector = if (currentLikeState) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp),
-                                    tint = if (todayBook.isWishlisted) Color.Red else Color.Black
+                                    tint = if (currentLikeState) MainColor else Color.Black
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = if (todayBook.isWishlisted) "찜 완료" else "찜하기",
+                                    text = if (currentLikeState) "찜 완료" else "찜하기",
                                     fontSize = 14.sp
                                 )
                             }
@@ -437,7 +505,7 @@ fun TodayRecommendScreen(
                                     text = "아직 리뷰가 없습니다. 첫 번째 리뷰를 작성해보세요!",
                                     fontSize = 14.sp,
                                     color = Color.Gray,
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                    textAlign = TextAlign.Center
                                 )
                             }
                         }
@@ -500,6 +568,28 @@ fun TodayRecommendScreen(
                 }
             }
         }
+    }
+
+    // 에러 메시지 다이얼로그 (Like 관련)
+    if (likeUiState.errorMessage != null) {
+        AlertDialog(
+            onDismissRequest = { likeViewModel.clearMessage() },
+            title = { Text("알림") },
+            text = { Text(likeUiState.errorMessage!!) },
+            confirmButton = {
+                TextButton(onClick = { likeViewModel.clearMessage() }) {
+                    Text("확인")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    homeViewModel.refreshHomeData()
+                    likeViewModel.refreshLikedBooks()
+                }) {
+                    Text("다시 시도")
+                }
+            }
+        )
     }
 }
 

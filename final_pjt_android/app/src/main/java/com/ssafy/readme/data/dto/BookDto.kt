@@ -155,7 +155,7 @@ data class BookDetailResponseDto(
     val like: Boolean
 ) {
     fun toDomainModel(): BookDetail? {
-// 날짜 포맷 변환 (2025-05-24 -> 2025년 05월 24일)
+        // 날짜 포맷 변환 (2025-05-24 -> 2025년 05월 24일)
         val formattedDate = try {
             val parts = this.publishedDate.split("-")
             if (parts.size == 3) {
@@ -178,7 +178,7 @@ data class BookDetailResponseDto(
             imageUrl = this.imgUrl,
             totalRating = this.avgRating,
             ratingBreakdown = mapOf(), // API에서 제공하지 않으므로 빈 맵
-            isLiked = this.like,
+            isLiked = this.like, // 🔥 여기가 중요! API의 like 필드가 올바르게 매핑되는지 확인
             category = "", // API에서 제공하지 않으므로 빈 문자열
             isAvailable = true, // 기본값
             publisher = this.publisher, // 추가 필드

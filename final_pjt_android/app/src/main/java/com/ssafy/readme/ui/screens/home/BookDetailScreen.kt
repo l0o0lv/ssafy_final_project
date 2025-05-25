@@ -55,6 +55,16 @@ fun BookDetailScreen(
 ) {
     val bookUiState by bookDetailViewModel.uiState.collectAsState()
     val reviewUiState by reviewViewModel.uiState.collectAsState()
+    val likeUiState by likeViewModel.uiState.collectAsState()
+
+    // 현재 찜하기 상태를 결정하는 로직
+    val currentLikeState = remember(bookUiState.book?.isLiked, likeUiState.likedBooks) {
+        val bookFromDetail = bookUiState.book?.isLiked ?: false
+        val bookInLikeList = likeUiState.likedBooks.any { it.id == bookId }
+
+        // LikeViewModel의 찜 목록에 있으면 true, 없으면 BookDetail의 상태 사용
+        bookInLikeList || bookFromDetail
+    }
 
     // 화면 진입 시 책 정보 및 리뷰 로드
     LaunchedEffect(bookId) {
@@ -62,19 +72,32 @@ fun BookDetailScreen(
         reviewViewModel.loadBookReviews(bookId)
     }
 
-    // 성공/에러 메시지 표시
+    // 성공/에러 메시지 표시 (BookDetail)
     LaunchedEffect(bookUiState.successMessage) {
         bookUiState.successMessage?.let {
-            // 성공 메시지는 2초 후 자동으로 사라짐
             delay(2000)
             bookDetailViewModel.clearMessage()
         }
     }
 
-    LaunchedEffect(bookUiState.errorMessage) {
-        bookUiState.errorMessage?.let {
-            // 에러 메시지는 즉시 처리 (AlertDialog로 표시됨)
-            // clearMessage는 사용자가 다이얼로그 버튼을 누를 때 호출됨
+    // LikeViewModel의 성공/에러 메시지도 처리
+    LaunchedEffect(likeUiState.successMessage) {
+        likeUiState.successMessage?.let {
+            delay(2000)
+            likeViewModel.clearMessage()
+        }
+    }
+
+    // LikeViewModel의 찜하기 상태 변경을 감지하여 BookDetail 상태 동기화
+    LaunchedEffect(likeUiState.likedBooks) {
+        val currentBook = bookUiState.book
+        if (currentBook != null) {
+            val isBookInLikeList = likeUiState.likedBooks.any { it.id == currentBook.id }
+
+            // BookDetail의 상태와 LikeViewModel의 상태가 다르면 동기화
+            if (currentBook.isLiked != isBookInLikeList) {
+                bookDetailViewModel.updateLikeState(isBookInLikeList)
+            }
         }
     }
 
@@ -117,15 +140,23 @@ fun BookDetailScreen(
                 actions = {
                     IconButton(
                         onClick = {
-                            bookDetailViewModel.toggleWishlist()
-                            likeViewModel.toggleLike(book.id)
+                            // 현재 상태에 따라 적절한 동작 수행
+                            if (currentLikeState) {
+                                // 현재 찜한 상태라면 찜 해제
+                                likeViewModel.toggleLike(book.id)
+                            } else {
+                                // 현재 찜하지 않은 상태라면 찜 추가
+                                likeViewModel.addBookLike(book.id)
+                            }
+
+
                             onWishlistClick()
                         }
                     ) {
                         Icon(
-                            imageVector = if (book.isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            imageVector = if (currentLikeState) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                             contentDescription = "찜하기",
-                            tint = if (book.isLiked) Color.Red else Color.Black
+                            tint = if (currentLikeState) MainColor else Color.Black
                         )
                     }
                 },
@@ -140,8 +171,9 @@ fun BookDetailScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
-                // 성공 메시지 표시 (상단에 표시)
-                if (bookUiState.successMessage != null) {
+                // 성공 메시지 표시 (BookDetail 또는 Like 관련)
+                val displayMessage = bookUiState.successMessage ?: likeUiState.successMessage
+                if (displayMessage != null) {
                     item {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
@@ -162,7 +194,7 @@ fun BookDetailScreen(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = bookUiState.successMessage!!,
+                                    text = displayMessage,
                                     fontSize = 14.sp,
                                     color = Color(0xFF2E7D32),
                                     modifier = Modifier.weight(1f)
@@ -262,14 +294,21 @@ fun BookDetailScreen(
         }
     }
 
-    // 에러 메시지 다이얼로그
-    if (bookUiState.errorMessage != null) {
+    // 에러 메시지 다이얼로그 (BookDetail 또는 Like 관련)
+    val displayError = bookUiState.errorMessage ?: likeUiState.errorMessage
+    if (displayError != null) {
         AlertDialog(
-            onDismissRequest = { bookDetailViewModel.clearMessage() },
+            onDismissRequest = {
+                bookDetailViewModel.clearMessage()
+                likeViewModel.clearMessage()
+            },
             title = { Text("알림") },
-            text = { Text(bookUiState.errorMessage!!) },
+            text = { Text(displayError) },
             confirmButton = {
-                TextButton(onClick = { bookDetailViewModel.clearMessage() }) {
+                TextButton(onClick = {
+                    bookDetailViewModel.clearMessage()
+                    likeViewModel.clearMessage()
+                }) {
                     Text("확인")
                 }
             },
@@ -277,6 +316,7 @@ fun BookDetailScreen(
                 TextButton(onClick = {
                     bookDetailViewModel.refreshBookDetail()
                     reviewViewModel.refreshReviews(bookId)
+                    likeViewModel.refreshLikedBooks()
                 }) {
                     Text("다시 시도")
                 }

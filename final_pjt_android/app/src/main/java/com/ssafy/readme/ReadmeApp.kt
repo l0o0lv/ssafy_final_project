@@ -10,6 +10,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.ssafy.readme.navigation.MainScreenWithBottomNav
 import com.ssafy.readme.navigation.Screen
+import com.ssafy.readme.repository.BookLikeRepository
+import com.ssafy.readme.repository.CartRepository
+import com.ssafy.readme.repository.OrderRepository
 import com.ssafy.readme.ui.screens.auth.LoginScreen
 import com.ssafy.readme.ui.screens.auth.SignupScreen
 import com.ssafy.readme.ui.screens.home.BestSellerScreen
@@ -130,19 +133,30 @@ fun ReadmeApp(navController: NavHostController) {
 
             // 오늘의 추천 화면 (바텀 네비게이션 없음)
             composable(Screen.TodayRecommendScreen.route) {
-                val reviewViewModel: ReviewViewModel = viewModel()
+                val reviewViewModel: ReviewViewModel = remember {
+                    ReviewViewModel(context = context.applicationContext)
+                }
+
+                val likeViewModel: LikeViewModel = remember {
+                    LikeViewModel(
+                        context = context.applicationContext,
+                        bookLikeRepository = BookLikeRepository(),
+                        cartRepository = CartRepository()
+                    )
+                }
                 TodayRecommendScreen(
                     onBackClick = {
                         navController.popBackStack()
                     },
                     onWishlistClick = {
-                        // 찜하기 로직
+                        // 찜하기 처리는 ViewModel 내부에서 처리됨
                     },
                     onPurchaseClick = {
                         // 구매하기 로직
                     },
                     homeViewModel = homeViewModel, // 동일한 HomeViewModel 사용
-                    reviewViewModel = reviewViewModel // ReviewViewModel 추가
+                    reviewViewModel = reviewViewModel, // ReviewViewModel 추가
+                    likeViewModel = likeViewModel // LikeViewModel 추가
                 )
             }
 
@@ -184,16 +198,31 @@ fun ReadmeApp(navController: NavHostController) {
                 arguments = listOf(navArgument("bookId") { type = NavType.StringType })
             ) { backStackEntry ->
                 val bookId = backStackEntry.arguments?.getString("bookId")?.toLongOrNull() ?: 0L
-                // Context를 전달하여 ViewModel 생성
+
+                // Context를 전달하여 모든 ViewModel 생성
                 val bookDetailViewModel: BookDetailViewModel = remember {
                     BookDetailViewModel(context = context.applicationContext)
                 }
-                val likeViewModel: LikeViewModel = viewModel()
-                val cartViewModel: CartViewModel = viewModel()
+
+                val likeViewModel: LikeViewModel = remember {
+                    LikeViewModel(
+                        context = context.applicationContext,
+                        bookLikeRepository = BookLikeRepository(),
+                        cartRepository = CartRepository()
+                    )
+                }
+
+                val cartViewModel: CartViewModel = remember {
+                    CartViewModel(
+                        context = context.applicationContext,
+                        cartRepository = CartRepository(),
+                        orderRepository = OrderRepository()
+                    )
+                }
+
                 val reviewViewModel: ReviewViewModel = remember {
                     ReviewViewModel(context = context.applicationContext)
                 }
-
 
                 BookDetailScreen(
                     bookId = bookId, // Long 타입으로 전달
@@ -209,7 +238,7 @@ fun ReadmeApp(navController: NavHostController) {
                     bookDetailViewModel = bookDetailViewModel,
                     likeViewModel = likeViewModel,
                     cartViewModel = cartViewModel,
-                    reviewViewModel = reviewViewModel // ReviewViewModel 전달
+                    reviewViewModel = reviewViewModel
                 )
             }
 

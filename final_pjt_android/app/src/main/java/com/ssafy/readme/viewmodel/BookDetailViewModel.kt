@@ -1,7 +1,6 @@
 package com.ssafy.readme.viewmodel
 
 
-
 import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
@@ -36,7 +35,6 @@ data class BookDetail(
     val publisher: String = "", // 추가
     val publishDate: String = "" // 추가
 )
-
 
 
 // 책 상세 화면 UI 상태
@@ -84,26 +82,39 @@ class BookDetailViewModel(
                 when (result) {
                     is NetworkResult.Success -> {
                         Log.d(TAG, "책 상세 API 성공: ${result.data.title}")
+                        Log.d(TAG, "찜하기 상태: ${result.data.like}") // 디버그 로그 추가
 
-                        // BookRepository에 BookDetailResponseDto.toDomainModel()이 있는데 왜 안돼
                         // DTO를 도메인 모델로 변환
                         val book = result.data.toDomainModel()
+
+                        Log.d(TAG, "변환된 도메인 모델 찜하기 상태: ${book?.isLiked}") // 디버그 로그 추가
+
                         _uiState.value = _uiState.value.copy(
                             isLoading = false,
                             book = book
                         )
                     }
+
                     is NetworkResult.Error -> {
                         Log.e(TAG, "책 상세 API 실패: ${result.message}")
+                        _uiState.value = _uiState.value.copy(
+                            isLoading = false,
+                            errorMessage = result.message
+                        )
 
                     }
+
                     is NetworkResult.Loading -> {
                         Log.d(TAG, "책 상세 API 로딩 중")
                     }
                 }
 
             } catch (e: Exception) {
-                Log.e(TAG, "책 상세 로드 실패 - 목 데이터로 폴백: ${e.message}")
+                Log.e(TAG, "책 상세 로드 실패: ${e.message}")
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    errorMessage = "책 정보를 불러오는 중 오류가 발생했습니다: ${e.message}"
+                )
 
             }
         }
@@ -121,26 +132,44 @@ class BookDetailViewModel(
         }
     }
 
-    // 찜하기 토글
+    // 찜하기 토글 - UI 상태만 업데이트 (메시지는 LikeViewModel에서 처리)
     fun toggleWishlist() {
         viewModelScope.launch {
             try {
                 val currentBook = _uiState.value.book ?: return@launch
+                val currentLikeState = currentBook.isLiked
 
-                // TODO: 실제 API 호출
-                // val result = wishlistRepository.toggleWishlist(currentBook.id)
+                Log.d(TAG, "찜하기 토글 호출: 현재 상태 = $currentLikeState")
 
-                // UI 상태 업데이트
-                val updatedBook = currentBook.copy(isLiked = !currentBook.isLiked)
+                // UI 상태만 즉시 업데이트 (메시지는 LikeViewModel에서 처리)
+                val updatedBook = currentBook.copy(isLiked = !currentLikeState)
+
                 _uiState.value = _uiState.value.copy(
-                    book = updatedBook,
-                    successMessage = if (updatedBook.isLiked) "찜 목록에 추가되었습니다" else "찜 목록에서 제거되었습니다"
+                    book = updatedBook
+                    // successMessage 제거 - LikeViewModel에서 처리
                 )
 
+                Log.d(TAG, "찜하기 상태 변경: $currentLikeState -> ${updatedBook.isLiked}")
+
             } catch (e: Exception) {
+                Log.e(TAG, "찜하기 처리 중 오류: ${e.message}")
                 _uiState.value = _uiState.value.copy(
                     errorMessage = "찜하기 처리 중 오류가 발생했습니다: ${e.message}"
                 )
+            }
+        }
+    }
+
+    // 찜하기 상태 직접 업데이트 (외부에서 호출)
+    fun updateLikeState(isLiked: Boolean) {
+        viewModelScope.launch {
+            val currentBook = _uiState.value.book ?: return@launch
+
+            if (currentBook.isLiked != isLiked) {
+                Log.d(TAG, "찜하기 상태 동기화: ${currentBook.isLiked} -> $isLiked")
+
+                val updatedBook = currentBook.copy(isLiked = isLiked)
+                _uiState.value = _uiState.value.copy(book = updatedBook)
             }
         }
     }
@@ -168,7 +197,6 @@ class BookDetailViewModel(
     }
 
 
-
     // 새로고침
     fun refreshBookDetail() {
         val currentBook = _uiState.value.book
@@ -184,8 +212,6 @@ class BookDetailViewModel(
             successMessage = null
         )
     }
-
-
 
 
 }

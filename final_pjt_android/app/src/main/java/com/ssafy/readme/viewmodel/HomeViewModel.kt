@@ -173,6 +173,19 @@ class HomeViewModel(
         }
     }
 
+    // 오늘의 추천 도서 찜하기 상태 업데이트 (외부에서 호출)
+    fun updateTodayBookLikeState(isLiked: Boolean) {
+        viewModelScope.launch {
+            val currentBook = _uiState.value.todayRecommendedBook
+            if (currentBook != null && currentBook.isWishlisted != isLiked) {
+                Log.d(TAG, "오늘의 추천 도서 찜하기 상태 동기화: ${currentBook.isWishlisted} -> $isLiked")
+
+                val updatedBook = currentBook.copy(isWishlisted = isLiked)
+                _uiState.value = _uiState.value.copy(todayRecommendedBook = updatedBook)
+            }
+        }
+    }
+
 
     private fun loadCategories() {
         val categories = listOf(
@@ -240,21 +253,20 @@ class HomeViewModel(
         )
     }
 
-    private suspend fun loadTodayRecommendation() {
+    private fun loadTodayRecommendation() {
         try {
-            // TODO: 실제 API 호출
-            // val todayRecommendation = homeRepository.getTodayRecommendation()
 
-            val mockTodayRecommendation = TodayRecommendation(
+
+            val TodayRecommendation = TodayRecommendation(
                 id = 1L,
                 title = "오늘의 추천",
                 subtitle = "새로운 세계로의 초대",
                 description = "매일 새롭게 선별된 책들을 만나보세요",
-                imageRes = com.ssafy.readme.R.drawable.today_recommend
+                imageRes = R.drawable.today_recommend
             )
 
             _uiState.value = _uiState.value.copy(
-                todayRecommendation = mockTodayRecommendation
+                todayRecommendation = TodayRecommendation
             )
 
         } catch (e: Exception) {
@@ -317,24 +329,22 @@ class HomeViewModel(
         }
     }
 
+
     // 오늘의 추천 책 찜하기
     fun toggleTodayBookWishlist() {
         viewModelScope.launch {
             try {
-                val currentBook = _uiState.value.todayRecommendedBook
-                if (currentBook != null) {
-                    Log.d(TAG, "오늘의 추천 책 찜하기: bookId=${currentBook.id}")
+                val currentBook = _uiState.value.todayRecommendedBook ?: return@launch
+                val currentState = currentBook.isWishlisted
 
-                    // TODO: 실제 API 호출
-                    // wishlistRepository.toggleWishlist(currentBook.id)
+                Log.d(TAG, "오늘의 추천 도서 찜하기 토글: $currentState -> ${!currentState}")
 
-                    val updatedBook = currentBook.copy(isWishlisted = !currentBook.isWishlisted)
-                    _uiState.value = _uiState.value.copy(
-                        todayRecommendedBook = updatedBook
-                    )
-                }
+                // UI 상태만 즉시 업데이트 (실제 API는 LikeViewModel에서 처리)
+                val updatedBook = currentBook.copy(isWishlisted = !currentState)
+                _uiState.value = _uiState.value.copy(todayRecommendedBook = updatedBook)
 
             } catch (e: Exception) {
+                Log.e(TAG, "오늘의 추천 도서 찜하기 처리 중 오류: ${e.message}")
                 _uiState.value = _uiState.value.copy(
                     errorMessage = "찜하기 처리 중 오류가 발생했습니다: ${e.message}"
                 )
