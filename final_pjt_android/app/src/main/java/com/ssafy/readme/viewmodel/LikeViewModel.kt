@@ -1,23 +1,32 @@
 package com.ssafy.readme.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.delay
+import android.util.Log
+import com.ssafy.readme.repository.BookLikeRepository
+import com.ssafy.readme.repository.CartRepository
+import com.ssafy.readme.data.api.NetworkResult
+import com.ssafy.readme.data.local.UserManager
+import com.ssafy.readme.data.dto.BookLikeResponseDto
 
-// 찜한 책 데이터 클래스 (네트워크 이미지 포함)
+private const val TAG = "LikeViewModel_Debug"
+
+// 찜한 책 데이터 클래스 (bookLikeId 추가)
 data class LikedBook(
-    val id: Long,
+    val bookLikeId: Long, // API에서 필요한 bookLikeId 추가
+    val id: Long,         // bookId
     val title: String,
     val author: String,
     val price: String,
     val originalPrice: String? = null,
     val rating: Float,
-    val reviewCount: Int,
-    val imageUrl: String, // 네트워크 이미지 URL (무조건 있음)
+    val reviewCount: Int = 0, // API에서 제공하지 않음
+    val imageUrl: String,
     val isLiked: Boolean = true,
     val category: String = "",
     val description: String = "",
@@ -29,17 +38,33 @@ enum class ViewMode {
     GRID, LIST
 }
 
+// 정렬 타입
+enum class LikeSortType {
+    RECENTLY_ADDED,     // 최근 찜한 순
+    TITLE,              // 제목순
+    AUTHOR,             // 저자순
+    PRICE_LOW_TO_HIGH,  // 가격 낮은순
+    PRICE_HIGH_TO_LOW,  // 가격 높은순
+    RATING              // 평점순
+}
+
 // 찜 화면 UI 상태
 data class LikeUiState(
     val likedBooks: List<LikedBook> = emptyList(),
     val viewMode: ViewMode = ViewMode.GRID,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
+    val successMessage: String? = null,
     val isEmpty: Boolean = false
 )
 
-class LikeViewModel : ViewModel() {
+class LikeViewModel(
+    private val context: Context? = null,
+    private val bookLikeRepository: BookLikeRepository = BookLikeRepository(),
+    private val cartRepository: CartRepository = CartRepository()
+) : ViewModel() {
 
+    private val userManager = context?.let { UserManager(it) }
     private val _uiState = MutableStateFlow(LikeUiState())
     val uiState: StateFlow<LikeUiState> = _uiState.asStateFlow()
 
@@ -56,24 +81,53 @@ class LikeViewModel : ViewModel() {
             )
 
             try {
-                // TODO: 실제 API 호출
-                // val likedBooks = wishlistRepository.getLikedBooks()
+                // UserManager에서 userId 가져오기
+                val userId = userManager?.getUserId()
+                if (userId == null) {
+                    Log.e(TAG, "사용자 ID를 찾을 수 없습니다")
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        likedBooks = emptyList(),
+                        isEmpty = true
+                    )
+                    return@launch
+                }
 
-                // 로딩 시뮬레이션
-                delay(1000)
+                Log.d(TAG, "찜한 책 API 호출 시작: userId=$userId")
 
-                // 임시 데이터
-                val mockLikedBooks = getMockLikedBooks()
+                val result = bookLikeRepository.getLikedBooks(userId)
 
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    likedBooks = mockLikedBooks,
-                    isEmpty = mockLikedBooks.isEmpty()
-                )
+                when (result) {
+                    is NetworkResult.Success -> {
+                        Log.d(TAG, "찜한 책 API 성공: ${result.data.size}개")
+                        val likedBooks = result.data.map { it.toDomainModel() }
+                        _uiState.value = _uiState.value.copy(
+                            isLoading = false,
+                            likedBooks = likedBooks,
+                            isEmpty = likedBooks.isEmpty()
+                        )
+                    }
+                    is NetworkResult.Error -> {
+                        Log.e(TAG, "찜한 책 API 실패: ${result.message}")
+                        // API 실패 시 빈 목록으로 설정 (또는 Mock 데이터)
+                        _uiState.value = _uiState.value.copy(
+                            isLoading = false,
+                            likedBooks = emptyList(),
+                            isEmpty = true,
+                            errorMessage = result.message
+                        )
+                    }
+                    is NetworkResult.Loading -> {
+                        Log.d(TAG, "찜한 책 API 로딩 중")
+                    }
+                }
 
             } catch (e: Exception) {
+                Log.e(TAG, "찜한 책 로드 실패: ${e.message}")
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
+                    likedBooks = emptyList(),
+                    isEmpty = true,
                     errorMessage = "찜한 책 목록을 불러오는 중 오류가 발생했습니다: ${e.message}"
                 )
             }
@@ -88,30 +142,98 @@ class LikeViewModel : ViewModel() {
         )
     }
 
-    // 찜하기 토글
+    // 찜하기 토글 (찜 해제만 가능 - 찜하기 화면이므로)
     fun toggleLike(bookId: Long) {
         viewModelScope.launch {
             try {
-                // TODO: 실제 API 호출
-                // val result = wishlistRepository.toggleWishlist(bookId)
+                // UserManager에서 userId 가져오기
+                val userId = userManager?.getUserId()
+                if (userId == null) {
+                    Log.e(TAG, "사용자 ID를 찾을 수 없습니다")
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = "로그인이 필요합니다"
+                    )
+                    return@launch
+                }
 
-                // UI 상태 업데이트
-                val updatedBooks = _uiState.value.likedBooks.map { book ->
-                    if (book.id == bookId) {
-                        book.copy(isLiked = !book.isLiked)
-                    } else {
-                        book
+                Log.d(TAG, "찜하기 삭제 API 호출: bookId=$bookId, userId=$userId")
+
+                val result = bookLikeRepository.removeBookLike(bookId, userId)
+
+                when (result) {
+                    is NetworkResult.Success -> {
+                        Log.d(TAG, "찜하기 삭제 성공: ${result.data}")
+
+                        // 성공 시 로컬 상태에서 해당 아이템 제거
+                        val updatedBooks = _uiState.value.likedBooks.filter { it.id != bookId }
+                        _uiState.value = _uiState.value.copy(
+                            likedBooks = updatedBooks,
+                            isEmpty = updatedBooks.isEmpty(),
+                            successMessage = result.data
+                        )
                     }
-                }.filter { it.isLiked } // 찜 해제된 책은 목록에서 제거
-
-                _uiState.value = _uiState.value.copy(
-                    likedBooks = updatedBooks,
-                    isEmpty = updatedBooks.isEmpty()
-                )
+                    is NetworkResult.Error -> {
+                        Log.e(TAG, "찜하기 삭제 실패: ${result.message}")
+                        _uiState.value = _uiState.value.copy(
+                            errorMessage = result.message
+                        )
+                    }
+                    is NetworkResult.Loading -> {
+                        Log.d(TAG, "찜하기 삭제 중...")
+                    }
+                }
 
             } catch (e: Exception) {
+                Log.e(TAG, "찜하기 삭제 중 오류: ${e.message}")
                 _uiState.value = _uiState.value.copy(
                     errorMessage = "찜하기 처리 중 오류가 발생했습니다: ${e.message}"
+                )
+            }
+        }
+    }
+
+    // 찜하기 추가 (다른 화면에서 사용)
+    fun addBookLike(bookId: Long) {
+        viewModelScope.launch {
+            try {
+                // UserManager에서 userId 가져오기
+                val userId = userManager?.getUserId()
+                if (userId == null) {
+                    Log.e(TAG, "사용자 ID를 찾을 수 없습니다")
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = "로그인이 필요합니다"
+                    )
+                    return@launch
+                }
+
+                Log.d(TAG, "찜하기 추가 API 호출: bookId=$bookId, userId=$userId")
+
+                val result = bookLikeRepository.addBookLike(userId, bookId)
+
+                when (result) {
+                    is NetworkResult.Success -> {
+                        Log.d(TAG, "찜하기 추가 성공: ${result.data}")
+                        _uiState.value = _uiState.value.copy(
+                            successMessage = result.data
+                        )
+                        // 찜하기 목록 새로고침
+                        loadLikedBooks()
+                    }
+                    is NetworkResult.Error -> {
+                        Log.e(TAG, "찜하기 추가 실패: ${result.message}")
+                        _uiState.value = _uiState.value.copy(
+                            errorMessage = result.message
+                        )
+                    }
+                    is NetworkResult.Loading -> {
+                        Log.d(TAG, "찜하기 추가 중...")
+                    }
+                }
+
+            } catch (e: Exception) {
+                Log.e(TAG, "찜하기 추가 중 오류: ${e.message}")
+                _uiState.value = _uiState.value.copy(
+                    errorMessage = "찜하기 추가 중 오류가 발생했습니다: ${e.message}"
                 )
             }
         }
@@ -121,13 +243,15 @@ class LikeViewModel : ViewModel() {
     fun addToCart(bookId: Long) {
         viewModelScope.launch {
             try {
-                // TODO: 실제 API 호출
-                // cartRepository.addToCart(bookId)
+                // TODO: 실제 장바구니 추가 API 호출
+                // val result = cartRepository.addToCart(bookId, 1)
 
-                // 성공 메시지 표시 (선택사항)
-                // _uiState.value = _uiState.value.copy(
-                //     successMessage = "장바구니에 추가되었습니다"
-                // )
+                Log.d(TAG, "장바구니 추가: bookId=$bookId")
+
+                // 임시로 성공 메시지 표시
+                _uiState.value = _uiState.value.copy(
+                    successMessage = "장바구니에 추가되었습니다"
+                )
 
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(
@@ -146,13 +270,43 @@ class LikeViewModel : ViewModel() {
     fun clearAllLikedBooks() {
         viewModelScope.launch {
             try {
-                // TODO: 실제 API 호출
-                // wishlistRepository.clearAllWishlist()
+                // 모든 찜한 책을 개별적으로 삭제
+                val userId = userManager?.getUserId()
+                if (userId == null) {
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = "로그인이 필요합니다"
+                    )
+                    return@launch
+                }
 
-                _uiState.value = _uiState.value.copy(
-                    likedBooks = emptyList(),
-                    isEmpty = true
-                )
+                val likedBooks = _uiState.value.likedBooks
+                var successCount = 0
+                var errorCount = 0
+
+                for (book in likedBooks) {
+                    val result = bookLikeRepository.removeBookLike(book.id, userId)
+                    when (result) {
+                        is NetworkResult.Success -> successCount++
+                        is NetworkResult.Error -> errorCount++
+                        is NetworkResult.Loading -> {}
+                    }
+                }
+
+                if (errorCount == 0) {
+                    // 모든 삭제 성공
+                    _uiState.value = _uiState.value.copy(
+                        likedBooks = emptyList(),
+                        isEmpty = true,
+                        successMessage = "모든 찜하기가 삭제되었습니다"
+                    )
+                } else {
+                    // 일부 실패
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = "일부 아이템 삭제에 실패했습니다"
+                    )
+                    // 최신 상태로 새로고침
+                    loadLikedBooks()
+                }
 
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(
@@ -162,39 +316,29 @@ class LikeViewModel : ViewModel() {
         }
     }
 
-    // 카테고리별 필터링
+    // 카테고리별 필터링 (로컬 필터링)
     fun filterByCategory(category: String) {
-        viewModelScope.launch {
-            try {
-                // TODO: 실제 API 호출로 카테고리별 찜한 책 가져오기
-                // val filteredBooks = wishlistRepository.getLikedBooksByCategory(category)
+        // TODO: 서버에서 카테고리별 찜한 책을 가져오는 것이 좋음
+        // 현재는 로컬 데이터 필터링으로 구현
 
-                // 임시로 현재 목록에서 필터링
-                val allBooks = getMockLikedBooks()
-                val filteredBooks = if (category.isEmpty()) {
-                    allBooks
-                } else {
-                    allBooks.filter { it.category == category }
-                }
-
-                _uiState.value = _uiState.value.copy(
-                    likedBooks = filteredBooks,
-                    isEmpty = filteredBooks.isEmpty()
-                )
-
-            } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(
-                    errorMessage = "필터링 중 오류가 발생했습니다: ${e.message}"
-                )
-            }
+        val allBooks = _uiState.value.likedBooks
+        val filteredBooks = if (category.isEmpty()) {
+            allBooks
+        } else {
+            allBooks.filter { it.category == category }
         }
+
+        _uiState.value = _uiState.value.copy(
+            likedBooks = filteredBooks,
+            isEmpty = filteredBooks.isEmpty()
+        )
     }
 
     // 정렬 옵션 적용
     fun sortBooks(sortType: LikeSortType) {
         val currentBooks = _uiState.value.likedBooks
         val sortedBooks = when (sortType) {
-            LikeSortType.RECENTLY_ADDED -> currentBooks // 최근 찜한 순 (기본)
+            LikeSortType.RECENTLY_ADDED -> currentBooks // 기본 순서 유지
             LikeSortType.TITLE -> currentBooks.sortedBy { it.title }
             LikeSortType.AUTHOR -> currentBooks.sortedBy { it.author }
             LikeSortType.PRICE_LOW_TO_HIGH -> currentBooks.sortedBy {
@@ -211,91 +355,35 @@ class LikeViewModel : ViewModel() {
         )
     }
 
-    // 에러 메시지 클리어
+    // 메시지 클리어
+    fun clearMessage() {
+        _uiState.value = _uiState.value.copy(
+            errorMessage = null,
+            successMessage = null
+        )
+    }
+
+    // 에러 메시지만 클리어 (기존 메서드 유지)
     fun clearErrorMessage() {
         _uiState.value = _uiState.value.copy(errorMessage = null)
     }
 
-    // 임시 데이터 생성
-    private fun getMockLikedBooks(): List<LikedBook> {
-        return listOf(
-            LikedBook(
-                id = 1,
-                title = "그린지의 숲",
-                author = "김미영",
-                price = "18,000원",
-                originalPrice = "20,000원",
-                rating = 4.5f,
-                reviewCount = 120,
-                imageUrl = "https://image.yes24.com/goods/105773395/XL",
-                category = "소설",
-                description = "신비로운 숲의 이야기"
-            ),
-            LikedBook(
-                id = 2,
-                title = "상업의 가르침",
-                author = "박지은",
-                price = "16,500원",
-                rating = 4.8f,
-                reviewCount = 98,
-                imageUrl = "https://image.yes24.com/goods/119304370/XL",
-                category = "경제/경영",
-                description = "성공적인 비즈니스의 원칙"
-            ),
-            LikedBook(
-                id = 3,
-                title = "경제의 미래",
-                author = "이성호",
-                price = "22,000원",
-                rating = 4.2f,
-                reviewCount = 156,
-                imageUrl = "https://image.yes24.com/goods/108947759/XL",
-                category = "경제/경영",
-                description = "미래 경제 전망과 투자 전략"
-            ),
-            LikedBook(
-                id = 4,
-                title = "한국의 역사",
-                author = "오현정",
-                price = "25,000원",
-                rating = 4.7f,
-                reviewCount = 87,
-                imageUrl = "https://image.yes24.com/goods/102341779/XL",
-                category = "역사/문화",
-                description = "우리나라 역사의 흐름"
-            ),
-            LikedBook(
-                id = 5,
-                title = "우주의 비밀",
-                author = "최우진",
-                price = "19,800원",
-                rating = 4.4f,
-                reviewCount = 112,
-                imageUrl = "https://image.yes24.com/goods/106029656/XL",
-                category = "과학",
-                description = "우주의 신비로운 현상들"
-            ),
-            LikedBook(
-                id = 6,
-                title = "제주도의 사계절",
-                author = "한송희",
-                price = "17,500원",
-                rating = 4.6f,
-                reviewCount = 75,
-                imageUrl = "https://image.yes24.com/goods/90604616/XL",
-                category = "여행",
-                description = "제주도의 아름다운 자연"
-            )
+    // DTO를 도메인 모델로 변환하는 확장 함수
+    private fun BookLikeResponseDto.toDomainModel(): LikedBook {
+        return LikedBook(
+            bookLikeId = this.bookLikeId,
+            id = this.bookId,
+            title = this.title,
+            author = this.author,
+            price = "${this.salePrice}원", // salePrice를 메인 가격으로 사용
+            originalPrice = if (this.price != this.salePrice) "${this.price}원" else null,
+            rating = this.averageRating,
+            reviewCount = 0, // API에서 제공하지 않음
+            imageUrl = this.imgUrl,
+            isLiked = true, // 찜 목록이므로 항상 true
+            category = "", // API에서 제공하지 않음 (필요시 별도 API)
+            description = "", // API에서 제공하지 않음
+            isAvailable = true // 기본값
         )
     }
-}
-
-// 정렬 타입
-enum class LikeSortType {
-    RECENTLY_ADDED,     // 최근 찜한 순
-    TITLE,              // 제목순
-    AUTHOR,             // 저자순
-    PRICE_LOW_TO_HIGH,  // 가격 낮은순
-    PRICE_HIGH_TO_LOW,  // 가격 높은순
-    RATING              // 평점순
 }

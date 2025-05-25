@@ -321,3 +321,39 @@ data class OrderDetailRequest(
     @SerializedName("quantity")
     val quantity: Int
 )
+
+// 찜한 책 조회 응답 DTO
+data class BookLikeResponseDto(
+    @SerializedName("bookLikeId")
+    val bookLikeId: Long,
+
+    @SerializedName("bookId")
+    val bookId: Long,
+
+    @SerializedName("title")
+    val title: String,
+
+    @SerializedName("author")
+    val author: String,
+
+    @SerializedName("price")
+    val price: Int,
+
+    @SerializedName("salePrice")
+    val salePrice: Int,
+
+    @SerializedName("averageRating")
+    val averageRating: Float,
+
+    @SerializedName("imgUrl")
+    val imgUrl: String
+)
+
+// 찜하기 추가 요청 DTO
+data class AddBookLikeRequest(
+    @SerializedName("userId")
+    val userId: Long,
+
+    @SerializedName("bookId")
+    val bookId: Long
+)

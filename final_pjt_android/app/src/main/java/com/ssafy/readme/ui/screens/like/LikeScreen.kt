@@ -32,7 +32,6 @@ import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.ssafy.readme.navigation.BottomNavItem
-
 import com.ssafy.readme.navigation.Screen
 import com.ssafy.readme.ui.theme.GrayColor
 import com.ssafy.readme.ui.theme.MainColor
@@ -51,6 +50,14 @@ fun LikeScreen(
     likeViewModel: LikeViewModel = viewModel()
 ) {
     val uiState by likeViewModel.uiState.collectAsState()
+
+    // 성공 메시지 자동 사라짐
+    LaunchedEffect(uiState.successMessage) {
+        if (uiState.successMessage != null) {
+            kotlinx.coroutines.delay(2000) // 2초 후 사라짐
+            likeViewModel.clearMessage()
+        }
+    }
 
     // 에러 메시지 표시
     LaunchedEffect(uiState.errorMessage) {
@@ -112,7 +119,37 @@ fun LikeScreen(
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("평점순 정렬") },
+                        text = { Text("최근 찜한 순") },
+                        onClick = {
+                            showMenu = false
+                            likeViewModel.sortBooks(LikeSortType.RECENTLY_ADDED)
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Default.AccessTime, contentDescription = null)
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("제목순") },
+                        onClick = {
+                            showMenu = false
+                            likeViewModel.sortBooks(LikeSortType.TITLE)
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Default.SortByAlpha, contentDescription = null)
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("저자순") },
+                        onClick = {
+                            showMenu = false
+                            likeViewModel.sortBooks(LikeSortType.AUTHOR)
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Default.Person, contentDescription = null)
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("평점순") },
                         onClick = {
                             showMenu = false
                             likeViewModel.sortBooks(LikeSortType.RATING)
@@ -122,15 +159,38 @@ fun LikeScreen(
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("가격순 정렬") },
+                        text = { Text("가격 낮은 순") },
                         onClick = {
                             showMenu = false
                             likeViewModel.sortBooks(LikeSortType.PRICE_LOW_TO_HIGH)
                         },
                         leadingIcon = {
-                            Icon(Icons.Default.AttachMoney, contentDescription = null)
+                            Icon(Icons.Default.TrendingDown, contentDescription = null)
                         }
                     )
+                    DropdownMenuItem(
+                        text = { Text("가격 높은 순") },
+                        onClick = {
+                            showMenu = false
+                            likeViewModel.sortBooks(LikeSortType.PRICE_HIGH_TO_LOW)
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Default.TrendingUp, contentDescription = null)
+                        }
+                    )
+                    if (uiState.likedBooks.isNotEmpty()) {
+                        Divider()
+                        DropdownMenuItem(
+                            text = { Text("전체 삭제", color = Color.Red) },
+                            onClick = {
+                                showMenu = false
+                                likeViewModel.clearAllLikedBooks()
+                            },
+                            leadingIcon = {
+                                Icon(Icons.Default.DeleteSweep, contentDescription = null, tint = Color.Red)
+                            }
+                        )
+                    }
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(
@@ -183,14 +243,21 @@ fun LikeScreen(
         }
     }
 
+    // 성공 메시지 스낵바
+    if (uiState.successMessage != null) {
+        LaunchedEffect(uiState.successMessage) {
+            // 스낵바 표시 로직 (필요시 구현)
+        }
+    }
+
     // 에러 메시지 다이얼로그
     if (uiState.errorMessage != null) {
         AlertDialog(
-            onDismissRequest = { likeViewModel.clearErrorMessage() },
-            title = { Text("오류") },
+            onDismissRequest = { likeViewModel.clearMessage() },
+            title = { Text("알림") },
             text = { Text(uiState.errorMessage!!) },
             confirmButton = {
-                TextButton(onClick = { likeViewModel.clearErrorMessage() }) {
+                TextButton(onClick = { likeViewModel.clearMessage() }) {
                     Text("확인")
                 }
             }
@@ -352,18 +419,19 @@ fun LikedBookGridItem(
                 Spacer(modifier = Modifier.width(4.dp))
 
                 Text(
-                    text = book.rating.toString(),
+                    text = String.format("%.1f", book.rating),
                     fontSize = 12.sp,
                     color = Color.Gray
                 )
 
-                Spacer(modifier = Modifier.width(4.dp))
-
-                Text(
-                    text = "(${book.reviewCount})",
-                    fontSize = 11.sp,
-                    color = Color.Gray
-                )
+                if (book.reviewCount > 0) {
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "(${book.reviewCount})",
+                        fontSize = 11.sp,
+                        color = Color.Gray
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -492,18 +560,19 @@ fun LikedBookListItem(
                     Spacer(modifier = Modifier.width(4.dp))
 
                     Text(
-                        text = book.rating.toString(),
+                        text = String.format("%.1f", book.rating),
                         fontSize = 12.sp,
                         color = Color.Gray
                     )
 
-                    Spacer(modifier = Modifier.width(4.dp))
-
-                    Text(
-                        text = "(${book.reviewCount})",
-                        fontSize = 11.sp,
-                        color = Color.Gray
-                    )
+                    if (book.reviewCount > 0) {
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "(${book.reviewCount})",
+                            fontSize = 11.sp,
+                            color = Color.Gray
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))

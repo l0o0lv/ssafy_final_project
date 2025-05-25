@@ -46,17 +46,7 @@ interface ApiService {
     // ================================
     // 책 관련 API
     // ================================
-//
-//    // 책 목록 조회 (페이징)
-//    @GET("books")
-//    suspend fun getBooks(
-//        @Query("page") page: Int = 0,
-//        @Query("size") size: Int = 20,
-//        @Query("category") category: String? = null,
-//        @Query("search") search: String? = null,
-//        @Query("sort") sort: String? = null
-//    ): Response<ApiResponse<PagedResponse<BookDto>>>
-//
+
     // 책 상세 조회
     @GET("book/detail/{bookId}/{userId}")
     suspend fun getBookDetail(
@@ -114,34 +104,30 @@ interface ApiService {
     ): Response<ResponseBody>
 
 
-//
+
 //    // ================================
 //    // 찜하기 관련 API
 //    // ================================
-//
-//    // 찜한 책 목록 조회
-//    @GET("wishlist")
-//    suspend fun getWishlistItems(
-//        @Query("page") page: Int = 0,
-//        @Query("size") size: Int = 20
-//    ): Response<ApiResponse<PagedResponse<WishlistItemDto>>>
-//
-//    // 찜하기 추가
-//    @POST("wishlist")
-//    suspend fun addToWishlist(
-//        @Body request: WishlistRequest
-//    ): Response<ApiResponse<Unit>>
-//
-//    // 찜하기 제거
-//    @DELETE("wishlist/{bookId}")
-//    suspend fun removeFromWishlist(
-//        @Path("bookId") bookId: Int
-//    ): Response<ApiResponse<Unit>>
-//
-//    // 찜 전체 삭제
-//    @DELETE("wishlist")
-//    suspend fun clearWishlist(): Response<ApiResponse<Unit>>
-//
+
+    // 찜한 책 목록 조회
+    @GET("booklike/{userId}")
+    suspend fun getLikedBooks(
+        @Path("userId") userId: Long
+    ): Response<List<BookLikeResponseDto>>
+
+    // 찜하기 추가
+    @POST("booklike")
+    suspend fun addBookLike(
+        @Body request: AddBookLikeRequest
+    ): Response<ResponseBody>
+
+    // 찜하기 삭제
+    @DELETE("booklike/{bookId}/{userId}")
+    suspend fun removeBookLike(
+        @Path("bookId") bookId: Long,
+        @Path("userId") userId: Long
+    ): Response<ResponseBody>
+
     // ================================
     // 리뷰 관련 API
     // ================================

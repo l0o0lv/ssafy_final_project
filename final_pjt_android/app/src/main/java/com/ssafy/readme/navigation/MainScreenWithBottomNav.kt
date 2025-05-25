@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.ssafy.readme.repository.BookLikeRepository
 import com.ssafy.readme.repository.CartRepository
 import com.ssafy.readme.repository.OrderRepository
 import com.ssafy.readme.ui.screens.home.HomeScreen
@@ -44,7 +45,13 @@ fun MainScreenWithBottomNav(
 
     val homeViewModel: HomeViewModel = remember { HomeViewModel(context = context) }
     val searchViewModel: SearchViewModel = viewModel()
-    val likeViewModel: LikeViewModel = viewModel()
+    val likeViewModel: LikeViewModel = remember {
+        LikeViewModel(
+            context = context,
+            bookLikeRepository = BookLikeRepository(),
+            cartRepository = CartRepository()
+        )
+    }
     val cartViewModel: CartViewModel = remember {
         CartViewModel(
             context = context,
