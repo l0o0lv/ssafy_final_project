@@ -212,6 +212,57 @@ class CartViewModel(
         }
     }
 
+    // 장바구니에 책 추가 (다른 ViewModel에서 호출)
+    fun addBookToCart(bookId: Long, quantity: Int = 1) {
+        viewModelScope.launch {
+            try {
+                // UserManager에서 userId 가져오기
+                val userId = userManager?.getUserId()
+                if (userId == null) {
+                    Log.e(TAG, "사용자 ID를 찾을 수 없습니다")
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = "로그인이 필요합니다"
+                    )
+                    return@launch
+                }
+
+                Log.d(TAG, "장바구니 추가 API 호출: bookId=$bookId, quantity=$quantity, userId=$userId")
+
+                val result = cartRepository.addToCart(userId, bookId, quantity)
+
+                when (result) {
+                    is NetworkResult.Success -> {
+                        Log.d(TAG, "장바구니 추가 성공: ${result.data}")
+
+                        _uiState.value = _uiState.value.copy(
+                            successMessage = result.data
+                        )
+
+                        // 장바구니 목록 새로고침
+                        loadCartItems()
+                    }
+
+                    is NetworkResult.Error -> {
+                        Log.e(TAG, "장바구니 추가 실패: ${result.message}")
+                        _uiState.value = _uiState.value.copy(
+                            errorMessage = result.message
+                        )
+                    }
+
+                    is NetworkResult.Loading -> {
+                        Log.d(TAG, "장바구니 추가 중...")
+                    }
+                }
+
+            } catch (e: Exception) {
+                Log.e(TAG, "장바구니 추가 중 오류: ${e.message}")
+                _uiState.value = _uiState.value.copy(
+                    errorMessage = "장바구니 추가 중 오류가 발생했습니다: ${e.message}"
+                )
+            }
+        }
+    }
+
     // 장바구니 비우기 (모든 아이템 삭제)
     fun clearCart() {
         viewModelScope.launch {

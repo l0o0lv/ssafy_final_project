@@ -239,21 +239,46 @@ class LikeViewModel(
         }
     }
 
-    // 장바구니에 추가
+    // 장바구니에 추가 (실제 API 호출)
     fun addToCart(bookId: Long) {
         viewModelScope.launch {
             try {
-                // TODO: 실제 장바구니 추가 API 호출
-                // val result = cartRepository.addToCart(bookId, 1)
+                // UserManager에서 userId 가져오기
+                val userId = userManager?.getUserId()
+                if (userId == null) {
+                    Log.e(TAG, "사용자 ID를 찾을 수 없습니다")
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = "로그인이 필요합니다"
+                    )
+                    return@launch
+                }
 
-                Log.d(TAG, "장바구니 추가: bookId=$bookId")
+                Log.d(TAG, "장바구니 추가 API 호출: bookId=$bookId, userId=$userId")
 
-                // 임시로 성공 메시지 표시
-                _uiState.value = _uiState.value.copy(
-                    successMessage = "장바구니에 추가되었습니다"
-                )
+                val result = cartRepository.addToCart(userId, bookId, 1) // 기본 수량 1
+
+                when (result) {
+                    is NetworkResult.Success -> {
+                        Log.d(TAG, "장바구니 추가 성공: ${result.data}")
+                        _uiState.value = _uiState.value.copy(
+                            successMessage = result.data
+                        )
+                    }
+
+                    is NetworkResult.Error -> {
+                        Log.e(TAG, "장바구니 추가 실패: ${result.message}")
+                        _uiState.value = _uiState.value.copy(
+                            errorMessage = result.message
+                        )
+                    }
+
+                    is NetworkResult.Loading -> {
+                        Log.d(TAG, "장바구니 추가 중...")
+                    }
+                }
 
             } catch (e: Exception) {
+                Log.e(TAG, "장바구니 추가 중 오류: ${e.message}")
                 _uiState.value = _uiState.value.copy(
                     errorMessage = "장바구니 추가 중 오류가 발생했습니다: ${e.message}"
                 )

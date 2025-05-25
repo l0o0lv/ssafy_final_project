@@ -144,6 +144,15 @@ fun ReadmeApp(navController: NavHostController) {
                         cartRepository = CartRepository()
                     )
                 }
+
+                val cartViewModel: CartViewModel = remember {
+                    CartViewModel(
+                        context = context.applicationContext,
+                        cartRepository = CartRepository(),
+                        orderRepository = OrderRepository()
+                    )
+                }
+
                 TodayRecommendScreen(
                     onBackClick = {
                         navController.popBackStack()
@@ -152,11 +161,15 @@ fun ReadmeApp(navController: NavHostController) {
                         // 찜하기 처리는 ViewModel 내부에서 처리됨
                     },
                     onPurchaseClick = {
-                        // 구매하기 로직
+                        val todayBook = homeViewModel.uiState.value.todayRecommendedBook
+                        todayBook?.let { book ->
+                            cartViewModel.addBookToCart(book.id, 1)
+                        }
                     },
                     homeViewModel = homeViewModel, // 동일한 HomeViewModel 사용
                     reviewViewModel = reviewViewModel, // ReviewViewModel 추가
-                    likeViewModel = likeViewModel // LikeViewModel 추가
+                    likeViewModel = likeViewModel, // LikeViewModel 추가
+                    cartViewModel = cartViewModel // CartViewModel 추가
                 )
             }
 

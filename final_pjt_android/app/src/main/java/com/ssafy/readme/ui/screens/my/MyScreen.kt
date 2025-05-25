@@ -31,22 +31,26 @@ import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 
+import com.ssafy.readme.navigation.BottomNavItem
 import com.ssafy.readme.navigation.Screen
 import com.ssafy.readme.ui.theme.GrayColor
 import com.ssafy.readme.ui.theme.MainColor
+import com.ssafy.readme.viewmodel.LikeViewModel
+import com.ssafy.readme.viewmodel.LikedBook
 import com.ssafy.readme.viewmodel.MyViewModel
 import com.ssafy.readme.viewmodel.NavigationViewModel
 import com.ssafy.readme.viewmodel.RecentOrder
-import com.ssafy.readme.viewmodel.RecommendedBook
 import com.ssafy.readme.viewmodel.UserInfo
 
 @Composable
 fun MyScreen(
     navController: NavHostController,
     navigationViewModel: NavigationViewModel,
-    myViewModel: MyViewModel = viewModel()
+    myViewModel: MyViewModel = viewModel(),
+    likeViewModel: LikeViewModel = viewModel() // LikeViewModel 추가
 ) {
     val uiState by myViewModel.uiState.collectAsState()
+    val likeUiState by likeViewModel.uiState.collectAsState()
 
     // 에러 메시지 표시
     LaunchedEffect(uiState.errorMessage) {
@@ -108,11 +112,12 @@ fun MyScreen(
                 }
 
                 item {
-                    // 찜한 상품 섹션
+                    // 찜한 상품 섹션 (실제 찜 데이터 사용)
                     WishlistSection(
                         navController = navController,
                         navigationViewModel = navigationViewModel,
-                        recommendedBooks = uiState.recommendedBooks
+                        likedBooks = likeUiState.likedBooks, // 실제 찜한 책 목록
+                        isLoading = likeUiState.isLoading
                     )
                 }
             }
@@ -220,7 +225,7 @@ fun ProfileSection(
             TextButton(
                 onClick = onEditProfile,
                 colors = ButtonDefaults.textButtonColors(
-                    contentColor = Color(0xFF4C6EF5)
+                    contentColor = MainColor
                 )
             ) {
                 Text(
@@ -290,10 +295,44 @@ fun RecentOrderSection(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 최근 주문 목록
-        recentOrders.forEach { order ->
-            RecentOrderItem(order = order, navController = navController)
-            Spacer(modifier = Modifier.height(12.dp))
+        // 최근 주문 목록 또는 빈 상태
+        if (recentOrders.isEmpty()) {
+            EmptyOrderState()
+        } else {
+            recentOrders.take(3).forEach { order -> // 최대 3개만 표시
+                RecentOrderItem(order = order, navController = navController)
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+        }
+    }
+}
+
+@Composable
+fun EmptyOrderState() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 32.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Icon(
+                imageVector = Icons.Default.ShoppingBag,
+                contentDescription = null,
+                tint = Color.Gray.copy(alpha = 0.5f),
+                modifier = Modifier.size(48.dp)
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "주문 내역이 없습니다",
+                fontSize = 14.sp,
+                color = Color.Gray,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
@@ -308,6 +347,7 @@ fun RecentOrderItem(order: RecentOrder, navController: NavHostController) {
             },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
@@ -376,7 +416,6 @@ fun RecentOrderItem(order: RecentOrder, navController: NavHostController) {
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    //TODO 나중에 추가
                     Text(
                         text = order.summary,
                         fontSize = 10.sp,
@@ -392,7 +431,7 @@ fun RecentOrderItem(order: RecentOrder, navController: NavHostController) {
                         text = order.price,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF4C6EF5)
+                        color = MainColor
                     )
                 }
 
@@ -404,12 +443,6 @@ fun RecentOrderItem(order: RecentOrder, navController: NavHostController) {
                 )
             }
         }
-
-        HorizontalDivider(
-            color = Color(0xFFE0E0E0),
-            thickness = 1.dp,
-            modifier = Modifier.fillMaxWidth()
-        )
     }
 }
 
@@ -417,7 +450,8 @@ fun RecentOrderItem(order: RecentOrder, navController: NavHostController) {
 fun WishlistSection(
     navController: NavHostController,
     navigationViewModel: NavigationViewModel,
-    recommendedBooks: List<RecommendedBook>
+    likedBooks: List<LikedBook>, // 실제 찜한 책 목록
+    isLoading: Boolean
 ) {
     Column(
         modifier = Modifier.padding(horizontal = 20.dp)
@@ -428,19 +462,33 @@ fun WishlistSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "찜한 상품",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.Black
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "찜한 상품",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black
+                )
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Text(
+                    text = "${likedBooks.size}",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MainColor
+                )
+            }
 
             TextButton(
                 onClick = {
-                    navigationViewModel.navigateToLikeTab()
+                    // 찜 탭으로 이동
+                    navigationViewModel.selectTab(BottomNavItem.Like.route)
                 },
                 colors = ButtonDefaults.textButtonColors(
-                    contentColor = Color(0xFF4C6EF5)
+                    contentColor = MainColor
                 )
             ) {
                 Text(
@@ -460,20 +508,99 @@ fun WishlistSection(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 찜한 상품 가로 스크롤
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(end = 20.dp)
-        ) {
-            items(recommendedBooks) { book ->
-                WishlistBookItem(book = book, navController = navController)
+        // 찜한 상품 가로 스크롤 또는 빈 상태
+        when {
+            isLoading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(
+                        color = MainColor,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+
+            likedBooks.isEmpty() -> {
+                EmptyWishlistState(
+                    onExploreClick = {
+                        navigationViewModel.selectTab(BottomNavItem.Home.route)
+                    }
+                )
+            }
+
+            else -> {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    contentPadding = PaddingValues(end = 20.dp)
+                ) {
+                    items(likedBooks.take(10)) { book -> // 최대 10개만 표시
+                        WishlistBookItem(book = book, navController = navController)
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-fun WishlistBookItem(book: RecommendedBook, navController: NavHostController) {
+fun EmptyWishlistState(onExploreClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 32.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Icon(
+                imageVector = Icons.Default.FavoriteBorder,
+                contentDescription = null,
+                tint = Color.Gray.copy(alpha = 0.5f),
+                modifier = Modifier.size(48.dp)
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "찜한 상품이 없습니다",
+                fontSize = 14.sp,
+                color = Color.Gray,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = "마음에 드는 책을 찜해보세요",
+                fontSize = 12.sp,
+                color = Color.Gray.copy(alpha = 0.7f),
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            TextButton(
+                onClick = onExploreClick,
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = MainColor
+                )
+            ) {
+                Text(
+                    text = "책 둘러보기",
+                    fontSize = 12.sp
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun WishlistBookItem(book: LikedBook, navController: NavHostController) {
     Card(
         modifier = Modifier
             .width(120.dp)
@@ -482,7 +609,7 @@ fun WishlistBookItem(book: RecommendedBook, navController: NavHostController) {
             },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
@@ -520,19 +647,44 @@ fun WishlistBookItem(book: RecommendedBook, navController: NavHostController) {
             // 책 저자
             Text(
                 text = book.author,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                color = Color.Gray
+                fontSize = 11.sp,
+                color = Color.Gray,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
 
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // 평점 (있는 경우만 표시)
+            if (book.rating > 0) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = null,
+                        tint = Color(0xFFFFD700),
+                        modifier = Modifier.size(12.dp)
+                    )
+
+                    Spacer(modifier = Modifier.width(2.dp))
+
+                    Text(
+                        text = String.format("%.1f", book.rating),
+                        fontSize = 10.sp,
+                        color = Color.Gray
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+            }
 
             // 가격
             Text(
                 text = book.price,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF4C6EF5)
+                color = MainColor
             )
         }
     }

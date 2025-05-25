@@ -357,3 +357,15 @@ data class AddBookLikeRequest(
     @SerializedName("bookId")
     val bookId: Long
 )
+
+// 장바구니 추가 요청 DTO
+data class AddToCartRequest(
+    @SerializedName("userId")
+    val userId: Long,
+
+    @SerializedName("bookId")
+    val bookId: Long,
+
+    @SerializedName("quantity")
+    val quantity: Int
+)

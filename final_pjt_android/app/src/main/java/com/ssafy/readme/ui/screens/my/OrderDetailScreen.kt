@@ -267,7 +267,7 @@ fun OrderItemCard(item: OrderItem) {
             // 할인된 가격 표시
             if (item.salePrice != item.unitPrice) {
                 Text(
-                    text = "${String.format("%,d", item.unitPrice)}원",
+                    text = "${String.format("%,d", item.totalPrice)}원",
                     fontSize = 12.sp,
                     color = Color.Gray,
                     textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough

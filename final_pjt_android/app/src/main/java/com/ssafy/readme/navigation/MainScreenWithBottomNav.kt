@@ -103,7 +103,8 @@ fun MainScreenWithBottomNav(
                 BottomNavItem.My.route -> MyScreen(
                     navController = navController,
                     navigationViewModel = navigationViewModel,
-                    myViewModel = myViewModel // ViewModel 전달
+                    myViewModel = myViewModel, // ViewModel 전달
+                    likeViewModel = likeViewModel // 찜하기 ViewModel 전달
                 )
             }
         }

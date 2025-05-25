@@ -9,6 +9,7 @@ import com.ssafy.readme.data.api.NetworkResult
 import com.ssafy.readme.data.dto.BookDetailResponseDto
 import com.ssafy.readme.data.local.UserManager
 import com.ssafy.readme.repository.BookRepository
+import com.ssafy.readme.repository.CartRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -51,6 +52,7 @@ class BookDetailViewModel(
 ) : ViewModel() {
 
     private val bookRepository = BookRepository()
+    private val cartRepository = CartRepository() // 추가
     private val userManager = context?.let { UserManager(it) }
     private val _uiState = MutableStateFlow(BookDetailUiState())
     val uiState: StateFlow<BookDetailUiState> = _uiState.asStateFlow()
@@ -174,21 +176,49 @@ class BookDetailViewModel(
         }
     }
 
-    // 장바구니에 추가
+    // 장바구니에 추가 (실제 API 호출)
     fun addToCart() {
         viewModelScope.launch {
             try {
                 val currentBook = _uiState.value.book ?: return@launch
                 val quantity = _uiState.value.quantity
 
-                // TODO: 실제 API 호출
-                // cartRepository.addToCart(currentBook.id, quantity)
+                // UserManager에서 userId 가져오기
+                val userId = userManager?.getUserId()
+                if (userId == null) {
+                    Log.e(TAG, "사용자 ID를 찾을 수 없습니다")
+                    _uiState.value = _uiState.value.copy(
+                        errorMessage = "로그인이 필요합니다"
+                    )
+                    return@launch
+                }
 
-                _uiState.value = _uiState.value.copy(
-                    successMessage = "장바구니에 추가되었습니다"
-                )
+                Log.d(TAG, "장바구니 추가 API 호출: bookId=${currentBook.id}, quantity=$quantity, userId=$userId")
+
+                val result = cartRepository.addToCart(userId, currentBook.id, quantity)
+
+                when (result) {
+                    is NetworkResult.Success -> {
+                        Log.d(TAG, "장바구니 추가 성공: ${result.data}")
+                        _uiState.value = _uiState.value.copy(
+                            successMessage = result.data
+                        )
+                    }
+
+                    is NetworkResult.Error -> {
+                        Log.e(TAG, "장바구니 추가 실패: ${result.message}")
+                        _uiState.value = _uiState.value.copy(
+                            errorMessage = result.message
+                        )
+                    }
+
+                    is NetworkResult.Loading -> {
+                        Log.d(TAG, "장바구니 추가 중...")
+                    }
+                }
 
             } catch (e: Exception) {
+                Log.e(TAG, "장바구니 추가 중 오류: ${e.message}")
                 _uiState.value = _uiState.value.copy(
                     errorMessage = "장바구니 추가 중 오류가 발생했습니다: ${e.message}"
                 )

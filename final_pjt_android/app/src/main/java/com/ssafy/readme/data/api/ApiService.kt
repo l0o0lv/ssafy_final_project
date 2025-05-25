@@ -84,11 +84,11 @@ interface ApiService {
     // ================================
 
 
-    //    // 장바구니에 추가
-//    @POST("cart/items")
-//    suspend fun addToCart(
-//        @Body request: AddToCartRequest
-//    ): Response<ApiResponse<Unit>>
+    // 장바구니에 추가
+    @POST("cart")
+    suspend fun addToCart(
+        @Body request: AddToCartRequest
+    ): Response<ResponseBody>
 
     // 장바구니 조회
     @GET("cart/{userId}")

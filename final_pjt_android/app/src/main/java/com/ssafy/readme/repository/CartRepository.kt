@@ -4,10 +4,34 @@ import com.ssafy.readme.data.api.NetworkModule
 import com.ssafy.readme.data.api.NetworkResult
 import com.ssafy.readme.data.dto.CartResponseDto
 import com.ssafy.readme.data.dto.UpdateCartQuantityRequest
+import com.ssafy.readme.data.dto.AddToCartRequest
 
 class CartRepository {
 
     private val apiService = NetworkModule.apiService
+
+    // 장바구니에 아이템 추가
+    suspend fun addToCart(userId: Long, bookId: Long, quantity: Int): NetworkResult<String> {
+        return try {
+            val request = AddToCartRequest(
+                userId = userId,
+                bookId = bookId,
+                quantity = quantity
+            )
+            val response = apiService.addToCart(request)
+
+            if (response.isSuccessful) {
+                NetworkResult.Success("장바구니에 추가되었습니다")
+            } else {
+                NetworkResult.Error(
+                    "HTTP ${response.code()}: ${response.message()}",
+                    response.code()
+                )
+            }
+        } catch (e: Exception) {
+            NetworkResult.Error(e.message ?: "장바구니 추가 중 오류가 발생했습니다")
+        }
+    }
 
     // 장바구니 조회
     suspend fun getCartItems(userId: Long): NetworkResult<List<CartResponseDto>> {
@@ -57,7 +81,7 @@ class CartRepository {
             val response = apiService.deleteCartItem(cartId)
 
             if (response.isSuccessful) {
-                NetworkResult.Success("아이템이 삭제되었습니다")
+                NetworkResult.Success("장바구니에서 삭제되었습니다")
             } else {
                 NetworkResult.Error(
                     "HTTP ${response.code()}: ${response.message()}",
@@ -65,7 +89,7 @@ class CartRepository {
                 )
             }
         } catch (e: Exception) {
-            NetworkResult.Error(e.message ?: "아이템 삭제 중 오류가 발생했습니다")
+            NetworkResult.Error(e.message ?: "장바구니 삭제 중 오류가 발생했습니다")
         }
     }
 }

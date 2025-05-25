@@ -31,6 +31,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.ssafy.readme.ui.theme.MainColor
+import com.ssafy.readme.viewmodel.CartViewModel
 import com.ssafy.readme.viewmodel.HomeViewModel
 import com.ssafy.readme.viewmodel.LikeViewModel
 import com.ssafy.readme.viewmodel.ReviewViewModel
@@ -44,11 +45,13 @@ fun TodayRecommendScreen(
     onPurchaseClick: () -> Unit = {},
     homeViewModel: HomeViewModel,
     reviewViewModel: ReviewViewModel = viewModel(),
-    likeViewModel: LikeViewModel = viewModel() // LikeViewModel 추가
+    likeViewModel: LikeViewModel = viewModel(),
+    cartViewModel: CartViewModel = viewModel() // CartViewModel 추가
 ) {
     val uiState by homeViewModel.uiState.collectAsState()
     val reviewUiState by reviewViewModel.uiState.collectAsState()
     val likeUiState by likeViewModel.uiState.collectAsState()
+    val cartUiState by cartViewModel.uiState.collectAsState() // CartViewModel 상태 추가
 
     // 오늘의 추천 책 정보 (API에서 가져온 실제 데이터)
     val todayBook = uiState.todayRecommendedBook
@@ -83,6 +86,14 @@ fun TodayRecommendScreen(
         likeUiState.successMessage?.let {
             delay(2000)
             likeViewModel.clearMessage()
+        }
+    }
+
+    // CartViewModel의 성공/에러 메시지 처리
+    LaunchedEffect(cartUiState.successMessage) {
+        cartUiState.successMessage?.let {
+            delay(2000)
+            cartViewModel.clearMessage()
         }
     }
 
@@ -146,8 +157,9 @@ fun TodayRecommendScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // 성공 메시지 표시 (Like 관련)
-                    if (likeUiState.successMessage != null) {
+                    // 성공 메시지 표시 (Like 또는 Cart 관련)
+                    val displayMessage = likeUiState.successMessage ?: cartUiState.successMessage
+                    if (displayMessage != null) {
                         item {
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
@@ -168,7 +180,7 @@ fun TodayRecommendScreen(
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = likeUiState.successMessage!!,
+                                        text = displayMessage,
                                         fontSize = 14.sp,
                                         color = Color(0xFF2E7D32),
                                         modifier = Modifier.weight(1f)
@@ -358,8 +370,6 @@ fun TodayRecommendScreen(
                                         likeViewModel.addBookLike(todayBook.id)
                                     }
 
-                                    // HomeViewModel의 로컬 상태도 업데이트 (선택사항)
-                                    // homeViewModel.toggleTodayBookWishlist()
                                     onWishlistClick()
                                 },
                                 modifier = Modifier.weight(1f),
@@ -385,7 +395,11 @@ fun TodayRecommendScreen(
                             }
 
                             Button(
-                                onClick = onPurchaseClick,
+                                onClick = {
+                                    // 장바구니 담기 실행
+                                    cartViewModel.addBookToCart(todayBook.id, 1)
+                                    onPurchaseClick()
+                                },
                                 modifier = Modifier.weight(1f),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = MainColor
@@ -570,14 +584,21 @@ fun TodayRecommendScreen(
         }
     }
 
-    // 에러 메시지 다이얼로그 (Like 관련)
-    if (likeUiState.errorMessage != null) {
+    // 에러 메시지 다이얼로그 (Like 또는 Cart 관련)
+    val displayError = likeUiState.errorMessage ?: cartUiState.errorMessage
+    if (displayError != null) {
         AlertDialog(
-            onDismissRequest = { likeViewModel.clearMessage() },
+            onDismissRequest = {
+                likeViewModel.clearMessage()
+                cartViewModel.clearMessage()
+            },
             title = { Text("알림") },
-            text = { Text(likeUiState.errorMessage!!) },
+            text = { Text(displayError) },
             confirmButton = {
-                TextButton(onClick = { likeViewModel.clearMessage() }) {
+                TextButton(onClick = {
+                    likeViewModel.clearMessage()
+                    cartViewModel.clearMessage()
+                }) {
                     Text("확인")
                 }
             },
@@ -585,6 +606,7 @@ fun TodayRecommendScreen(
                 TextButton(onClick = {
                     homeViewModel.refreshHomeData()
                     likeViewModel.refreshLikedBooks()
+                    cartViewModel.refreshCart()
                 }) {
                     Text("다시 시도")
                 }
