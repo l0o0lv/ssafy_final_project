@@ -127,10 +127,10 @@ fun ShoppingCartScreen(
                             CartItemCard(
                                 item = item,
                                 onQuantityChange = { newQuantity ->
-                                    cartViewModel.updateQuantity(item.id, newQuantity)
+                                    cartViewModel.updateQuantity(item.cartId, newQuantity)
                                 },
                                 onRemove = {
-                                    cartViewModel.removeItem(item.id)
+                                    cartViewModel.removeItem(item.cartId)
                                 },
                                 navController = navController
                             )
@@ -324,7 +324,7 @@ fun CartItemCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable {
-                navController.navigate(Screen.BookDetailScreen.createRoute(item.id.toString()))
+                navController.navigate(Screen.BookDetailScreen.createRoute(item.bookId.toString()))
             },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),

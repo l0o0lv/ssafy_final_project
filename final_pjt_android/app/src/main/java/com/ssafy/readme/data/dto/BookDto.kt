@@ -264,3 +264,36 @@ data class CreateReviewRequest(
     @SerializedName("rating")
     val rating: Int
 )
+
+// 장바구니 조회 응답 DTO
+data class CartResponseDto(
+    @SerializedName("cartId")
+    val cartId: Long,
+
+    @SerializedName("bookId")
+    val bookId: Long,
+
+    @SerializedName("title")
+    val title: String,
+
+    @SerializedName("author")
+    val author: String,
+
+    @SerializedName("imgUrl")
+    val imgUrl: String,
+
+    @SerializedName("quantity")
+    val quantity: Int,
+
+    @SerializedName("unitPrice")
+    val unitPrice: Int,
+
+    @SerializedName("totalPrice")
+    val totalPrice: Int
+)
+
+// 장바구니 수량 변경 요청 DTO
+data class UpdateCartQuantityRequest(
+    @SerializedName("quantity")
+    val quantity: Int
+)

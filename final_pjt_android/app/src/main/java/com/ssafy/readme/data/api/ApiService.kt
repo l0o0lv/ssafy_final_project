@@ -76,37 +76,38 @@ interface ApiService {
         @Path("category") category: String,
         @Path("sort") sort: String
     ): Response<List<CategoryBookDto>>
-//
-//    // ================================
-//    // 장바구니 관련 API
-//    // ================================
-//
-//    // 장바구니 조회
-//    @GET("cart")
-//    suspend fun getCartItems(): Response<ApiResponse<CartResponseDto>>
-//
-//    // 장바구니에 추가
+
+    // ================================
+    // 장바구니 관련 API
+    // ================================
+
+
+    //    // 장바구니에 추가
 //    @POST("cart/items")
 //    suspend fun addToCart(
 //        @Body request: AddToCartRequest
 //    ): Response<ApiResponse<Unit>>
-//
-//    // 장바구니 수량 변경
-//    @PUT("cart/items/{itemId}")
-//    suspend fun updateCartItemQuantity(
-//        @Path("itemId") itemId: Int,
-//        @Body request: UpdateQuantityRequest
-//    ): Response<ApiResponse<Unit>>
-//
-//    // 장바구니 아이템 삭제
-//    @DELETE("cart/items/{itemId}")
-//    suspend fun removeCartItem(
-//        @Path("itemId") itemId: Int
-//    ): Response<ApiResponse<Unit>>
-//
-//    // 장바구니 비우기
-//    @DELETE("cart")
-//    suspend fun clearCart(): Response<ApiResponse<Unit>>
+
+    // 장바구니 조회
+    @GET("cart/{userId}")
+    suspend fun getCartItems(
+        @Path("userId") userId: Long
+    ): Response<List<CartResponseDto>>
+
+    // 장바구니 수량 변경
+    @PUT("cart/{cartId}")
+    suspend fun updateCartQuantity(
+        @Path("cartId") cartId: Long,
+        @Body request: UpdateCartQuantityRequest
+    ): Response<ResponseBody>
+
+    // 장바구니 아이템 삭제
+    @DELETE("cart/{cartId}")
+    suspend fun deleteCartItem(
+        @Path("cartId") cartId: Long
+    ): Response<ResponseBody>
+
+
 //
 //    // ================================
 //    // 찜하기 관련 API
