@@ -39,4 +39,4 @@ out/
 .vscode/
 
 ### firebase ###
-firebase-key.json
+**/firebase-key.json
