@@ -91,7 +91,15 @@ fun MyScreen(
                     ProfileSection(
                         userInfo = uiState.userInfo,
                         onEditProfile = myViewModel::editProfile,
-                        onLogout = myViewModel::logout
+                        onLogout = {
+                            myViewModel.logout()
+                            // 로그아웃 후 로그인 화면으로 이동
+                            navController.navigate(Screen.LoginScreen.route) {
+                                // 백스택을 모두 지우고 로그인 화면을 새로운 루트로 설정
+                                popUpTo(0) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        }
                     )
                 }
 

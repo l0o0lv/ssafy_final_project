@@ -87,15 +87,12 @@ class SearchViewModel(
         )
     }
 
-    private suspend fun loadRecentSearches() {
-        // TODO: 로컬 저장소에서 최근 검색어 로드
-        // SharedPreferences나 Room DB 사용
-        val mockRecentSearches = listOf(
-            "해리포터", "무라카미", "데이터분석"
-        )
+    private fun loadRecentSearches() {
+
+        val recentSearches = emptyList<String>()
 
         _uiState.value = _uiState.value.copy(
-            recentSearches = mockRecentSearches
+            recentSearches = recentSearches
         )
     }
 
