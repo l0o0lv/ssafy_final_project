@@ -10,6 +10,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.ssafy.readme.navigation.BottomNavItem
 import com.ssafy.readme.navigation.MainScreenWithBottomNav
 import com.ssafy.readme.navigation.Screen
 import com.ssafy.readme.repository.BookLikeRepository
@@ -24,6 +25,7 @@ import com.ssafy.readme.ui.screens.home.CharacterChatScreen
 import com.ssafy.readme.ui.screens.home.CharacterSelectionScreen
 import com.ssafy.readme.ui.screens.home.TodayRecommendScreen
 import com.ssafy.readme.ui.screens.my.OrderDetailScreen
+import com.ssafy.readme.ui.screens.shop.OrderSuccessScreen
 import com.ssafy.readme.viewmodel.AuthViewModel
 import com.ssafy.readme.viewmodel.BookDetailViewModel
 import com.ssafy.readme.viewmodel.BookListViewModel
@@ -32,6 +34,7 @@ import com.ssafy.readme.viewmodel.ChatViewModel
 import com.ssafy.readme.viewmodel.FcmViewModel
 import com.ssafy.readme.viewmodel.HomeViewModel
 import com.ssafy.readme.viewmodel.LikeViewModel
+import com.ssafy.readme.viewmodel.NavigationViewModel
 import com.ssafy.readme.viewmodel.OrderDetailViewModel
 import com.ssafy.readme.viewmodel.ReviewViewModel
 
@@ -51,6 +54,8 @@ fun ReadmeApp(navController: NavHostController,
 
     // ReadmeApp.kt에서
     val homeViewModel: HomeViewModel = remember { HomeViewModel(context = context) }
+
+    val navigationViewModel: NavigationViewModel = remember { NavigationViewModel() }
 
     // NFC 데이터가 있으면 BookDetailScreen으로 이동
     LaunchedEffect(nfcData) {
@@ -332,6 +337,41 @@ fun ReadmeApp(navController: NavHostController,
                     chatViewModel = chatViewModel,
                 )
             }
+
+
+            composable(
+                route = Screen.OrderSuccessScreen.route,
+                arguments = listOf(
+                    navArgument("totalAmount") { type = NavType.StringType }
+                )
+            ) { backStackEntry ->
+                val totalAmount = backStackEntry.arguments?.getString("totalAmount")?.toIntOrNull() ?: 0
+
+                OrderSuccessScreen(
+                    navController = navController,
+                    navigationViewModel = navigationViewModel,
+                    totalAmount = totalAmount,
+                    onHomeClick = {
+                        navController.navigate(Screen.MainScreen.route) {
+                            popUpTo(Screen.MainScreen.route) {
+                                inclusive = false
+                            }
+                        }
+                    },
+                    onOrderHistoryClick = {
+                        // My 탭으로 이동 (주문 내역은 My 화면에서 확인)
+                        navController.navigate(Screen.MainScreen.route) {
+                            popUpTo(Screen.MainScreen.route) {
+                                inclusive = false
+                            }
+                        }
+                    }
+
+                )
+            }
+
+
+
         }
     }
 }

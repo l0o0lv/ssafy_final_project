@@ -27,6 +27,13 @@ sealed class Screen(val route: String) {
         fun createRoute(orderId: String) = "orderdetailscreen/$orderId"
     }
 
+    object OrderSuccessScreen : Screen("order_success/{totalAmount}") {
+        fun createRoute(totalAmount: String): String {
+            return "order_success/$totalAmount"
+        }
+    }
+
+
     object CharacterSelectionScreen : Screen("characterselection")
     object CharacterChatScreen {
         const val route = "characterchat/{characterName}"

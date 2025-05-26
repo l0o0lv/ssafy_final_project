@@ -178,8 +178,18 @@ fun ShoppingCartScreen(
     // 성공 메시지 스낵바 (선택사항)
     if (uiState.successMessage != null) {
         LaunchedEffect(uiState.successMessage) {
-            // TODO: 스낵바 표시 또는 주문 완료 화면으로 이동
-            // navController.navigate(Screen.OrderSuccess.route)
+            // 주문 완료 화면으로 이동
+            navController.navigate(
+                Screen.OrderSuccessScreen.createRoute(
+                    totalAmount = uiState.totalAmount.toString()
+                )
+            ) {
+                // 장바구니 화면을 백스택에서 제거
+                popUpTo(BottomNavItem.ShoppingCart.route) {
+                    inclusive = true
+                }
+            }
+            cartViewModel.clearMessage()
         }
     }
 
