@@ -57,7 +57,8 @@ public class BookServiceImpl implements BookService {
                 return books.stream()
                         .map(book -> {
                             double avg = reviewRepository.findAverageRatingByBookId(book.getId());
-                            return BookResponse.toDto(book, avg);
+                            double roundedAvg = Math.round(avg * 10.0) / 10.0;
+                            return BookResponse.toDto(book, roundedAvg);
                         })
                         .sorted((a, b) -> Double.compare(b.getAverageRating(), a.getAverageRating()))
                         .toList();
@@ -80,8 +81,8 @@ public class BookServiceImpl implements BookService {
 
         boolean isLike = bookLikeRepository.existsByUserIdAndBookId(bookId,userId);
         double avg = reviewRepository.findAverageRatingByBookId(bookId);
-
-        return BookDetailResponse.toDto(book, avg, isLike);
+        double roundedAvg = Math.round(avg * 10.0) / 10.0;
+        return BookDetailResponse.toDto(book, roundedAvg, isLike);
     }
 
     @Override
@@ -92,8 +93,9 @@ public class BookServiceImpl implements BookService {
         BookEntity book = page.getContent().get(0);
         boolean isLike = bookLikeRepository.existsByUserIdAndBookId(book.getId(),userId);
         double avg = reviewRepository.findAverageRatingByBookId(book.getId());
+        double roundedAvg = Math.round(avg * 10.0) / 10.0;
+        return BookDetailResponse.toDto(book, roundedAvg, isLike);
 
-        return BookDetailResponse.toDto(book, avg,isLike);
     }
 
     @Override
@@ -171,7 +173,7 @@ public class BookServiceImpl implements BookService {
             book.setStatus(node.get("status").asText());
             book.setThumbnail(node.get("thumbnail").asText());
 
-                BookEntity entityToSave = BookDocument.toEntity(book, "NOVEL");
+                BookEntity entityToSave = BookDocument.toEntity(book, BookCategory.COMPUTER_IT.name());
                 bookRepository.save(entityToSave);
         }
     }
