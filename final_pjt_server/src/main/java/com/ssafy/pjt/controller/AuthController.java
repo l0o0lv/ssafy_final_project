@@ -1,11 +1,13 @@
 package com.ssafy.pjt.controller;
 
+import com.ssafy.pjt.dto.google.GoogleLoginRequest;
 import com.ssafy.pjt.dto.login.LoginRequest;
 import com.ssafy.pjt.dto.login.LoginResponse;
 import com.ssafy.pjt.dto.register.RegisterRequest;
 import com.ssafy.pjt.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -38,6 +40,14 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest loginRequest){
         LoginResponse login = authService.login(loginRequest);
+        return ResponseEntity.ok(login);
+    }
+
+    @Operation(summary = "구글 로그인")
+    @PostMapping("/google")
+    public ResponseEntity<LoginResponse> googleLogin(@RequestBody GoogleLoginRequest request,
+                                                     HttpSession session){
+        LoginResponse login = authService.googleLogin(request.getIdToken(), session);
         return ResponseEntity.ok(login);
     }
 }

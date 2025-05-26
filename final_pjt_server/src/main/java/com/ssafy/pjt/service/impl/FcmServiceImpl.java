@@ -63,6 +63,12 @@ public class FcmServiceImpl implements FcmService {
     public void subscribeTopic(Long userId, BookCategory category) {
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.USER_NOT_FOUND));
+        UserTopicEntity isDuplicated = userTopicRepository.findByUserIdAndCategory(userId, category);
+
+        if(isDuplicated != null){
+            throw new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.NOTIFICATION_DUPLICATED_CATEGORY);
+        }
+
         UserTopicEntity userTopicEntity= UserTopicEntity.builder()
                 .user(user)
                 .category(category)

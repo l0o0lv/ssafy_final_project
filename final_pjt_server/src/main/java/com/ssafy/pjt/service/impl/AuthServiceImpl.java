@@ -9,6 +9,7 @@ import com.ssafy.pjt.exception.CustomException;
 import com.ssafy.pjt.repository.StampRepository;
 import com.ssafy.pjt.repository.UserRepository;
 import com.ssafy.pjt.service.AuthService;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -53,6 +54,11 @@ public class AuthServiceImpl implements AuthService {
 
         int stampQuantity = stampRepository.sumStampQuantityByUserId(userEntity.getId());
         return LoginResponse.toDto(userEntity,stampQuantity);
+    }
+
+    @Override
+    public LoginResponse googleLogin(String accessToken, HttpSession session) {
+        return null;
     }
 
 }
