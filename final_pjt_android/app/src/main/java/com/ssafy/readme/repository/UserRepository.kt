@@ -1,5 +1,6 @@
 package com.ssafy.readme.repository
 
+import android.util.Log
 import com.ssafy.readme.data.api.NetworkModule
 import com.ssafy.readme.data.api.NetworkResult
 import com.ssafy.readme.data.dto.OrderDetailResponse
@@ -8,6 +9,7 @@ import com.ssafy.readme.data.dto.OrderResponse
 import com.ssafy.readme.viewmodel.UserInfo
 import com.ssafy.readme.viewmodel.RecentOrder
 
+private const val TAG = "UserRepository_싸피"
 class UserRepository {
 
     private val apiService = NetworkModule.apiService
@@ -32,6 +34,37 @@ class UserRepository {
             }
         } catch (e: Exception) {
             NetworkResult.Error(e.message ?: "사용자 정보 조회 중 오류가 발생했습니다")
+        }
+    }
+
+    suspend fun updateUserProfile(
+        userId: Long,
+        updateData: Map<String, String>
+    ): NetworkResult<String> {
+        return try {
+            Log.d(TAG, "프로필 수정 API 호출: PUT /user/$userId")
+            Log.d(TAG, "수정 데이터: $updateData")
+
+            val response = apiService.updateUserProfile(userId, updateData)
+
+            if (response.isSuccessful) {
+                Log.d(TAG, "프로필 수정 성공")
+                NetworkResult.Success("프로필이 성공적으로 수정되었습니다.")
+            } else {
+                val errorMessage = when (response.code()) {
+                    400 -> "잘못된 요청입니다. 입력 정보를 확인해주세요."
+                    401 -> "인증이 필요합니다. 다시 로그인해주세요."
+                    403 -> "권한이 없습니다."
+                    404 -> "사용자를 찾을 수 없습니다."
+                    500 -> "서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요."
+                    else -> "프로필 수정에 실패했습니다. (${response.code()})"
+                }
+                Log.e(TAG, "프로필 수정 실패: ${response.code()} - ${response.message()}")
+                NetworkResult.Error(errorMessage)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "프로필 수정 중 예외 발생: ${e.message}")
+            NetworkResult.Error("네트워크 오류가 발생했습니다. 인터넷 연결을 확인해주세요.")
         }
     }
 

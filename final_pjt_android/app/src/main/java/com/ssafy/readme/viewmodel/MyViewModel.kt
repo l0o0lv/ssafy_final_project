@@ -22,7 +22,7 @@ data class UserInfo(
     val name: String,
     val nickname: String,
     val email: String,
-    val profileImageUrl: String
+    val profileImageUrl: String?
 )
 
 // 최근 주문 내역 데이터 클래스 (네트워크 이미지 포함)
@@ -83,7 +83,7 @@ class MyViewModel(
                 // 병렬로 데이터 로드
                 loadUserInfo()
                 loadRecentOrders()
-                loadRecommendedBooks()
+
 
                 _uiState.value = _uiState.value.copy(
                     isLoading = false
@@ -127,28 +127,13 @@ class MyViewModel(
                 }
             } else {
                 Log.d(TAG, "사용자 ID가 없음 - 게스트 모드")
-                // 사용자 ID가 없으면 게스트 데이터 사용
-                val guestUserInfo = UserInfo(
-                    id = 0,
-                    name = "게스트",
-                    nickname = "게스트",
-                    email = "guest@example.com",
-                    profileImageUrl = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150"
-                )
-                _uiState.value = _uiState.value.copy(userInfo = guestUserInfo)
+
+
             }
 
         } catch (e: Exception) {
             Log.e(TAG, "사용자 정보 로드 실패 - 목 데이터로 폴백: ${e.message}")
-            // API 실패 시 목 데이터로 폴백
-            val mockUserInfo = UserInfo(
-                id = 1,
-                name = "사용자",
-                nickname = "책 벌레",
-                email = "user@example.com",
-                profileImageUrl = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150"
-            )
-            _uiState.value = _uiState.value.copy(userInfo = mockUserInfo)
+
         }
     }
 
@@ -192,64 +177,12 @@ class MyViewModel(
 
 
 
-    private suspend fun loadRecommendedBooks() {
-        try {
-            // TODO: 실제 API 호출
-            // val recommendedBooks = recommendationRepository.getRecommendedBooks()
 
-            val mockRecommendedBooks = listOf(
-                RecommendedBook(
-                    id = 1,
-                    title = "시은이의 미래 (경제의 미래)",
-                    author = "김지원",
-                    price = "22,000원",
-                    imageUrl = "https://image.yes24.com/goods/102341779/XL"
-                ),
-                RecommendedBook(
-                    id = 2,
-                    title = "승훈이의 비밀 (우주의 비밀)",
-                    author = "김지원",
-                    price = "19,800원",
-                    imageUrl = "https://image.yes24.com/goods/106029656/XL"
-                ),
-                RecommendedBook(
-                    id = 3,
-                    title = "퉁근이의 사계절 (제주도의 사계절)",
-                    author = "김지원",
-                    price = "17,500원",
-                    imageUrl = "https://image.yes24.com/goods/90604616/XL"
-                ),
-                RecommendedBook(
-                    id = 4,
-                    title = "개발자의 길",
-                    author = "김지원",
-                    price = "25,000원",
-                    imageUrl = "https://image.yes24.com/goods/108947760/XL"
-                )
-            )
 
-            _uiState.value = _uiState.value.copy(
-                recommendedBooks = mockRecommendedBooks
-            )
-
-        } catch (e: Exception) {
-            throw Exception("추천 도서 로드 실패: ${e.message}")
-        }
-    }
-
-    // 프로필 수정
-    fun editProfile() {
-        viewModelScope.launch {
-            try {
-                // TODO: 프로필 수정 화면으로 이동하는 로직
-                Log.d(TAG, "프로필 수정 요청")
-
-            } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(
-                    errorMessage = "프로필 수정 중 오류가 발생했습니다: ${e.message}"
-                )
-            }
-        }
+    // 프로필 수정 (네비게이션을 위한 콜백 추가)
+    fun editProfile(onNavigateToEdit: () -> Unit) {
+        Log.d(TAG, "프로필 수정 화면으로 이동")
+        onNavigateToEdit()
     }
 
     // 로그아웃
@@ -295,7 +228,7 @@ class MyViewModel(
             name = this.name,
             nickname = this.name, // nickname이 별도로 없으면 name 사용
             email = this.email,
-            profileImageUrl = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150" // 기본 프로필 이미지
+            profileImageUrl = null
         )
     }
 

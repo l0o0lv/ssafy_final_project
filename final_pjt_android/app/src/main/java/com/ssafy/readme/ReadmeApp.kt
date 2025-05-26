@@ -25,6 +25,7 @@ import com.ssafy.readme.ui.screens.home.CharacterChatScreen
 import com.ssafy.readme.ui.screens.home.CharacterSelectionScreen
 import com.ssafy.readme.ui.screens.home.TodayRecommendScreen
 import com.ssafy.readme.ui.screens.my.OrderDetailScreen
+import com.ssafy.readme.ui.screens.my.ProfileEditScreen
 import com.ssafy.readme.ui.screens.shop.OrderSuccessScreen
 import com.ssafy.readme.viewmodel.AuthViewModel
 import com.ssafy.readme.viewmodel.BookDetailViewModel
@@ -36,13 +37,16 @@ import com.ssafy.readme.viewmodel.HomeViewModel
 import com.ssafy.readme.viewmodel.LikeViewModel
 import com.ssafy.readme.viewmodel.NavigationViewModel
 import com.ssafy.readme.viewmodel.OrderDetailViewModel
+import com.ssafy.readme.viewmodel.ProfileEditViewModel
 import com.ssafy.readme.viewmodel.ReviewViewModel
 
 
 @Composable
-fun ReadmeApp(navController: NavHostController,
-              nfcData: String? = null,
-              onNfcDataConsumed: () -> Unit = {}) {
+fun ReadmeApp(
+    navController: NavHostController,
+    nfcData: String? = null,
+    onNfcDataConsumed: () -> Unit = {}
+) {
     val context = LocalContext.current
 
     // AuthViewModel을 LaunchedEffect 내에서 초기화하여 확실히 Context 전달
@@ -345,7 +349,8 @@ fun ReadmeApp(navController: NavHostController,
                     navArgument("totalAmount") { type = NavType.StringType }
                 )
             ) { backStackEntry ->
-                val totalAmount = backStackEntry.arguments?.getString("totalAmount")?.toIntOrNull() ?: 0
+                val totalAmount =
+                    backStackEntry.arguments?.getString("totalAmount")?.toIntOrNull() ?: 0
 
                 OrderSuccessScreen(
                     navController = navController,
@@ -370,6 +375,31 @@ fun ReadmeApp(navController: NavHostController,
                 )
             }
 
+
+            // 프로필 수정 화면 (바텀 네비게이션 없음)
+            composable(Screen.ProfileEditScreen.route) {
+                val profileEditViewModel: ProfileEditViewModel = remember {
+                    ProfileEditViewModel(context = context.applicationContext)
+                }
+
+                ProfileEditScreen(
+                    onBackClick = {
+                        try {
+                            navController.popBackStack()
+                        } catch (e: Exception) {
+                            Log.e("Navigation", "뒤로가기 오류: ${e.message}")
+                        }
+                    },
+                    onEditSuccess = {
+                        try {
+                            navController.popBackStack()
+                        } catch (e: Exception) {
+                            Log.e("Navigation", "수정 완료 후 네비게이션 오류: ${e.message}")
+                        }
+                    },
+                    profileEditViewModel = profileEditViewModel
+                )
+            }
 
 
         }

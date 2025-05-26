@@ -91,7 +91,9 @@ fun MyScreen(
                     // 프로필 섹션
                     ProfileSection(
                         userInfo = uiState.userInfo,
-                        onEditProfile = myViewModel::editProfile,
+                        onEditProfile = {
+                            navController.navigate(Screen.ProfileEditScreen.route)
+                        },
                         onLogout = {
                             myViewModel.logout()
                             // 로그아웃 후 로그인 화면으로 이동

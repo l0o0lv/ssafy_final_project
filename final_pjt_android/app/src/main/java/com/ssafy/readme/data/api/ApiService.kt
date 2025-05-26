@@ -25,6 +25,13 @@ interface ApiService {
         @Path("userId") userId: Long
     ): Response<UserInfoResponse>
 
+    // 사용자 정보 수정
+    @PUT("user/{userId}")
+    suspend fun updateUserProfile(
+        @Path("userId") userId: Long,
+        @Body updateData: Map<String, String>
+    ): Response<Unit>
+
     // 사용자 주문 내역 조회
     @GET("order/{userId}")
     suspend fun getUserOrders(
