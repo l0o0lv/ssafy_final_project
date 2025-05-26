@@ -10,5 +10,5 @@ public interface AuthService {
 
     LoginResponse login(LoginRequest loginRequest);
 
-    LoginResponse googleLogin(String accessToken, HttpSession session);
+    LoginResponse googleLogin(String accessToken);
 }

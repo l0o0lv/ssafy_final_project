@@ -18,7 +18,9 @@ public enum ErrorCode {
     SHOPPING_CART_NOT_FOUND("009_SHOPPING_CART_NOT_FOUND", "장바구니에 항목이 존재하지 않습니다."),
     INVALID_REVIEW_RATING("010_INVALID_REVIEW_RATING","리뷰는 1점부터 5점까지 가능합니다."),
     ORDER_CANCEL_NOT_ALLOWED("011_ORDER_CANCEL_NOT_ALLOWED", "배송 완료된 주문은 환불만 가능합니다."),
-    NOTIFICATION_DUPLICATED_CATEGORY("012_NOTIFICATION_DUPLICATED_CATEGORY", "이미 구독한 카테고리입니다");
+    NOTIFICATION_DUPLICATED_CATEGORY("012_NOTIFICATION_DUPLICATED_CATEGORY", "이미 구독한 카테고리입니다"),
+    INVALID_GOOGLE_TOKEN("013_INVALID_GOOGLE_TOKEN","유효하지 않은 Google ID Token 입니다.");
+
     private final String code;
     private final String msg;
 }

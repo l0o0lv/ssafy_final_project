@@ -1,5 +1,9 @@
 package com.ssafy.pjt.service.impl;
 
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
+import com.google.api.client.http.javanet.NetHttpTransport;
+import com.google.api.client.json.jackson2.JacksonFactory;
 import com.ssafy.pjt.dto.login.LoginRequest;
 import com.ssafy.pjt.dto.login.LoginResponse;
 import com.ssafy.pjt.dto.register.RegisterRequest;
@@ -10,13 +14,19 @@ import com.ssafy.pjt.repository.StampRepository;
 import com.ssafy.pjt.repository.UserRepository;
 import com.ssafy.pjt.service.AuthService;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
+
 @Service
 public class AuthServiceImpl implements AuthService {
+
+    @Value("${google.oauth.key}")
+    private String googleOauthKey;
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -57,8 +67,46 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public LoginResponse googleLogin(String accessToken, HttpSession session) {
-        return null;
+    public LoginResponse googleLogin(String idToken) {
+        try {
+            GoogleIdTokenVerifier verifier = new GoogleIdTokenVerifier.Builder(
+                    new NetHttpTransport(), JacksonFactory.getDefaultInstance())
+                    .setAudience(Collections.singletonList(googleOauthKey))  // 안드로이드용 client_id
+                    .build();
+
+            GoogleIdToken googleIdToken = verifier.verify(idToken);
+            if (googleIdToken == null) {
+                throw new CustomException(HttpStatus.UNAUTHORIZED, ErrorCode.INVALID_GOOGLE_TOKEN);
+            }
+
+            GoogleIdToken.Payload payload = googleIdToken.getPayload();
+            String email = payload.getEmail();
+            String name = (String) payload.get("name");
+
+            // 1. DB에 사용자 있으면 가져오고, 없으면 새로 저장
+            UserEntity userEntity = userRepository.findByEmail(email)
+                    .orElseGet(() -> {
+                        UserEntity newUser = UserEntity.builder()
+                                .email(email)
+                                .name(name)
+                                .build();
+
+                        return userRepository.save(newUser); // 새로 저장한 값을 반환
+                    });
+
+            // 2. 세션에 저장 (서버 세션 기반 로그인)
+//            session.setAttribute("userId", userEntity.getId());
+//            session.setAttribute("userEmail", userEntity.getEmail());
+
+            // 3. 스탬프 수 계산
+            int stampQuantity = stampRepository.sumStampQuantityByUserId(userEntity.getId());
+
+            // 4. 로그인 응답 반환
+            return LoginResponse.toDto(userEntity, stampQuantity);
+
+        } catch (Exception e) {
+            throw new CustomException(HttpStatus.UNAUTHORIZED, ErrorCode.INVALID_GOOGLE_TOKEN);
+        }
     }
 
 }

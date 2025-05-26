@@ -45,9 +45,8 @@ public class AuthController {
 
     @Operation(summary = "구글 로그인")
     @PostMapping("/google")
-    public ResponseEntity<LoginResponse> googleLogin(@RequestBody GoogleLoginRequest request,
-                                                     HttpSession session){
-        LoginResponse login = authService.googleLogin(request.getIdToken(), session);
+    public ResponseEntity<LoginResponse> googleLogin(@RequestBody GoogleLoginRequest request){
+        LoginResponse login = authService.googleLogin(request.getIdToken());
         return ResponseEntity.ok(login);
     }
 }

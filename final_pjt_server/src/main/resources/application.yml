@@ -12,3 +12,7 @@ spring:
 gpt:
   api:
     key: ${GPT_API_KEY}
+
+google:
+  oauth:
+    key: ${GOOGLE_OAUTH_KEY}
