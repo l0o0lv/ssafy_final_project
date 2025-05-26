@@ -14,6 +14,7 @@ import com.ssafy.pjt.repository.StampRepository;
 import com.ssafy.pjt.repository.UserRepository;
 import com.ssafy.pjt.service.AuthService;
 import jakarta.servlet.http.HttpSession;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 
+@Slf4j
 @Service
 public class AuthServiceImpl implements AuthService {
 
@@ -69,12 +71,14 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public LoginResponse googleLogin(String idToken) {
         try {
+
             GoogleIdTokenVerifier verifier = new GoogleIdTokenVerifier.Builder(
                     new NetHttpTransport(), JacksonFactory.getDefaultInstance())
                     .setAudience(Collections.singletonList(googleOauthKey))  // 안드로이드용 client_id
                     .build();
 
             GoogleIdToken googleIdToken = verifier.verify(idToken);
+            log.info("googleIdToken: {}", googleIdToken);
             if (googleIdToken == null) {
                 throw new CustomException(HttpStatus.UNAUTHORIZED, ErrorCode.INVALID_GOOGLE_TOKEN);
             }
@@ -83,6 +87,7 @@ public class AuthServiceImpl implements AuthService {
             String email = payload.getEmail();
             String name = (String) payload.get("name");
 
+            log.info("email: {}, name: {}", email, name);
             // 1. DB에 사용자 있으면 가져오고, 없으면 새로 저장
             UserEntity userEntity = userRepository.findByEmail(email)
                     .orElseGet(() -> {
@@ -105,7 +110,7 @@ public class AuthServiceImpl implements AuthService {
             return LoginResponse.toDto(userEntity, stampQuantity);
 
         } catch (Exception e) {
-            throw new CustomException(HttpStatus.UNAUTHORIZED, ErrorCode.INVALID_GOOGLE_TOKEN);
+            throw new CustomException(HttpStatus.UNAUTHORIZED, ErrorCode.INVALID_GOOGLE_TOKEN, e.getMessage());
         }
     }
 
