@@ -32,6 +32,24 @@ data class LoginRequest(
     val password: String
 )
 
+// Google 로그인 요청 DTO
+data class GoogleLoginRequest(
+    @SerializedName("idToken")
+    val idToken: String
+)
+
+// Google 로그인 응답 DTO
+data class GoogleLoginResponse(
+    @SerializedName("id")
+    val id: Long,
+
+    @SerializedName("name")
+    val name: String,
+
+    @SerializedName("stampQuantity")
+    val stampQuantity: Int
+)
+
 // 로그인 응답 DTO - 사용자 정보 직접 반환
 data class LoginResponse(
     @SerializedName("id")

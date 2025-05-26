@@ -1,6 +1,8 @@
 package com.ssafy.readme
 
 import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -10,6 +12,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.ssafy.readme.data.auth.GoogleAuthManager
 import com.ssafy.readme.navigation.BottomNavItem
 import com.ssafy.readme.navigation.MainScreenWithBottomNav
 import com.ssafy.readme.navigation.Screen
@@ -39,6 +42,7 @@ import com.ssafy.readme.viewmodel.NavigationViewModel
 import com.ssafy.readme.viewmodel.OrderDetailViewModel
 import com.ssafy.readme.viewmodel.ProfileEditViewModel
 import com.ssafy.readme.viewmodel.ReviewViewModel
+import kotlinx.coroutines.launch
 
 
 @Composable
@@ -111,12 +115,40 @@ fun ReadmeApp(
             composable(Screen.LoginScreen.route) {
                 val loginUiState by authVM.loginUiState.collectAsState()
 
+                val googleAuthManager = remember {
+                    GoogleAuthManager(
+                        context = context,
+                        webClientId = context.getString(R.string.default_web_client_id) // serverClientId -> webClientId로 변경
+                    )
+                }
+
+                // Google 로그인 결과를 처리하는 ActivityResultLauncher
+                val googleSignInLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.StartActivityForResult()
+                ) { result ->
+                    Log.d("LoginRoute", "Google 로그인 결과 수신: ${result.resultCode}")
+
+                    val idToken = googleAuthManager.handleSignInResult(result)
+                    if (idToken != null) {
+                        Log.d("LoginRoute", "ID Token 획득 성공, 길이: ${idToken.length}")
+                        authVM.googleLogin(idToken)
+                    } else {
+                        Log.e("LoginRoute", "ID Token 획득 실패")
+                        // 필요하다면 사용자에게 오류 메시지 표시 로직 추가
+                    }
+                }
+
                 LoginScreen(
                     uiState = loginUiState,
                     onEmailChange = authVM::updateLoginEmail,
                     onPasswordChange = authVM::updateLoginPassword,
                     onPasswordVisibilityToggle = authVM::toggleLoginPasswordVisibility,
                     onLoginClick = authVM::login,
+                    onGoogleLoginClick = {
+                        Log.d("LoginRoute", "Google 로그인 버튼 클릭")
+                        val signInIntent = googleAuthManager.getSignInIntent()
+                        googleSignInLauncher.launch(signInIntent)
+                    },
                     onSignUpClick = {
                         // 로그인 에러 메시지 클리어
                         authVM.clearLoginError()

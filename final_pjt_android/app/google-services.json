@@ -12,7 +12,20 @@
           "package_name": "com.ssafy.readme"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "960202459888-1k3850brsq3id1nsrfps31uv6bhfi5qd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ssafy.readme",
+            "certificate_hash": "2a83f6d731b73b8548527e86db36d013585f4853"
+          }
+        },
+        {
+          "client_id": "960202459888-j54en7gdrs683epcdao5u28e0o05ffj7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDWItj9weOWc6jZJjjBOvthbSLwf0u7XLQ"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "960202459888-j54en7gdrs683epcdao5u28e0o05ffj7.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

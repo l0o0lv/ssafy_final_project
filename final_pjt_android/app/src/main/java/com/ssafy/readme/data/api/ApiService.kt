@@ -19,6 +19,11 @@ interface ApiService {
         @Body request: LoginRequest
     ): Response<LoginResponse>
 
+    @POST("auth/google")
+    suspend fun googleLogin(
+        @Body request: GoogleLoginRequest
+    ): Response<GoogleLoginResponse>
+
     // 사용자 정보 조회
     @GET("user/{userId}")
     suspend fun getUserInfo(

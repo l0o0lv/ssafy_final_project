@@ -134,6 +134,55 @@ class AuthViewModel(
         }
     }
 
+    // AuthViewModel.kt에 추가할 메서드들
+
+    // Google 로그인
+    fun googleLogin(idToken: String) {
+        viewModelScope.launch {
+            val currentState = _loginUiState.value
+
+            Log.d(TAG, "googleLogin 시작: idToken 길이 = ${idToken.length}")
+
+            _loginUiState.value = currentState.copy(
+                isLoading = true,
+                errorMessage = null
+            )
+
+            val result = authRepository.googleLogin(idToken)
+
+            when (result) {
+                is NetworkResult.Success -> {
+                    // result.data는 GoogleLoginResponse
+                    val userInfo = result.data
+                    Log.d(TAG, "Google login success: 사용자 ID=${userInfo.id}, 이름=${userInfo.name}")
+
+                    // 사용자 ID를 SharedPreferences에 저장
+                    if (userManager != null) {
+                        Log.d(TAG, "UserManager로 사용자 ID 저장 시도: ${userInfo.id}")
+                        userManager.saveUserId(userInfo.id)
+                    } else {
+                        Log.e(TAG, "UserManager가 null입니다!")
+                    }
+
+                    _loginUiState.value = currentState.copy(
+                        isLoading = false,
+                        isLoginSuccess = true
+                    )
+                }
+                is NetworkResult.Error -> {
+                    Log.e(TAG, "Google login failed: ${result.message}")
+                    _loginUiState.value = currentState.copy(
+                        isLoading = false,
+                        errorMessage = result.message
+                    )
+                }
+                is NetworkResult.Loading -> {
+                    // 이미 로딩 상태 설정됨
+                }
+            }
+        }
+    }
+
     fun clearLoginError() {
         _loginUiState.value = _loginUiState.value.copy(errorMessage = null)
     }

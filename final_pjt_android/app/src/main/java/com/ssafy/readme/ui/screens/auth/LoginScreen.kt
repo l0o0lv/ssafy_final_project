@@ -31,6 +31,7 @@ fun LoginScreen(
     onPasswordChange: (String) -> Unit,
     onPasswordVisibilityToggle: () -> Unit,
     onLoginClick: () -> Unit,
+    onGoogleLoginClick: () -> Unit, // Google 로그인 콜백 추가
     onSignUpClick: () -> Unit,
     onLoginSuccess: () -> Unit,
     onErrorDismiss: () -> Unit
@@ -227,6 +228,29 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
+        Button(
+            onClick = onGoogleLoginClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.White
+            ),
+            shape = RoundedCornerShape(8.dp),
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.google_logo), // 공식 G 로고
+                contentDescription = "Google Logo",
+            )
+            Spacer(modifier = Modifier.width(16.dp))
+            Text(
+                text = "Google 계정으로 로그인",
+                color = Color(0xFF1F1F1F),
+                fontSize = 16.sp
+            )
+        }
+
+
         Spacer(modifier = Modifier.weight(1f))
 
         // Bottom Text
@@ -262,6 +286,7 @@ fun LoginScreenPreview() {
             onPasswordChange = {},
             onPasswordVisibilityToggle = {},
             onLoginClick = {},
+            onGoogleLoginClick = {},
             onSignUpClick = {},
             onLoginSuccess = {},
             onErrorDismiss = {}
