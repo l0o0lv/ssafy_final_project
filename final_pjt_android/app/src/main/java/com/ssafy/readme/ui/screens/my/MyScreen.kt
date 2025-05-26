@@ -33,6 +33,7 @@ import coil.request.ImageRequest
 
 import com.ssafy.readme.navigation.BottomNavItem
 import com.ssafy.readme.navigation.Screen
+import com.ssafy.readme.ui.components.LoadingProgress
 import com.ssafy.readme.ui.theme.GrayColor
 import com.ssafy.readme.ui.theme.MainColor
 import com.ssafy.readme.viewmodel.LikeViewModel
@@ -66,7 +67,7 @@ fun MyScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = MainColor)
+               LoadingProgress() // 로딩 애니메이션 컴포저블
             }
         }
 

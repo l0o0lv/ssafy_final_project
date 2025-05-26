@@ -37,6 +37,7 @@ import coil.request.ImageRequest
 import com.ssafy.readme.navigation.BottomNavItem
 
 import com.ssafy.readme.navigation.Screen
+import com.ssafy.readme.ui.components.LoadingProgress
 import com.ssafy.readme.viewmodel.CartItem
 import com.ssafy.readme.viewmodel.CartViewModel
 import com.ssafy.readme.viewmodel.NavigationViewModel
@@ -109,7 +110,7 @@ fun ShoppingCartScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = Color(0xFF4C6EF5))
+                        LoadingProgress()
                     }
                 }
 

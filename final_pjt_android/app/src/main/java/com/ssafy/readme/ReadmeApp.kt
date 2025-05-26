@@ -29,6 +29,7 @@ import com.ssafy.readme.viewmodel.BookDetailViewModel
 import com.ssafy.readme.viewmodel.BookListViewModel
 import com.ssafy.readme.viewmodel.CartViewModel
 import com.ssafy.readme.viewmodel.ChatViewModel
+import com.ssafy.readme.viewmodel.FcmViewModel
 import com.ssafy.readme.viewmodel.HomeViewModel
 import com.ssafy.readme.viewmodel.LikeViewModel
 import com.ssafy.readme.viewmodel.OrderDetailViewModel
@@ -220,6 +221,9 @@ fun ReadmeApp(navController: NavHostController,
             ) { backStackEntry ->
                 val categoryName = backStackEntry.arguments?.getString("categoryName") ?: "소설"
                 val bookListViewModel: BookListViewModel = viewModel()
+                val fcmViewModel: FcmViewModel = remember {
+                    FcmViewModel(context = context.applicationContext)
+                }
 
                 BookListScreen(
                     onBackClick = {
@@ -227,7 +231,8 @@ fun ReadmeApp(navController: NavHostController,
                     },
                     navController = navController,
                     categoryName = categoryName,
-                    bookListViewModel = bookListViewModel
+                    bookListViewModel = bookListViewModel,
+                    fcmViewModel = fcmViewModel // FcmViewModel 추가
                 )
             }
 

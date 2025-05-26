@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     id("kotlin-parcelize")
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -74,6 +75,14 @@ dependencies {
     // 스플래시 화면 관련 의존성 추가
     implementation("androidx.compose.animation:animation:1.7.8")
     implementation("androidx.core:core-splashscreen:1.0.1")
+
+    // Lottie for animations
+    implementation("com.airbnb.android:lottie-compose:6.1.0")
+
+    // FCM 사용 위한 plugins
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation ("com.google.firebase:firebase-messaging-ktx")
+
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

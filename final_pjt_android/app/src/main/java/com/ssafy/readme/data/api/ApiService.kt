@@ -166,4 +166,29 @@ interface ApiService {
     suspend fun sendChatMessage(
         @Body request: ChatMessageRequest
     ): Response<ChatMessageResponse>
+
+    // ================================
+    // 채팅 관련 API
+    // ================================
+
+    // 카테고리 구독
+    @POST("fcm/subscribe/{userId}/{category}")
+    suspend fun subscribeToCategory(
+        @Path("userId") userId: Long,
+        @Path("category") category: String
+    ): Response<Unit>
+
+    // 카테고리 구독 해제
+    @DELETE("fcm/subscribe/{userId}/{category}")
+    suspend fun unsubscribeFromCategory(
+        @Path("userId") userId: Long,
+        @Path("category") category: String
+    ): Response<Unit>
+
+    // 카테고리 구독 상태 조회
+    @GET("fcm/{userId}/{category}")
+    suspend fun getSubscriptionStatus(
+        @Path("userId") userId: Long,
+        @Path("category") category: String
+    ): Response<Boolean>
 }

@@ -1,5 +1,6 @@
 package com.ssafy.readme.ui.screens.home
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -10,6 +11,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.NotificationsNone
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,10 +34,14 @@ import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.ssafy.readme.navigation.Screen
+import com.ssafy.readme.ui.components.FcmSubscriptionDialog
+import com.ssafy.readme.ui.components.LoadingProgress
 import com.ssafy.readme.ui.theme.MainColor
+import com.ssafy.readme.viewmodel.ApiCategory
 import com.ssafy.readme.viewmodel.BookCategory
 import com.ssafy.readme.viewmodel.BookItem
 import com.ssafy.readme.viewmodel.BookListViewModel
+import com.ssafy.readme.viewmodel.FcmViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,16 +49,26 @@ fun BookListScreen(
     onBackClick: () -> Unit = {},
     navController: NavHostController,
     categoryName: String = "소설", // 카테고리 이름 파라미터 추가
-    bookListViewModel: BookListViewModel = viewModel()
+    bookListViewModel: BookListViewModel = viewModel(),
+    fcmViewModel: FcmViewModel
 ) {
     val uiState by bookListViewModel.uiState.collectAsState()
+    val fcmUiState by fcmViewModel.uiState.collectAsState()
 
     // categoryName을 Int로 변환 (categoryId)
     val categoryId = categoryName.toIntOrNull() ?: 1
+    val currentCategory = ApiCategory.fromId(categoryId)
+
+    // 구독/해제 다이얼로그 상태
+    var showSubscriptionDialog by remember { mutableStateOf(false) }
 
     // 카테고리 변경 시 데이터 로드
     LaunchedEffect(categoryName) {
         bookListViewModel.loadBooksByCategoryId(categoryId)
+        // FCM 구독 상태도 확인
+        currentCategory?.let { category ->
+            fcmViewModel.checkSubscriptionStatus(category)
+        }
     }
 
     Column(
@@ -78,7 +97,39 @@ fun BookListScreen(
             },
             colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                 containerColor = Color.White
-            )
+            ),
+            actions = {
+                // FCM 구독 상태에 따른 알림 아이콘
+                IconButton(
+                    onClick = { showSubscriptionDialog = true }
+                ) {
+                    when {
+                        fcmUiState.isLoading -> {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp,
+                                color = Color.Gray
+                            )
+                        }
+
+                        fcmUiState.isSubscribed -> {
+                            Icon(
+                                imageVector = Icons.Default.NotificationsActive,
+                                contentDescription = "알림 구독 중",
+                                tint = MainColor
+                            )
+                        }
+
+                        else -> {
+                            Icon(
+                                imageVector = Icons.Default.NotificationsNone,
+                                contentDescription = "알림 구독 안함",
+                                tint = Color.Gray
+                            )
+                        }
+                    }
+                }
+            }
         )
 
         when {
@@ -88,7 +139,7 @@ fun BookListScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(color = MainColor)
+                    LoadingProgress()
                 }
             }
 
@@ -165,6 +216,24 @@ fun BookListScreen(
         }
     }
 
+    // FCM 구독/해제 다이얼로그
+    if (showSubscriptionDialog && currentCategory != null) {
+        FcmSubscriptionDialog(
+            category = currentCategory,
+            isSubscribed = fcmUiState.isSubscribed,
+            isLoading = fcmUiState.isLoading,
+            onSubscribe = {
+                fcmViewModel.subscribeToCategory(currentCategory)
+                showSubscriptionDialog = false
+            },
+            onUnsubscribe = {
+                fcmViewModel.unsubscribeFromCategory(currentCategory)
+                showSubscriptionDialog = false
+            },
+            onDismiss = { showSubscriptionDialog = false }
+        )
+    }
+
     // 에러 메시지 다이얼로그
     if (uiState.errorMessage != null) {
         AlertDialog(
@@ -178,6 +247,28 @@ fun BookListScreen(
             }
         )
     }
+
+    // FCM 에러 메시지 다이얼로그
+    if (fcmUiState.errorMessage != null) {
+        AlertDialog(
+            onDismissRequest = { fcmViewModel.clearErrorMessage() },
+            title = { Text("알림 설정 오류") },
+            text = { Text(fcmUiState.errorMessage!!) },
+            confirmButton = {
+                TextButton(onClick = { fcmViewModel.clearErrorMessage() }) {
+                    Text("확인")
+                }
+            }
+        )
+    }
+    // FCM 성공 메시지 스낵바 (선택사항)
+    if (fcmUiState.successMessage != null) {
+        LaunchedEffect(fcmUiState.successMessage) {
+            // 토스트 메시지나 스낵바 표시 (선택사항)
+            fcmViewModel.clearSuccessMessage()
+        }
+    }
+
 }
 
 @Composable
@@ -286,7 +377,9 @@ fun BookCard(
                     Icon(
                         imageVector = Icons.Default.Star,
                         contentDescription = null,
-                        tint = if (index < book.rating.toInt()) Color(0xFFFFD700) else Color.Gray.copy(alpha = 0.3f),
+                        tint = if (index < book.rating.toInt()) Color(0xFFFFD700) else Color.Gray.copy(
+                            alpha = 0.3f
+                        ),
                         modifier = Modifier.size(12.dp)
                     )
                 }
@@ -310,7 +403,13 @@ fun BookCard(
 
             // 가격
             Text(
-                text = book.price,
+                text = "${
+                    String.format(
+                        "%,d",
+                        (book.price.replace(",", "").replace("원", "")
+                            .toInt())
+                    )
+                }원",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = MainColor
@@ -319,8 +418,12 @@ fun BookCard(
     }
 }
 
+@SuppressLint("ViewModelConstructorInComposable")
 @Preview(showBackground = true)
 @Composable
 fun BookListScreenPreview() {
-    BookListScreen(navController = rememberNavController())
+    BookListScreen(
+        navController = rememberNavController(),
+        fcmViewModel = FcmViewModel(LocalContext.current)
+    )
 }

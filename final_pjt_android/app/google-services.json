@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "960202459888",
+    "project_id": "final-pjt-ded25",
+    "storage_bucket": "final-pjt-ded25.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:960202459888:android:603ee2495cb9880ffd5035",
+        "android_client_info": {
+          "package_name": "com.ssafy.readme"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDWItj9weOWc6jZJjjBOvthbSLwf0u7XLQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

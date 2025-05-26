@@ -34,6 +34,7 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 
 import com.ssafy.readme.navigation.Screen
+import com.ssafy.readme.ui.components.LoadingProgress
 import com.ssafy.readme.ui.components.NfcTagDialog
 import com.ssafy.readme.ui.theme.MainColor
 import com.ssafy.readme.viewmodel.NavigationViewModel
@@ -113,7 +114,7 @@ fun SearchScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(color = MainColor)
+                    LoadingProgress()
                 }
             }
 

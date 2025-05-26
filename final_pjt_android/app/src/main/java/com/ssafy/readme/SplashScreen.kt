@@ -2,7 +2,9 @@
 
 package com.ssafy.readme
 
-
+import android.Manifest
+import android.os.Build
+import android.util.Log
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Image
@@ -24,8 +26,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ssafy.readme.ui.theme.Gradient
+import com.ssafy.readme.util.rememberPermissionChecker
 import com.ssafy.readme.viewmodel.AuthViewModel
 import kotlinx.coroutines.delay
+
+private const val TAG = "SplashScreen"
 
 @Composable
 fun SplashScreen(
@@ -33,6 +38,30 @@ fun SplashScreen(
     authViewModel: AuthViewModel? = null
 ) {
     var startAnimation by remember { mutableStateOf(false) }
+    var permissionsHandled by remember { mutableStateOf(false) }
+    var animationFinished by remember { mutableStateOf(false) }
+
+    // 요청할 권한들
+    val permissions = remember {
+        mutableListOf<String>().apply {
+            add(Manifest.permission.NFC)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                add(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }.toTypedArray()
+    }
+
+    // 권한 처리
+    val permissionChecker = rememberPermissionChecker(
+        onPermissionGranted = {
+            Log.d(TAG, "모든 권한이 허용되었습니다")
+            permissionsHandled = true
+        },
+        onPermissionDenied = {
+            Log.w(TAG, "일부 권한이 거부되었습니다")
+            permissionsHandled = true
+        }
+    )
 
     // 애니메이션 값들
     val alphaAnim = animateFloatAsState(
@@ -53,13 +82,34 @@ fun SplashScreen(
         label = "scale_animation"
     )
 
+    // 권한 요청 시작
+    LaunchedEffect(Unit) {
+        Log.d(TAG, "권한 확인 시작")
+
+        if (permissionChecker.hasPermissions(permissions)) {
+            Log.d(TAG, "이미 모든 권한이 허용되어 있습니다")
+            permissionsHandled = true
+        } else {
+            Log.d(TAG, "권한 요청: ${permissions.joinToString()}")
+            permissionChecker.requestPermissions(permissions)
+        }
+    }
+
     // 스플래시 화면 지속 시간 및 애니메이션 시작
     LaunchedEffect(key1 = true) {
         startAnimation = true
-        delay(2500) // 2.5초 후 다음 화면으로 이동
-        // 로그인 상태 확인
-        val isLoggedIn = authViewModel?.isLoggedIn() ?: false
-        onSplashFinished(isLoggedIn)
+        delay(2500) // 2.5초 애니메이션
+        animationFinished = true
+    }
+
+    // 권한 처리와 애니메이션이 모두 완료되면 다음 화면으로 이동
+    LaunchedEffect(permissionsHandled, animationFinished) {
+        if (permissionsHandled && animationFinished) {
+            Log.d(TAG, "스플래시 완료 - 다음 화면으로 이동")
+            // 로그인 상태 확인
+            val isLoggedIn = authViewModel?.isLoggedIn() ?: false
+            onSplashFinished(isLoggedIn)
+        }
     }
 
     Box(
@@ -100,9 +150,7 @@ fun SplashScreen(
                 )
             }
 
-
             Spacer(modifier = Modifier.height(24.dp))
-
 
             Text(
                 text = "책 좀 읽는 사람들의 선택",
@@ -111,6 +159,18 @@ fun SplashScreen(
                 modifier = Modifier
                     .alpha(alphaAnim.value)
             )
+
+            // 권한 요청 중일 때 추가 텍스트 표시
+            if (!permissionsHandled) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = "앱 사용을 위한 권한을 설정하고 있습니다...",
+                    fontSize = 12.sp,
+                    color = Color.White.copy(alpha = 0.6f),
+                    modifier = Modifier
+                        .alpha(alphaAnim.value)
+                )
+            }
         }
 
         // 하단 로딩 인디케이터

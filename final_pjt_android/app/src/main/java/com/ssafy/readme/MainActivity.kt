@@ -1,5 +1,6 @@
 package com.ssafy.readme
 
+import android.Manifest
 import android.app.PendingIntent
 import android.content.Intent
 import android.content.IntentFilter
@@ -18,31 +19,39 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation.compose.rememberNavController
+import com.google.firebase.messaging.FirebaseMessaging
+import com.ssafy.readme.data.local.UserManager
 import com.ssafy.readme.ui.theme.READMETheme
+import com.ssafy.readme.util.rememberPermissionChecker
 
-private const val TAG = "MainActivity_NFC"
+private const val TAG = "MainActivity_README"
 
 class MainActivity : ComponentActivity() {
     private var nfcAdapter: NfcAdapter? = null
     private var pendingIntent: PendingIntent? = null
     private var intentFilters: Array<IntentFilter>? = null
+    private lateinit var userManager: UserManager
 
     // NFC로 읽은 데이터를 저장할 상태
     var nfcData by mutableStateOf<String?>(null)
         private set
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // 스플래시 스크린에서 권한을 처리하므로 기본 설정만
         val splashScreen = installSplashScreen()
         splashScreen.setKeepOnScreenCondition { false }
+
         super.onCreate(savedInstanceState)
 
         enableEdgeToEdge()
+
+        // UserManager 초기화
+        userManager = UserManager(this)
 
         // NFC 어댑터 초기화
         nfcAdapter = NfcAdapter.getDefaultAdapter(this)
@@ -53,9 +62,16 @@ class MainActivity : ComponentActivity() {
         // 앱 시작 시 NFC Intent 처리
         handleNfcIntent(intent)
 
+        // FCM 초기화
+        initializeFcm()
+
         setContent {
             READMETheme {
                 val navController = rememberNavController()
+
+                // FCM 권한 체크
+                FcmPermissionHandler()
+
                 Surface(
                     modifier = Modifier
                         .fillMaxSize()
@@ -70,6 +86,59 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+        }
+    }
+
+    @Composable
+    private fun FcmPermissionHandler() {
+        val context = LocalContext.current
+
+        val permissionChecker = rememberPermissionChecker(
+            onPermissionGranted = {
+                Log.d(TAG, "FCM 알림 권한 허용됨")
+                // FCM 토큰 가져오기
+                getFcmToken()
+            },
+            onPermissionDenied = {
+                Log.w(TAG, "FCM 알림 권한 거부됨")
+            }
+        )
+
+        // Android 13 이상에서만 알림 권한 요청
+        LaunchedEffect(Unit) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val permissions = arrayOf(Manifest.permission.POST_NOTIFICATIONS)
+                if (!permissionChecker.hasPermissions(permissions)) {
+                    permissionChecker.requestPermissions(permissions)
+                } else {
+                    getFcmToken()
+                }
+            } else {
+                // Android 12 이하에서는 권한 요청 없이 토큰 가져오기
+                getFcmToken()
+            }
+        }
+    }
+
+    private fun initializeFcm() {
+        Log.d(TAG, "FCM 초기화 시작")
+
+        // FCM 토큰 새로고침 시 처리는 MyFirebaseMessageService에서 처리됨
+    }
+
+    private fun getFcmToken() {
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            if (!task.isSuccessful) {
+                Log.w(TAG, "FCM 토큰 가져오기 실패", task.exception)
+                return@addOnCompleteListener
+            }
+
+            // 새 FCM 토큰 가져오기
+            val token = task.result
+            Log.d(TAG, "FCM 토큰: $token")
+
+            // FCM 토큰은 저장하지 않고 로그만 출력
+            // TODO: 필요시 서버에 토큰 업로드
         }
     }
 
@@ -137,7 +206,28 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         Log.d(TAG, "onNewIntent 호출: ${intent.action}")
         setIntent(intent)
+
+        // FCM 알림에서 오는 데이터 처리
+        handleFcmIntent(intent)
+
+        // NFC 데이터 처리
         handleNfcIntent(intent)
+    }
+
+    private fun handleFcmIntent(intent: Intent?) {
+        intent?.extras?.let { extras ->
+            Log.d(TAG, "FCM Intent 데이터: $extras")
+
+            // FCM에서 전달된 데이터 처리
+            val data1 = extras.getString("data1")
+            val data2 = extras.getString("data2")
+            val bookId = extras.getString("bookId")
+
+            if (bookId != null) {
+                Log.d(TAG, "FCM에서 bookId 수신: $bookId")
+                // BookDetailScreen으로 이동하는 로직은 ReadmeApp에서 처리
+            }
+        }
     }
 
     private fun handleNfcIntent(intent: Intent?) {

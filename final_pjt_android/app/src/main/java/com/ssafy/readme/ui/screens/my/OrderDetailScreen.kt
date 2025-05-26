@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.ssafy.readme.ui.components.LoadingProgress
 import com.ssafy.readme.ui.theme.MainColor
 import com.ssafy.readme.viewmodel.OrderDetailViewModel
 import com.ssafy.readme.viewmodel.OrderDetail
@@ -78,7 +79,7 @@ fun OrderDetailScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(color = MainColor)
+                    LoadingProgress()
                 }
             }
             uiState.orderDetail != null -> {

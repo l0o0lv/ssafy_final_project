@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.ssafy.readme.ui.components.LoadingProgress
 import com.ssafy.readme.ui.theme.MainColor
 import com.ssafy.readme.viewmodel.CartViewModel
 import com.ssafy.readme.viewmodel.HomeViewModel
@@ -57,15 +58,16 @@ fun TodayRecommendScreen(
     val todayBook = uiState.todayRecommendedBook
 
     // 현재 찜하기 상태를 결정하는 로직
-    val currentLikeState = remember(todayBook?.isWishlisted, likeUiState.likedBooks, todayBook?.id) {
-        val bookFromHome = todayBook?.isWishlisted ?: false
-        val bookInLikeList = todayBook?.let { book ->
-            likeUiState.likedBooks.any { it.id == book.id }
-        } ?: false
+    val currentLikeState =
+        remember(todayBook?.isWishlisted, likeUiState.likedBooks, todayBook?.id) {
+            val bookFromHome = todayBook?.isWishlisted ?: false
+            val bookInLikeList = todayBook?.let { book ->
+                likeUiState.likedBooks.any { it.id == book.id }
+            } ?: false
 
-        // LikeViewModel의 찜 목록에 있으면 true, 없으면 HomeViewModel의 상태 사용
-        bookInLikeList || bookFromHome
-    }
+            // LikeViewModel의 찜 목록에 있으면 true, 없으면 HomeViewModel의 상태 사용
+            bookInLikeList || bookFromHome
+        }
 
     // 화면 진입 시 데이터가 없으면 새로고침
     LaunchedEffect(Unit) {
@@ -146,7 +148,7 @@ fun TodayRecommendScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(color = MainColor)
+                    LoadingProgress()
                 }
             }
 
@@ -274,7 +276,12 @@ fun TodayRecommendScreen(
                             }
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "${String.format("%.1f", todayBook.rating)}${if (todayBook.reviewCount > 0) " (${todayBook.reviewCount}명)" else ""}",
+                                text = "${
+                                    String.format(
+                                        "%.1f",
+                                        todayBook.rating
+                                    )
+                                }${if (todayBook.reviewCount > 0) " (${todayBook.reviewCount}명)" else ""}",
                                 fontSize = 14.sp,
                                 color = Color.Gray
                             )
@@ -329,7 +336,7 @@ fun TodayRecommendScreen(
                                     color = Color.Gray
                                 )
                                 Text(
-                                    text ="${
+                                    text = "${
                                         String.format(
                                             "%,d",
                                             (todayBook.price.replace(",", "").replace("원", "")
