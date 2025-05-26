@@ -11,12 +11,16 @@ import com.ssafy.pjt.exception.CustomException;
 import com.ssafy.pjt.repository.*;
 import com.ssafy.pjt.service.OrderService;
 import jakarta.transaction.Transactional;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Slf4j
 @Service
 public class OrderServiceImpl implements OrderService {
 
@@ -49,7 +53,7 @@ public class OrderServiceImpl implements OrderService {
 
         OrderEntity order = OrderRequest.toEntity(user);
         order = orderRepository.save(order);
-
+        log.info("Insert OrderId: {}", order.getId());
         int totalQuantity = 0;
 
         for (OrderDetailDto detail : dto.getDetails()) {
@@ -71,7 +75,10 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public List<RecentOrderResponse> readRecentOrdersByUserId(Long userId) {
-        List<OrderEntity> orders = orderRepository.findTop5ByUserIdOrderByOrderDateDesc(userId);
+//        List<OrderEntity> orders = orderRepository.findTop5ByUserIdOrderByIdDesc(userId);
+
+        Pageable pageable = PageRequest.of(0, 5); // 첫 페이지, 크기 5
+        List<OrderEntity> orders = orderRepository.findRecentOrdersWithDetails(userId, pageable);
 
         return orders.stream()
                 .map(order -> {

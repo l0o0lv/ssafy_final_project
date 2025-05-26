@@ -7,7 +7,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 @Entity
 @Getter @Builder
@@ -21,7 +20,7 @@ public class OrderEntity {
     @ManyToOne
     @JoinColumn(name = "user_id")
     private UserEntity user;
-    private LocalDateTime orderDate;
+    private LocalDate orderDate;
     private Boolean isDelivered;
 
     public void setIsDeliveredTrue(){
