@@ -24,7 +24,6 @@ public class UserEntity {
     private String address;
 
     public void updateUser(UserUpdateRequest request){
-        if(request.getPassword() != null) this.password = request.getPassword();
         if(request.getName() != null) this.name = request.getName();
         if(request.getAddress() != null) this.address = request.getAddress();
     }

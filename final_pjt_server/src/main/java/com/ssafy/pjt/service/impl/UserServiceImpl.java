@@ -40,6 +40,7 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new CustomException(HttpStatus.BAD_REQUEST, ErrorCode.USER_NOT_FOUND));
 
         userEntity.updateUser(request);
+        userRepository.save(userEntity);
     }
 
     @Override
