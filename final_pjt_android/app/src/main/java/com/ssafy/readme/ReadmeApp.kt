@@ -19,6 +19,7 @@ import com.ssafy.readme.ui.screens.home.BestSellerScreen
 import com.ssafy.readme.ui.screens.home.BookDetailScreen
 import com.ssafy.readme.ui.screens.home.BookListScreen
 import com.ssafy.readme.ui.screens.home.CharacterChatScreen
+import com.ssafy.readme.ui.screens.home.CharacterSelectionScreen
 import com.ssafy.readme.ui.screens.home.TodayRecommendScreen
 import com.ssafy.readme.ui.screens.my.OrderDetailScreen
 import com.ssafy.readme.viewmodel.AuthViewModel
@@ -273,9 +274,26 @@ fun ReadmeApp(navController: NavHostController) {
                 )
             }
 
+            // 캐릭터 선택 화면 (바텀 네비게이션 없음)
+            composable(Screen.CharacterSelectionScreen.route) {
+                CharacterSelectionScreen(
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+                    navController = navController,
+                )
+            }
+
+
             // 캐릭터 채팅 화면 (바텀 네비게이션 없음)
-            composable(Screen.CharacterChatScreen.route) {
+            composable(
+                route = Screen.CharacterChatScreen.route,
+                arguments = listOf(navArgument("characterName") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val characterName = backStackEntry.arguments?.getString("characterName") ?: "해리 포터"
+
                 CharacterChatScreen(
+                    characterName = characterName,
                     onBackClick = {
                         navController.popBackStack()
                     }

@@ -79,7 +79,7 @@ fun HomeScreen(
         Box(modifier = Modifier.padding(horizontal = 20.dp)) {
             ChatButton(
                 onClick = {
-                    navController.navigate(Screen.CharacterChatScreen.route)
+                    navController.navigate(Screen.CharacterSelectionScreen.route)
                 },
             )
         }
