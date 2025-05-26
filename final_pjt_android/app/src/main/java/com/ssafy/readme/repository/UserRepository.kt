@@ -121,7 +121,8 @@ class UserRepository {
             name = this.name,
             nickname = this.name, // nickname이 별도로 없으면 name 사용
             email = this.email,
-            profileImageUrl = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150" // 기본 이미지
+            profileImageUrl = null,
+            stampQuantity = this.stampQuantity
         )
     }
 

@@ -74,16 +74,14 @@ class SearchViewModel(
         }
     }
 
-    private suspend fun loadPopularSearches() {
-        // TODO: 실제 인기 검색어 API 호출
-        // val popularSearches = bookRepository.getPopularSearches()
+    private fun loadPopularSearches() {
 
-        val mockPopularSearches = listOf(
-            "소설", "자기계발", "경제경영", "과학", "역사", "심리학"
+        val popularSearches = listOf(
+            "한강", "해리포터", "앵무새 죽이기", "시나공", "GPT", "여행"
         )
 
         _uiState.value = _uiState.value.copy(
-            popularSearches = mockPopularSearches
+            popularSearches = popularSearches
         )
     }
 

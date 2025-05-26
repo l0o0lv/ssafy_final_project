@@ -40,7 +40,6 @@ enum class ViewMode {
 
 // 정렬 타입
 enum class LikeSortType {
-    RECENTLY_ADDED,     // 최근 찜한 순
     TITLE,              // 제목순
     AUTHOR,             // 저자순
     PRICE_LOW_TO_HIGH,  // 가격 낮은순
@@ -363,7 +362,7 @@ class LikeViewModel(
     fun sortBooks(sortType: LikeSortType) {
         val currentBooks = _uiState.value.likedBooks
         val sortedBooks = when (sortType) {
-            LikeSortType.RECENTLY_ADDED -> currentBooks // 기본 순서 유지
+
             LikeSortType.TITLE -> currentBooks.sortedBy { it.title }
             LikeSortType.AUTHOR -> currentBooks.sortedBy { it.author }
             LikeSortType.PRICE_LOW_TO_HIGH -> currentBooks.sortedBy {

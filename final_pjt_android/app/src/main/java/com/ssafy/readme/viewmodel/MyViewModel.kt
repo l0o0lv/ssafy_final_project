@@ -22,7 +22,8 @@ data class UserInfo(
     val name: String,
     val nickname: String,
     val email: String,
-    val profileImageUrl: String?
+    val profileImageUrl: String?,
+    val stampQuantity: Int
 )
 
 // 최근 주문 내역 데이터 클래스 (네트워크 이미지 포함)
@@ -228,7 +229,8 @@ class MyViewModel(
             name = this.name,
             nickname = this.name, // nickname이 별도로 없으면 name 사용
             email = this.email,
-            profileImageUrl = null
+            profileImageUrl = null,
+            stampQuantity = this.stampQuantity
         )
     }
 

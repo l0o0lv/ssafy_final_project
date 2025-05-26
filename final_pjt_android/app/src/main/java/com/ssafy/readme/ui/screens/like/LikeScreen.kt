@@ -107,7 +107,8 @@ fun LikeScreen(
 
                 DropdownMenu(
                     expanded = showMenu,
-                    onDismissRequest = { showMenu = false }
+                    onDismissRequest = { showMenu = false },
+                    modifier = Modifier.background(Color.White, shape = RoundedCornerShape(8.dp))
                 ) {
                     DropdownMenuItem(
                         text = { Text("새로고침") },
@@ -117,16 +118,6 @@ fun LikeScreen(
                         },
                         leadingIcon = {
                             Icon(Icons.Default.Refresh, contentDescription = null)
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("최근 찜한 순") },
-                        onClick = {
-                            showMenu = false
-                            likeViewModel.sortBooks(LikeSortType.RECENTLY_ADDED)
-                        },
-                        leadingIcon = {
-                            Icon(Icons.Default.AccessTime, contentDescription = null)
                         }
                     )
                     DropdownMenuItem(
@@ -188,7 +179,11 @@ fun LikeScreen(
                                 likeViewModel.clearAllLikedBooks()
                             },
                             leadingIcon = {
-                                Icon(Icons.Default.DeleteSweep, contentDescription = null, tint = Color.Red)
+                                Icon(
+                                    Icons.Default.DeleteSweep,
+                                    contentDescription = null,
+                                    tint = Color.Red
+                                )
                             }
                         )
                     }
@@ -443,7 +438,7 @@ fun LikedBookGridItem(
             ) {
                 Column {
                     Text(
-                        text ="${
+                        text = "${
                             String.format(
                                 "%,d",
                                 (book.price.replace(",", "").replace("원", "")
@@ -459,7 +454,7 @@ fun LikedBookGridItem(
                     if (book.originalPrice != null) {
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text ="${
+                            text = "${
                                 String.format(
                                     "%,d",
                                     (book.originalPrice.replace(",", "").replace("원", "")

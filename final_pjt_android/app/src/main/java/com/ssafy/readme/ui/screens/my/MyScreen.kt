@@ -67,7 +67,7 @@ fun MyScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-               LoadingProgress() // 로딩 애니메이션 컴포저블
+                LoadingProgress() // 로딩 애니메이션 컴포저블
             }
         }
 
@@ -226,7 +226,7 @@ fun ProfileSection(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = userInfo?.nickname ?: "닉네임",
+                    text = if (userInfo?.stampQuantity!! > 10) "VIP회원" else "일반회원",
                     fontSize = 14.sp,
                     color = Color.Gray
                 )

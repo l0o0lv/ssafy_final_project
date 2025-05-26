@@ -1,5 +1,6 @@
 package com.ssafy.readme.ui.screens.my
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -14,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -35,20 +37,15 @@ fun ProfileEditScreen(
     profileEditViewModel: ProfileEditViewModel = viewModel()
 ) {
     val uiState by profileEditViewModel.uiState.collectAsState()
+    val context = LocalContext.current
 
-    // 성공 메시지 자동 사라짐 및 네비게이션
+    // 성공 메시지 토스트 표시 및 네비게이션
     LaunchedEffect(uiState.successMessage) {
         if (uiState.successMessage != null) {
-            delay(1500) // 1.5초 후
+            Toast.makeText(context, uiState.successMessage, Toast.LENGTH_SHORT).show()
             profileEditViewModel.clearMessage()
-        }
-    }
-
-    // 별도의 LaunchedEffect로 네비게이션 처리
-    LaunchedEffect(uiState.successMessage) {
-        if (uiState.successMessage != null) {
-            delay(1500) // 메시지를 보여준 후
-            onEditSuccess() // 메인 스레드에서 네비게이션 실행
+//            delay(500) // 토스트가 표시된 후 잠시 대기
+            onEditSuccess() // 네비게이션 실행
         }
     }
 
@@ -68,7 +65,10 @@ fun ProfileEditScreen(
                 )
             },
             navigationIcon = {
-                IconButton(onClick = onBackClick) {
+                IconButton(
+                    onClick = onBackClick,
+                    enabled = !uiState.isLoading
+                ) {
                     Icon(
                         imageVector = Icons.Default.ArrowBack,
                         contentDescription = "뒤로가기",
@@ -89,22 +89,6 @@ fun ProfileEditScreen(
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            // 성공 메시지 표시
-            if (uiState.successMessage != null) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E8)),
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Text(
-                        text = uiState.successMessage!!,
-                        fontSize = 14.sp,
-                        color = Color(0xFF2E7D32),
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
-            }
-
             // 안내 텍스트
             Text(
                 text = "수정할 정보를 입력해주세요.",
@@ -145,7 +129,7 @@ fun ProfileEditScreen(
                 )
             }
 
-            // 비밀번호 입력
+            // 비밀번호 입력 (주석 처리된 부분)
 //            Column {
 //                Text(
 //                    text = "새 비밀번호",
