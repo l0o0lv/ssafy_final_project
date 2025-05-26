@@ -1,6 +1,7 @@
 package com.ssafy.readme.data.api
 
 import com.google.gson.GsonBuilder
+import com.ssafy.readme.BuildConfig
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -9,8 +10,9 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object NetworkModule {
-
-    private const val BASE_URL = "http://13.124.54.45:8080/"
+    //TODO ssafy 컴퓨터에서 localproperties 설정하고 주석 지우기
+//    private const val BASE_URL = "http://13.124.54.45:8080/"
+    private const val BASE_URL = BuildConfig.BASE_URL
 
     // Gson 설정
     private val gson = GsonBuilder()

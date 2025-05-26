@@ -1,3 +1,6 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -10,6 +13,13 @@ android {
     namespace = "com.ssafy.readme"
     compileSdk = 35
 
+    // local.properties 파일 읽기
+    val localProperties = Properties()
+    val localPropertiesFile = rootProject.file("local.properties")
+    if (localPropertiesFile.exists()) {
+        localProperties.load(FileInputStream(localPropertiesFile))
+    }
+
     defaultConfig {
         applicationId = "com.ssafy.readme"
         minSdk = 24
@@ -18,17 +28,34 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        vectorDrawables {
+            useSupportLibrary = true
+        }
+
+        // local.properties에서 BASE_URL 읽기 (기본값 제공)
+        val baseUrl = localProperties.getProperty("BASE_URL_DEV") ?: "http://localhost:8080/"
+        buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
     }
 
     buildTypes {
+        debug {
+            isDebuggable = true
+            // Debug용 URL
+            val baseUrlDev = localProperties.getProperty("BASE_URL_DEV") ?: "http://localhost:8080/"
+            buildConfigField("String", "BASE_URL", "\"$baseUrlDev\"")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // Release용 URL
+            val baseUrlProd = localProperties.getProperty("BASE_URL_PROD") ?: "https://production.com/api/"
+            buildConfigField("String", "BASE_URL", "\"$baseUrlProd\"")
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -38,6 +65,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true  // BuildConfig 활성화 (중요!)
     }
 }
 
