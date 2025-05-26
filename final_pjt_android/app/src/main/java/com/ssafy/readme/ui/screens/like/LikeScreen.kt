@@ -442,7 +442,14 @@ fun LikedBookGridItem(
             ) {
                 Column {
                     Text(
-                        text = book.price,
+                        text ="${
+                            String.format(
+                                "%,d",
+                                (book.price.replace(",", "").replace("원", "")
+                                    .toInt())
+                            )
+                        }원",
+
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = MainColor
@@ -451,7 +458,14 @@ fun LikedBookGridItem(
                     if (book.originalPrice != null) {
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = book.originalPrice,
+                            text ="${
+                                String.format(
+                                    "%,d",
+                                    (book.originalPrice.replace(",", "").replace("원", "")
+                                        .toInt())
+                                )
+                            }원",
+
                             fontSize = 12.sp,
                             color = GrayColor,
                             textDecoration = TextDecoration.LineThrough
@@ -582,7 +596,13 @@ fun LikedBookListItem(
                     horizontalAlignment = Alignment.Start,
                 ) {
                     Text(
-                        text = book.price,
+                        text = "${
+                            String.format(
+                                "%,d",
+                                (book.price.replace(",", "").replace("원", "")
+                                    .toInt())
+                            )
+                        }원",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = MainColor
@@ -590,7 +610,13 @@ fun LikedBookListItem(
 
                     if (book.originalPrice != null) {
                         Text(
-                            text = book.originalPrice,
+                            text = "${
+                                String.format(
+                                    "%,d",
+                                    (book.originalPrice.replace(",", "").replace("원", "")
+                                        .toInt())
+                                )
+                            }원",
                             fontSize = 12.sp,
                             color = Color.Gray,
                             textDecoration = TextDecoration.LineThrough

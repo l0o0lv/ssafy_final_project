@@ -1,8 +1,10 @@
 package com.ssafy.readme
 
+import android.util.Log
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -34,7 +36,9 @@ import com.ssafy.readme.viewmodel.ReviewViewModel
 
 
 @Composable
-fun ReadmeApp(navController: NavHostController) {
+fun ReadmeApp(navController: NavHostController,
+              nfcData: String? = null,
+              onNfcDataConsumed: () -> Unit = {}) {
     val context = LocalContext.current
 
     // AuthViewModel을 LaunchedEffect 내에서 초기화하여 확실히 Context 전달
@@ -46,6 +50,26 @@ fun ReadmeApp(navController: NavHostController) {
 
     // ReadmeApp.kt에서
     val homeViewModel: HomeViewModel = remember { HomeViewModel(context = context) }
+
+    // NFC 데이터가 있으면 BookDetailScreen으로 이동
+    LaunchedEffect(nfcData) {
+        nfcData?.let { bookId ->
+            Log.d("ReadmeApp", "NFC BookId 감지: $bookId")
+
+            // BookDetailScreen으로 이동
+            navController.navigate(Screen.BookDetailScreen.createRoute(bookId)) {
+                // 백스택 정리 (필요시)
+                popUpTo(navController.graph.findStartDestination().id) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+
+            // NFC 데이터 소비 완료 알림
+            onNfcDataConsumed()
+        }
+    }
 
     // AuthViewModel이 초기화될 때까지 대기
     authViewModel?.let { authVM ->

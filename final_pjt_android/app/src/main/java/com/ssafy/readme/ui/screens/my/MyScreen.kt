@@ -436,7 +436,13 @@ fun RecentOrderItem(order: RecentOrder, navController: NavHostController) {
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
-                        text = order.price,
+                        text = "${
+                            String.format(
+                                "%,d",
+                                (order.price.replace(",", "").replace("원", "")
+                                    .toInt())
+                            )
+                        }원",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = MainColor
@@ -689,7 +695,13 @@ fun WishlistBookItem(book: LikedBook, navController: NavHostController) {
 
             // 가격
             Text(
-                text = book.price,
+                text = "${
+                    String.format(
+                        "%,d",
+                        (book.price.replace(",", "").replace("원", "")
+                            .toInt())
+                    )
+                }원",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = MainColor

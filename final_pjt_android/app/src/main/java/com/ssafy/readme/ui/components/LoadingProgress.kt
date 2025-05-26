@@ -1,4 +1,4 @@
-package com.ssafy.readme.ui
+package com.ssafy.readme.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth

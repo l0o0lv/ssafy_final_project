@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
-import com.ssafy.readme.ui.LoadingProgress
+import com.ssafy.readme.ui.components.LoadingProgress
 import com.ssafy.readme.ui.screens.shop.QuantitySelector
 import com.ssafy.readme.ui.theme.MainColor
 import com.ssafy.readme.viewmodel.BookDetailViewModel
@@ -247,7 +247,7 @@ fun BookDetailScreen(
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = book.description,
+                            text = book.description.replace("\\n", "\n"),
                             fontSize = 14.sp,
                             lineHeight = 20.sp,
                             color = Color.Black.copy(alpha = 0.8f)
@@ -282,8 +282,13 @@ fun BookDetailScreen(
 
             // 하단 구매 버튼
             BottomPurchaseSection(
+                // 총 금액 10,000원 형태로 표시
                 totalPrice = "${
-                    (book.price.replace(",", "").replace("원", "").toInt() * bookUiState.quantity)
+                    String.format(
+                        "%,d",
+                        (book.price.replace(",", "").replace("원", "")
+                            .toInt() * bookUiState.quantity)
+                    )
                 }원",
                 onPurchaseClick = {
                     bookDetailViewModel.addToCart()
@@ -412,7 +417,14 @@ fun BookInfoSection(book: BookDetail) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = book.originalPrice,
+                        text = "${
+                            String.format(
+                                "%,d",
+                                (book.originalPrice.replace(",", "").replace("원", "")
+                                    .toInt())
+                            )
+                        }원",
+
                         fontSize = 14.sp,
                         color = Color.Gray,
                         textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough
@@ -422,7 +434,14 @@ fun BookInfoSection(book: BookDetail) {
             }
 
             Text(
-                text = book.price,
+                text = "${
+                    String.format(
+                        "%,d",
+                        (book.price.replace(",", "").replace("원", "")
+                            .toInt())
+                    )
+                }원",
+//                book.price,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.Black
@@ -583,6 +602,7 @@ fun ReviewSection(
                     )
                 }
             }
+
             reviewErrorMessage != null -> {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -602,6 +622,7 @@ fun ReviewSection(
                     }
                 }
             }
+
             reviews.isEmpty() -> {
                 Text(
                     text = "아직 리뷰가 없습니다. 첫 번째 리뷰를 작성해보세요!",
@@ -611,6 +632,7 @@ fun ReviewSection(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
+
             else -> {
                 // 개별 리뷰들 (최대 3개만 표시)
                 reviews.take(3).forEach { review ->
@@ -688,7 +710,10 @@ fun ReviewDialog(
     var rating by remember { mutableStateOf(0) }
     var reviewText by remember { mutableStateOf("") }
 
-    Dialog(onDismissRequest = if (isSubmitting) { {} } else onDismiss) {
+    Dialog(
+        onDismissRequest = if (isSubmitting) {
+            {}
+        } else onDismiss) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()

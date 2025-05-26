@@ -329,7 +329,14 @@ fun TodayRecommendScreen(
                                     color = Color.Gray
                                 )
                                 Text(
-                                    text = todayBook.price,
+                                    text ="${
+                                        String.format(
+                                            "%,d",
+                                            (todayBook.price.replace(",", "").replace("원", "")
+                                                .toInt())
+                                        )
+                                    }원",
+//                                    todayBook.price,
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF6B46C1)

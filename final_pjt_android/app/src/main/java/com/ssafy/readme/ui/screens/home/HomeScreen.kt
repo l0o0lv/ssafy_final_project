@@ -39,9 +39,8 @@ import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.ssafy.readme.R
-import com.ssafy.readme.data.dto.BookDto
 import com.ssafy.readme.navigation.Screen
-import com.ssafy.readme.ui.LoadingProgress
+import com.ssafy.readme.ui.components.LoadingProgress
 import com.ssafy.readme.ui.theme.Gradient
 import com.ssafy.readme.ui.theme.LogoColor
 import com.ssafy.readme.ui.theme.MainColor

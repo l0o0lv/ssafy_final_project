@@ -34,6 +34,7 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 
 import com.ssafy.readme.navigation.Screen
+import com.ssafy.readme.ui.components.NfcTagDialog
 import com.ssafy.readme.ui.theme.MainColor
 import com.ssafy.readme.viewmodel.NavigationViewModel
 import com.ssafy.readme.viewmodel.SearchResult
@@ -51,6 +52,9 @@ fun SearchScreen(
 ) {
     val uiState by searchViewModel.uiState.collectAsState()
     val keyboardController = LocalSoftwareKeyboardController.current
+
+    // NFC 다이얼로그 표시 상태
+    var showNfcDialog by remember { mutableStateOf(false) }
 
     // 성공 메시지 자동 사라짐
     LaunchedEffect(uiState.successMessage) {
@@ -77,7 +81,16 @@ fun SearchScreen(
             },
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = Color.White
-            )
+            ),
+            actions = {
+                IconButton(onClick = { showNfcDialog = true}) {
+                    Icon(
+                        imageVector = Icons.Default.Nfc,
+                        contentDescription = "NFC 태그",
+                        tint = Color.Black
+                    )
+                }
+            },
         )
 
         // 검색바
@@ -135,6 +148,11 @@ fun SearchScreen(
             }
         }
     }
+
+    NfcTagDialog(
+        isVisible = showNfcDialog,
+        onDismiss = { showNfcDialog = false }
+    )
 
     // 에러 메시지 다이얼로그
     if (uiState.errorMessage != null) {
