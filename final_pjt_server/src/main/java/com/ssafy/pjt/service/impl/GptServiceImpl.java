@@ -53,7 +53,7 @@ public class GptServiceImpl implements GptService {
             return new GptChatStartResponse(null,"대화를 시작하지 않았습니다. /chat/start 로 시작해주세요.");
         }
 
-//        messages.add("사용자: " + request.getMessage());
+        messages.add("사용자: " + request.getMessage());
         String reply = sendToGpt(messages);
         messages.add("AI: " + reply);
         return new GptChatStartResponse(sessionId, reply);
