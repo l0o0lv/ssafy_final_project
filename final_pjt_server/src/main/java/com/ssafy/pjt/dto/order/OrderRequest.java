@@ -5,6 +5,7 @@ import com.ssafy.pjt.entity.UserEntity;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Getter
@@ -19,7 +20,7 @@ public class OrderRequest {
     public static OrderEntity toEntity(UserEntity user) {
         return OrderEntity.builder()
                 .user(user)
-                .orderDate(LocalDate.now())
+                .orderDate(LocalDateTime.now())
                 .isDelivered(false)
                 .build();
     }

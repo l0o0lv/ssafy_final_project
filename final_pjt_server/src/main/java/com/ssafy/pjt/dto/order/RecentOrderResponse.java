@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Getter
@@ -25,6 +26,9 @@ public class RecentOrderResponse {
     public static RecentOrderResponse toDto(OrderEntity order, List<OrderDetailEntity> details) {
         String title = details.get(0).getBook().getTitle();
 
+        String formattedDate = order.getOrderDate()
+                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+
         int totalQuantity = details.stream()
                 .mapToInt(OrderDetailEntity::getQuantity)
                 .sum();
@@ -37,7 +41,7 @@ public class RecentOrderResponse {
 
         return RecentOrderResponse.builder()
                 .orderId(order.getId())
-                .orderDate(order.getOrderDate().toString())
+                .orderDate(formattedDate)
                 .title(title)
                 .summary(summary)
                 .imgUrl(details.get(0).getBook().getImage())
