@@ -137,8 +137,8 @@ interface ApiService {
     // ================================
     // 리뷰 관련 API
     // ================================
-//
-//    // 책의 리뷰 목록 조회
+
+    // 책의 리뷰 목록 조회
     @GET("review/{bookId}")
     suspend fun getBookReviews(
         @Path("bookId") bookId: Long
@@ -149,27 +149,21 @@ interface ApiService {
     suspend fun createReview(
         @Body request: CreateReviewRequest
     ): Response<ResponseBody>
-//
-//    // 리뷰 삭제
-//    @DELETE("reviews/{reviewId}")
-//    suspend fun deleteReview(
-//        @Path("reviewId") reviewId: Int
-//    ): Response<ApiResponse<Unit>>
-//
-//    // ================================
-//    // 검색 관련 API
-//    // ================================
-//
-//    // 책 검색
-//    @GET("search/books")
-//    suspend fun searchBooks(
-//        @Query("keyword") keyword: String,
-//        @Query("page") page: Int = 0,
-//        @Query("size") size: Int = 20,
-//        @Query("sort") sort: String? = null
-//    ): Response<ApiResponse<PagedResponse<BookDto>>>
-//
-//    // 인기 검색어
-//    @GET("search/popular-keywords")
-//    suspend fun getPopularKeywords(): Response<ApiResponse<List<String>>>
+
+
+    // ================================
+    // 채팅 관련 API
+    // ================================
+
+    // 채팅 세션 시작
+    @POST("chat/start")
+    suspend fun startChatSession(
+        @Body request: ChatStartRequest
+    ): Response<ChatStartResponse>
+
+    // 채팅 메시지 전송
+    @POST("chat/ask")
+    suspend fun sendChatMessage(
+        @Body request: ChatMessageRequest
+    ): Response<ChatMessageResponse>
 }

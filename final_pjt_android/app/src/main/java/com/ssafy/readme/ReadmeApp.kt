@@ -26,6 +26,7 @@ import com.ssafy.readme.viewmodel.AuthViewModel
 import com.ssafy.readme.viewmodel.BookDetailViewModel
 import com.ssafy.readme.viewmodel.BookListViewModel
 import com.ssafy.readme.viewmodel.CartViewModel
+import com.ssafy.readme.viewmodel.ChatViewModel
 import com.ssafy.readme.viewmodel.HomeViewModel
 import com.ssafy.readme.viewmodel.LikeViewModel
 import com.ssafy.readme.viewmodel.OrderDetailViewModel
@@ -291,12 +292,15 @@ fun ReadmeApp(navController: NavHostController) {
                 arguments = listOf(navArgument("characterName") { type = NavType.StringType })
             ) { backStackEntry ->
                 val characterName = backStackEntry.arguments?.getString("characterName") ?: "해리 포터"
-
+                val chatViewModel: ChatViewModel = remember {
+                    ChatViewModel(context = context)
+                }
                 CharacterChatScreen(
                     characterName = characterName,
                     onBackClick = {
                         navController.popBackStack()
-                    }
+                    },
+                    chatViewModel = chatViewModel,
                 )
             }
         }
