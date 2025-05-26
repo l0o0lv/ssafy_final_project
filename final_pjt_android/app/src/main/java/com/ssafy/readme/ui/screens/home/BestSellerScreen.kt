@@ -252,7 +252,13 @@ fun BookGridItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = book.price,
+                    text = "${
+                        String.format(
+                            "%,d",
+                            (book.price.replace(",", "").replace("원", "")
+                                .toInt())
+                        )
+                    }원",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = MainColor

@@ -84,7 +84,7 @@ fun SearchScreen(
                 containerColor = Color.White
             ),
             actions = {
-                IconButton(onClick = { showNfcDialog = true}) {
+                IconButton(onClick = { showNfcDialog = true }) {
                     Icon(
                         imageVector = Icons.Default.Nfc,
                         contentDescription = "NFC 태그",
@@ -544,7 +544,13 @@ fun SearchResultItem(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = result.price,
+                    text = "${
+                        String.format(
+                            "%,d",
+                            (result.price.replace(",", "").replace("원", "")
+                                .toInt())
+                        )
+                    }원",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     color = MainColor

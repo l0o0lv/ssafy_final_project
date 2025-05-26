@@ -101,6 +101,13 @@ fun BookDetailScreen(
         }
     }
 
+    LaunchedEffect(reviewUiState.successMessage) {
+        if (reviewUiState.successMessage != null) {
+            // 리뷰 작성이 성공하면 책 정보를 새로고침하여 평균 평점 업데이트
+            bookDetailViewModel.refreshBookDetail()
+        }
+    }
+
     if (bookUiState.isLoading && reviewUiState.isLoading) {
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -515,7 +522,7 @@ fun ReviewSection(
         ) {
             Text(
                 text = String.format("%.1f", book.totalRating),
-                fontSize = 32.sp,
+                fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.Black
             )
@@ -527,10 +534,22 @@ fun ReviewSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     repeat(5) { index ->
+                        val starNumber = index + 1
                         Icon(
-                            imageVector = Icons.Default.Star,
+                            imageVector = if (starNumber <= book.totalRating.toInt()) {
+                                Icons.Default.Star
+                            } else if (starNumber - 1 < book.totalRating && book.totalRating < starNumber) {
+                                // 반별은 구현이 복잡하므로 일단 빈 별로 처리
+                                Icons.Default.StarBorder
+                            } else {
+                                Icons.Default.StarBorder
+                            },
                             contentDescription = null,
-                            tint = Color(0xFFFFD700),
+                            tint = if (starNumber <= book.totalRating.toInt()) {
+                                Color(0xFFFFD700)
+                            } else {
+                                Color.Gray
+                            },
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -538,11 +557,18 @@ fun ReviewSection(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                // 평점 분포 (API에서 제공하지 않으므로 조건부 표시)
-                if (book.ratingBreakdown.isNotEmpty()) {
-                    val ratingData = book.ratingBreakdown.toList().sortedByDescending { it.first }
 
-                    ratingData.forEach { (rating, percentage) ->
+                // 평점 분포 (리뷰 데이터로 직접 계산)
+                if (reviews.isNotEmpty()) {
+                    // 1~5점까지 각 평점별 개수 계산
+                    val ratingCounts = reviews.groupingBy { it.rating }.eachCount()
+                    val totalReviews = reviews.size
+
+                    // 5점부터 1점까지 내림차순으로 표시
+                    (5 downTo 1).forEach { rating ->
+                        val count = ratingCounts[rating] ?: 0
+                        val percentage = if (totalReviews > 0) (count * 100) / totalReviews else 0
+
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
@@ -554,7 +580,7 @@ fun ReviewSection(
                                 modifier = Modifier.width(12.dp)
                             )
 
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
 
                             LinearProgressIndicator(
                                 progress = percentage / 100f,
@@ -565,20 +591,29 @@ fun ReviewSection(
                                 trackColor = Color.Gray.copy(alpha = 0.2f)
                             )
 
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
 
                             Text(
                                 text = "${percentage}%",
                                 fontSize = 12.sp,
                                 color = Color.Gray,
-                                modifier = Modifier.width(30.dp)
+                                modifier = Modifier.width(32.dp)
                             )
                         }
                     }
+                } else {
+                    // 리뷰가 없을 때 표시할 내용 (선택사항)
+                    Text(
+                        text = "아직 평점 분포 데이터가 없습니다.",
+                        fontSize = 12.sp,
+                        color = Color.Gray,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
 
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(8.dp))
 
             ReviewButton(
                 book = book,

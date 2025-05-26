@@ -563,7 +563,13 @@ fun BookItem(
 
             // 가격
             Text(
-                text = book.price,
+                text = "${
+                    String.format(
+                        "%,d",
+                        (book.price.replace(",", "").replace("원", "")
+                            .toInt())
+                    )
+                }원",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF4C6EF5)
