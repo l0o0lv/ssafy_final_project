@@ -26,6 +26,7 @@ import com.ssafy.readme.ui.theme.MainColor
 import com.ssafy.readme.viewmodel.LoginUiState
 
 private const val TAG = "LoginScreen_싸피"
+
 @Composable
 fun LoginScreen(
     uiState: LoginUiState,
@@ -88,68 +89,74 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "개정에 로그인하고 서비스를 이용하세요",
+            text = "계정에 로그인하고 서비스를 이용하세요",
             fontSize = 14.sp,
             color = Color.Gray
         )
 
         Spacer(modifier = Modifier.height(48.dp))
 
-        // 이메일 입력
-        Text("이메일", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Color.Black)
-        Spacer(modifier = Modifier.height(8.dp))
-
-        OutlinedTextField(
-            value = uiState.email,
-            onValueChange = onEmailChange,
-            placeholder = { Text("이메일 주소를 입력하세요", fontSize = 14.sp, color = Color.Gray) },
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            singleLine = true,
-            shape = RoundedCornerShape(8.dp),
-            enabled = !uiState.isLoading,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = MainColor,
-                unfocusedBorderColor = Color.LightGray,
-                focusedTextColor = Color.Black,
-                unfocusedTextColor = Color.Black
+                .fillMaxWidth(),
+            horizontalAlignment = Alignment.Start,
+        ) {
+            // 이메일 입력
+            Text("이메일", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Color.Black)
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = uiState.email,
+                onValueChange = onEmailChange,
+                placeholder = { Text("이메일 주소를 입력하세요", fontSize = 14.sp, color = Color.Gray) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                singleLine = true,
+                shape = RoundedCornerShape(8.dp),
+                enabled = !uiState.isLoading,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MainColor,
+                    unfocusedBorderColor = Color.LightGray,
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black
+                )
             )
-        )
 
-        Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-        // 비밀번호 입력
-        Text("비밀번호", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Color.Black)
-        Spacer(modifier = Modifier.height(8.dp))
+            // 비밀번호 입력
+            Text("비밀번호", fontSize = 14.sp, fontWeight = FontWeight.Medium, color = Color.Black)
+            Spacer(modifier = Modifier.height(8.dp))
 
-        OutlinedTextField(
-            value = uiState.password,
-            onValueChange = onPasswordChange,
-            placeholder = { Text("비밀번호를 입력하세요", fontSize = 14.sp, color = Color.Gray) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            singleLine = true,
-            shape = RoundedCornerShape(8.dp),
-            enabled = !uiState.isLoading,
-            visualTransformation = if (uiState.isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-            trailingIcon = {
-                IconButton(onClick = onPasswordVisibilityToggle) {
-                    Icon(
-                        imageVector = if (uiState.isPasswordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-                        contentDescription = "비밀번호 보기/숨기기",
-                        tint = Color.Gray
-                    )
-                }
-            },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = MainColor,
-                unfocusedBorderColor = Color.LightGray,
-                focusedTextColor = Color.Black,
-                unfocusedTextColor = Color.Black
+            OutlinedTextField(
+                value = uiState.password,
+                onValueChange = onPasswordChange,
+                placeholder = { Text("비밀번호를 입력하세요", fontSize = 14.sp, color = Color.Gray) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                singleLine = true,
+                shape = RoundedCornerShape(8.dp),
+                enabled = !uiState.isLoading,
+                visualTransformation = if (uiState.isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    IconButton(onClick = onPasswordVisibilityToggle) {
+                        Icon(
+                            imageVector = if (uiState.isPasswordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                            contentDescription = "비밀번호 보기/숨기기",
+                            tint = Color.Gray
+                        )
+                    }
+                },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MainColor,
+                    unfocusedBorderColor = Color.LightGray,
+                    focusedTextColor = Color.Black,
+                    unfocusedTextColor = Color.Black
+                )
             )
-        )
+        }
 
         Spacer(modifier = Modifier.height(40.dp))
 
