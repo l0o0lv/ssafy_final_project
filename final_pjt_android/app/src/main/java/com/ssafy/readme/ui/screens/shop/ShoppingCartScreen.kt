@@ -58,13 +58,13 @@ fun ShoppingCartScreen(
 ) {
     val uiState by cartViewModel.uiState.collectAsState()
 
-//    // 성공 메시지 자동 사라짐
-//    LaunchedEffect(uiState.successMessage) {
-//        if (uiState.successMessage != null) {
-//            kotlinx.coroutines.delay(3000) // 3초 후 사라짐
-//            cartViewModel.clearMessage()
-//        }
-//    }
+    // 성공 메시지 자동 사라짐
+    LaunchedEffect(uiState.successMessage) {
+        if (uiState.successMessage != null) {
+            kotlinx.coroutines.delay(3000) // 3초 후 사라짐
+            cartViewModel.clearMessage()
+        }
+    }
 
     // 에러 메시지 표시
     LaunchedEffect(uiState.errorMessage) {
@@ -167,9 +167,23 @@ fun ShoppingCartScreen(
                     shippingFee = uiState.shippingFee,
                     totalAmount = uiState.totalAmount,
                     isLoading = uiState.isLoading, // 로딩 상태 전달
-                    onOrderClick = { cartViewModel.placeOrder() },
+                    onOrderClick = {
+                        cartViewModel.placeOrder()
+                        navController.navigate(
+                            Screen.OrderSuccessScreen.createRoute(
+                                totalAmount = uiState.totalAmount.toString()
+                            )
+                        ) {
+                            // 장바구니 화면을 백스택에서 제거
+                            popUpTo(BottomNavItem.ShoppingCart.route) {
+                                inclusive = true
+                            }
+                        }
+                        cartViewModel.updateCartState(emptyList())
+                        cartViewModel.clearMessage()
+                    },
                     onDrag = { dragAmount ->
-                        if(!uiState.isLoading){
+                        if (!uiState.isLoading) {
                             offsetY = (offsetY + dragAmount).coerceIn(0f, maxOffset)
                         }
                     }
@@ -178,23 +192,12 @@ fun ShoppingCartScreen(
         }
     }
 
-    // 성공 메시지 스낵바 (선택사항)
+
     if (uiState.successMessage != null) {
         LaunchedEffect(uiState.successMessage) {
             // 주문 완료 화면으로 이동
             Log.d(TAG, "ShoppingCartScreen: ${uiState.totalAmount}")
-            navController.navigate(
-                Screen.OrderSuccessScreen.createRoute(
-                    totalAmount = uiState.totalAmount.toString()
-                )
-            ) {
-                // 장바구니 화면을 백스택에서 제거
-                popUpTo(BottomNavItem.ShoppingCart.route) {
-                    inclusive = true
-                }
-            }
-            cartViewModel.updateCartState(emptyList())
-            cartViewModel.clearMessage()
+
         }
     }
 
