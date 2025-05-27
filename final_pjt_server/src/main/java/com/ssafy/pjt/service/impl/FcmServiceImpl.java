@@ -41,7 +41,7 @@ public class FcmServiceImpl implements FcmService {
         // 다래다래다래다래다래를달래 ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ
         Notification notification = Notification.builder()
                 .setTitle("새로운 도서 입고 안내 📚")
-                .setBody("관심 선택 해놓은 " + category.getKoreanName() + " 분야의 새로운 책이 입고되었습니다. 퉁근이가 확인해보세요!")
+                .setBody("관심 선택 해놓은 " + category.getKoreanName() + " 분야의 새로운 책이 입고되었습니다. 확인해보세요!")
                 .build();
 
         Message message = Message.builder()
