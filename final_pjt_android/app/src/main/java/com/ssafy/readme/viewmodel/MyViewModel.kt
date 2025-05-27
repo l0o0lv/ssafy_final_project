@@ -1,0 +1,270 @@
+package com.ssafy.readme.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import android.content.Context
+import android.util.Log
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import com.ssafy.readme.repository.UserRepository
+import com.ssafy.readme.data.local.UserManager
+import com.ssafy.readme.data.api.NetworkResult
+import com.ssafy.readme.data.dto.OrderResponse
+import com.ssafy.readme.data.dto.UserInfoResponse
+
+private const val TAG = "MyViewModel_Debug"
+
+// 사용자 정보 데이터 클래스
+data class UserInfo(
+    val id: Int,
+    val name: String,
+    val nickname: String,
+    val email: String,
+    val profileImageUrl: String?,
+    val stampQuantity: Int
+)
+
+// 최근 주문 내역 데이터 클래스 (네트워크 이미지 포함)
+data class RecentOrder(
+    val id: Int,
+    val date: String,
+    val title: String,
+    val summary: String,
+    val price: String,
+    val status: String,
+    val imageUrl: String // 네트워크 이미지 URL (무조건 있음)
+)
+
+// 추천 상품 데이터 클래스 (네트워크 이미지 포함)
+data class RecommendedBook(
+    val id: Int,
+    val title: String,
+    val author: String,
+    val price: String,
+    val imageUrl: String // 네트워크 이미지 URL (무조건 있음)
+)
+
+// 마이페이지 화면 UI 상태
+data class MyUiState(
+    val userInfo: UserInfo? = null,
+    val recentOrders: List<RecentOrder> = emptyList(),
+    val recommendedBooks: List<RecommendedBook> = emptyList(),
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null
+)
+
+class MyViewModel(
+    private val context: Context? = null,
+    private val userRepository: UserRepository = UserRepository()
+) : ViewModel() {
+
+    private val userManager = context?.let {
+        Log.d(TAG, "UserManager 생성됨")
+        UserManager(it)
+    }
+
+    private val _uiState = MutableStateFlow(MyUiState())
+    val uiState: StateFlow<MyUiState> = _uiState.asStateFlow()
+
+    private val _isLogoutDone = mutableStateOf(false)
+    val isLogoutDone: State<Boolean> = _isLogoutDone
+
+    init {
+        Log.d(TAG, "MyViewModel 초기화됨")
+        loadMyPageData()
+    }
+
+    private fun loadMyPageData() {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isLoading = true,
+                errorMessage = null
+            )
+
+            try {
+                // 병렬로 데이터 로드
+                loadUserInfo()
+                loadRecentOrders()
+
+
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false
+                )
+
+            } catch (e: Exception) {
+                Log.e(TAG, "데이터 로드 실패: ${e.message}")
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    errorMessage = "데이터를 불러오는 중 오류가 발생했습니다: ${e.message}"
+                )
+            }
+        }
+    }
+
+    private suspend fun loadUserInfo() {
+        try {
+            // SharedPreferences에서 사용자 ID 가져오기
+            val userId = userManager?.getUserId()
+            Log.d(TAG, "저장된 사용자 ID: $userId")
+
+            if (userId != null) {
+                Log.d(TAG, "API로 사용자 정보 조회 시작: userId=$userId")
+
+                // 실제 API 호출
+                val result = userRepository.getUserInfo(userId)
+
+                when (result) {
+                    is NetworkResult.Success -> {
+                        Log.d(TAG, "사용자 정보 API 성공: ${result.data}")
+                        val userInfo = result.data.toDomainModel()
+                        _uiState.value = _uiState.value.copy(userInfo = userInfo)
+                    }
+                    is NetworkResult.Error -> {
+                        Log.e(TAG, "사용자 정보 API 실패: ${result.message}")
+                        throw Exception(result.message)
+                    }
+                    is NetworkResult.Loading -> {
+                        Log.d(TAG, "사용자 정보 API 로딩 중")
+                    }
+                }
+            } else {
+                Log.d(TAG, "사용자 ID가 없음 - 게스트 모드")
+
+
+            }
+
+        } catch (e: Exception) {
+            Log.e(TAG, "사용자 정보 로드 실패 - 목 데이터로 폴백: ${e.message}")
+
+        }
+    }
+
+    private suspend fun loadRecentOrders() {
+        try {
+            // SharedPreferences에서 사용자 ID 가져오기
+            val userId = userManager?.getUserId()
+
+            if (userId != null) {
+                Log.d(TAG, "API로 주문 내역 조회 시작: userId=$userId")
+
+                // 실제 API 호출
+                val result = userRepository.getUserOrders(userId)
+
+                when (result) {
+                    is NetworkResult.Success -> {
+                        Log.d(TAG, "주문 내역 API 성공: ${result.data.size}개")
+                        val recentOrders = result.data.map { it.toDomainModel() }
+                        _uiState.value = _uiState.value.copy(recentOrders = recentOrders)
+                    }
+                    is NetworkResult.Error -> {
+                        Log.e(TAG, "주문 내역 API 실패: ${result.message}")
+                        // API 실패 시 빈 목록으로 설정 (또는 Mock 데이터)
+                        _uiState.value = _uiState.value.copy(recentOrders = emptyList())
+                    }
+                    is NetworkResult.Loading -> {
+                        Log.d(TAG, "주문 내역 API 로딩 중")
+                    }
+                }
+            } else {
+                Log.d(TAG, "사용자 ID가 없음 - 빈 주문 내역")
+                _uiState.value = _uiState.value.copy(recentOrders = emptyList())
+            }
+
+        } catch (e: Exception) {
+            Log.e(TAG, "주문 내역 로드 실패: ${e.message}")
+            // 에러 발생 시 빈 목록으로 설정
+            _uiState.value = _uiState.value.copy(recentOrders = emptyList())
+        }
+    }
+
+
+
+
+
+    // 프로필 수정 (네비게이션을 위한 콜백 추가)
+    fun editProfile(onNavigateToEdit: () -> Unit) {
+        Log.d(TAG, "프로필 수정 화면으로 이동")
+        onNavigateToEdit()
+    }
+
+    // 로그아웃
+    fun logout() {
+        viewModelScope.launch {
+            try {
+                Log.d(TAG, "로그아웃 처리 시작")
+
+                // UserManager를 통해 로그아웃 처리 (SharedPreferences 클리어)
+                userManager?.logout()
+                _isLogoutDone.value = true
+
+                Log.d(TAG, "SharedPreferences 클리어 완료")
+
+                // UI 상태 초기화
+                _uiState.value = MyUiState()
+
+                Log.d(TAG, "로그아웃 완료")
+
+            } catch (e: Exception) {
+                Log.e(TAG, "로그아웃 실패: ${e.message}")
+                _uiState.value = _uiState.value.copy(
+                    errorMessage = "로그아웃 중 오류가 발생했습니다: ${e.message}"
+                )
+            }
+        }
+    }
+
+
+    fun resetLogoutState() {
+        _isLogoutDone.value = false
+    }
+
+    // 데이터 새로고침
+    fun refreshMyPageData() {
+        Log.d(TAG, "데이터 새로고침 요청")
+        loadMyPageData()
+    }
+
+    // 에러 메시지 클리어
+    fun clearErrorMessage() {
+        _uiState.value = _uiState.value.copy(errorMessage = null)
+    }
+
+    // DTO를 도메인 모델로 변환하는 확장 함수들
+    private fun UserInfoResponse.toDomainModel(): UserInfo {
+        return UserInfo(
+            id = this.id,
+            name = this.name,
+            nickname = this.name, // nickname이 별도로 없으면 name 사용
+            email = this.email,
+            profileImageUrl = null,
+            stampQuantity = this.stampQuantity
+        )
+    }
+
+    private fun OrderResponse.toDomainModel(): RecentOrder {
+        // 날짜 포맷 변환 (필요시)
+        val formattedDate = try {
+            // 서버에서 "2025-05-18" 형태로 오면 "2025.05.18"로 변환
+            this.orderDate.replace("-", ".")
+        } catch (e: Exception) {
+            this.orderDate // 변환 실패 시 원본 사용
+        }
+
+        // delivered 필드로 배송 상태 결정
+        val deliveryStatus = if (this.delivered) "배송완료" else "배송중"
+
+        return RecentOrder(
+            id = this.orderId,
+            date = formattedDate,
+            title = this.title,
+            summary = this.summary,
+            price = "${this.totalSalePrice}원",
+            status = deliveryStatus,
+            imageUrl = this.imgUrl // API에서 제공하는 실제 이미지 URL 사용
+        )
+    }
+}
