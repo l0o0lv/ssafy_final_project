@@ -45,6 +45,7 @@ import com.ssafy.readme.viewmodel.ReviewViewModel
 import kotlinx.coroutines.launch
 
 
+private const val TAG = "ReadmeApp_싸피"
 @Composable
 fun ReadmeApp(
     navController: NavHostController,
@@ -96,12 +97,15 @@ fun ReadmeApp(
             composable(Screen.SplashScreen.route) {
                 SplashScreen(
                     onSplashFinished = { isLoggedIn ->
+                        Log.d(TAG, "ReadmeApp:  SplashScreen 완료, 로그인 상태: $isLoggedIn")
                         if (isLoggedIn) {
+                            Log.d(TAG, "ReadmeApp:  로그인 상태로 메인 화면으로 이동")
                             // 로그인되어 있으면 메인 화면으로
                             navController.navigate(Screen.MainScreen.route) {
                                 popUpTo(Screen.SplashScreen.route) { inclusive = true }
                             }
                         } else {
+                            Log.d(TAG, "ReadmeApp:  로그인되지 않은 상태로 로그인 화면으로 이동")
                             // 로그인되어 있지 않으면 로그인 화면으로
                             navController.navigate(Screen.LoginScreen.route) {
                                 popUpTo(Screen.SplashScreen.route) { inclusive = true }
@@ -159,7 +163,10 @@ fun ReadmeApp(
                             popUpTo(Screen.LoginScreen.route) { inclusive = true }
                         }
                     },
-                    onErrorDismiss = authVM::clearLoginError
+                    onErrorDismiss = {
+                        authVM.clearLoginError()
+                        authVM.resetLoginState()
+                    }
                 )
             }
 

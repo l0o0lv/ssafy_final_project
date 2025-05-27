@@ -121,12 +121,14 @@ class AuthViewModel(
                         isLoginSuccess = true
                     )
                 }
+
                 is NetworkResult.Error -> {
                     _loginUiState.value = currentState.copy(
                         isLoading = false,
                         errorMessage = result.message
                     )
                 }
+
                 is NetworkResult.Loading -> {
                     // 이미 로딩 상태 설정됨
                 }
@@ -169,6 +171,7 @@ class AuthViewModel(
                         isLoginSuccess = true
                     )
                 }
+
                 is NetworkResult.Error -> {
                     Log.e(TAG, "Google login failed: ${result.message}")
                     _loginUiState.value = currentState.copy(
@@ -176,6 +179,7 @@ class AuthViewModel(
                         errorMessage = result.message
                     )
                 }
+
                 is NetworkResult.Loading -> {
                     // 이미 로딩 상태 설정됨
                 }
@@ -259,12 +263,14 @@ class AuthViewModel(
                         isSignupSuccess = true
                     )
                 }
+
                 is NetworkResult.Error -> {
                     _signupUiState.value = currentState.copy(
                         isLoading = false,
                         errorMessage = result.message
                     )
                 }
+
                 is NetworkResult.Loading -> {
                     // 이미 로딩 상태 설정됨
                 }
@@ -299,7 +305,13 @@ class AuthViewModel(
     // 로그아웃
     fun logout() {
         userManager?.logout()
-        _loginUiState.value = LoginUiState() // 로그인 상태 초기화
+        _loginUiState.value = LoginUiState(
+
+        ) // 로그인 상태 초기화
+    }
+
+    fun resetLoginState() {
+        _loginUiState.value = LoginUiState() // 아예 통째로 초기화
     }
 
     // 현재 로그인된 사용자 ID 가져오기

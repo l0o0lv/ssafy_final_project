@@ -36,6 +36,7 @@ import com.ssafy.readme.navigation.Screen
 import com.ssafy.readme.ui.components.LoadingProgress
 import com.ssafy.readme.ui.theme.GrayColor
 import com.ssafy.readme.ui.theme.MainColor
+import com.ssafy.readme.viewmodel.AuthViewModel
 import com.ssafy.readme.viewmodel.LikeViewModel
 import com.ssafy.readme.viewmodel.LikedBook
 import com.ssafy.readme.viewmodel.MyViewModel
@@ -48,10 +49,24 @@ fun MyScreen(
     navController: NavHostController,
     navigationViewModel: NavigationViewModel,
     myViewModel: MyViewModel = viewModel(),
-    likeViewModel: LikeViewModel = viewModel() // LikeViewModel 추가
+    likeViewModel: LikeViewModel = viewModel(),
+    authViewModel: AuthViewModel = viewModel()// LikeViewModel 추가
 ) {
     val uiState by myViewModel.uiState.collectAsState()
     val likeUiState by likeViewModel.uiState.collectAsState()
+
+    val isLogoutDone by myViewModel.isLogoutDone
+
+    LaunchedEffect(isLogoutDone) {
+        if (isLogoutDone) {
+            navController.navigate(Screen.LoginScreen.route) {
+                popUpTo(0) { inclusive = true }
+                launchSingleTop = true
+            }
+            myViewModel.resetLogoutState()
+        }
+    }
+
 
     // 에러 메시지 표시
     LaunchedEffect(uiState.errorMessage) {
@@ -95,9 +110,10 @@ fun MyScreen(
                             navController.navigate(Screen.ProfileEditScreen.route)
                         },
                         onLogout = {
-                            myViewModel.logout()
+                            authViewModel.logout()
+//                            myViewModel.logout()
                             // 로그아웃 후 로그인 화면으로 이동
-                            navController.navigate(Screen.LoginScreen.route) {
+                            navController.navigate(Screen.SplashScreen.route) {
                                 // 백스택을 모두 지우고 로그인 화면을 새로운 루트로 설정
                                 popUpTo(0) { inclusive = true }
                                 launchSingleTop = true
@@ -226,7 +242,11 @@ fun ProfileSection(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = if (userInfo?.stampQuantity!! > 10) "VIP회원" else "일반회원",
+                    text = when {
+                        userInfo == null -> "로그인 필요"
+                        userInfo.stampQuantity > 10 -> "VIP회원"
+                        else -> "일반회원"
+                    },
                     fontSize = 14.sp,
                     color = Color.Gray
                 )

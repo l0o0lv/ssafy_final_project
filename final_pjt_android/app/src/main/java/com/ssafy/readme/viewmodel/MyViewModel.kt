@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import android.content.Context
 import android.util.Log
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
 import com.ssafy.readme.repository.UserRepository
 import com.ssafy.readme.data.local.UserManager
 import com.ssafy.readme.data.api.NetworkResult
@@ -67,6 +69,9 @@ class MyViewModel(
 
     private val _uiState = MutableStateFlow(MyUiState())
     val uiState: StateFlow<MyUiState> = _uiState.asStateFlow()
+
+    private val _isLogoutDone = mutableStateOf(false)
+    val isLogoutDone: State<Boolean> = _isLogoutDone
 
     init {
         Log.d(TAG, "MyViewModel 초기화됨")
@@ -194,6 +199,7 @@ class MyViewModel(
 
                 // UserManager를 통해 로그아웃 처리 (SharedPreferences 클리어)
                 userManager?.logout()
+                _isLogoutDone.value = true
 
                 Log.d(TAG, "SharedPreferences 클리어 완료")
 
@@ -209,6 +215,11 @@ class MyViewModel(
                 )
             }
         }
+    }
+
+
+    fun resetLogoutState() {
+        _isLogoutDone.value = false
     }
 
     // 데이터 새로고침

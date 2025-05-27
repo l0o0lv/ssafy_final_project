@@ -18,6 +18,7 @@ import com.ssafy.readme.ui.screens.like.LikeScreen
 import com.ssafy.readme.ui.screens.my.MyScreen
 import com.ssafy.readme.ui.screens.search.SearchScreen
 import com.ssafy.readme.ui.screens.shop.ShoppingCartScreen
+import com.ssafy.readme.viewmodel.AuthViewModel
 import com.ssafy.readme.viewmodel.CartViewModel
 import com.ssafy.readme.viewmodel.HomeViewModel
 import com.ssafy.readme.viewmodel.LikeViewModel
@@ -62,6 +63,7 @@ fun MainScreenWithBottomNav(
         )
     }
     val myViewModel: MyViewModel = remember { MyViewModel(context = context) } // Context 전달
+    val authViewModel: AuthViewModel = remember { AuthViewModel(context = context) }
 
     Scaffold(
         bottomBar = {
@@ -104,7 +106,8 @@ fun MainScreenWithBottomNav(
                     navController = navController,
                     navigationViewModel = navigationViewModel,
                     myViewModel = myViewModel, // ViewModel 전달
-                    likeViewModel = likeViewModel // 찜하기 ViewModel 전달
+                    likeViewModel = likeViewModel,
+                    authViewModel = authViewModel// 찜하기 ViewModel 전달
                 )
             }
         }
