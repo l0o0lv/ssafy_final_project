@@ -391,6 +391,8 @@ fun ReadmeApp(
                 val totalAmount =
                     backStackEntry.arguments?.getString("totalAmount")?.toIntOrNull() ?: 0
 
+                Log.d(TAG, "ReadmeApp:  주문 성공 화면 진입, 총 금액: $totalAmount")
+
                 OrderSuccessScreen(
                     navController = navController,
                     navigationViewModel = navigationViewModel,

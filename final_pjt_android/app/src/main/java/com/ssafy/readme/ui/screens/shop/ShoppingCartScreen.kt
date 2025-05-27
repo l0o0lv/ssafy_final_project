@@ -1,6 +1,7 @@
 package com.ssafy.readme.ui.screens.shop
 
 import android.annotation.SuppressLint
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -45,6 +46,8 @@ import java.text.NumberFormat
 import java.util.*
 import kotlin.math.roundToInt
 
+private const val TAG = "ShoppingCartScreen_싸피"
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShoppingCartScreen(
@@ -55,13 +58,13 @@ fun ShoppingCartScreen(
 ) {
     val uiState by cartViewModel.uiState.collectAsState()
 
-    // 성공 메시지 자동 사라짐
-    LaunchedEffect(uiState.successMessage) {
-        if (uiState.successMessage != null) {
-            kotlinx.coroutines.delay(3000) // 3초 후 사라짐
-            cartViewModel.clearMessage()
-        }
-    }
+//    // 성공 메시지 자동 사라짐
+//    LaunchedEffect(uiState.successMessage) {
+//        if (uiState.successMessage != null) {
+//            kotlinx.coroutines.delay(3000) // 3초 후 사라짐
+//            cartViewModel.clearMessage()
+//        }
+//    }
 
     // 에러 메시지 표시
     LaunchedEffect(uiState.errorMessage) {
@@ -179,6 +182,7 @@ fun ShoppingCartScreen(
     if (uiState.successMessage != null) {
         LaunchedEffect(uiState.successMessage) {
             // 주문 완료 화면으로 이동
+            Log.d(TAG, "ShoppingCartScreen: ${uiState.totalAmount}")
             navController.navigate(
                 Screen.OrderSuccessScreen.createRoute(
                     totalAmount = uiState.totalAmount.toString()
@@ -189,6 +193,7 @@ fun ShoppingCartScreen(
                     inclusive = true
                 }
             }
+            cartViewModel.updateCartState(emptyList())
             cartViewModel.clearMessage()
         }
     }
@@ -229,7 +234,7 @@ fun BottomSheetOrderSummary(
                 .fillMaxSize()
                 .pointerInput(Unit) {
                     detectDragGestures { change, dragAmount ->
-                        if(!isLoading){
+                        if (!isLoading) {
                             onDrag(dragAmount.y)
                         }
                     }

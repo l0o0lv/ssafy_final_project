@@ -109,7 +109,7 @@ class CartViewModel(
     }
 
     // 장바구니 상태 업데이트 (가격 계산 포함)
-    private fun updateCartState(items: List<CartItem>) {
+    fun updateCartState(items: List<CartItem>) {
         val subtotal = items.sumOf { it.price * it.quantity }
         val shippingFee = if (subtotal > 0) 3000 else 0
         val totalAmount = subtotal + shippingFee
@@ -353,7 +353,7 @@ class CartViewModel(
                         Log.d(TAG, "주문 성공: ${result.data}")
 
                         // 주문 성공 시 장바구니 비우기 (로컬 상태만)
-                        updateCartState(emptyList())
+//                        updateCartState(emptyList())
 
                         _uiState.value = _uiState.value.copy(
                             isLoading = false,
